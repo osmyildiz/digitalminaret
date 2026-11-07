@@ -855,4 +855,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'プレミアムを見る';
+
+  @override
+  String get paPrayerTimesAlarm => '礼拝時刻アラーム';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle => '任意：選んだ礼拝の時刻に通常のアラーム。歩く必要はありません。';
+
+  @override
+  String get paPrayerAlarmLead => '鳴らす時刻';
+
+  @override
+  String get paPrayerAlarmOnTime => '時刻ちょうど';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes分前';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return '$prayerの時刻です';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayerまであと$minutes分';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      '保存しました。消音モードでも鳴らすには、設定でDigital Minaretのアラームを許可してください。';
 }

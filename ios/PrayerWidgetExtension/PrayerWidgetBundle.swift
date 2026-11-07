@@ -8,5 +8,8 @@ struct PrayerWidgetBundle: WidgetBundle {
         if #available(iOS 16.1, *) {
             PrayerLiveActivity()
         }
+        if #available(iOS 26.0, *) {
+            PrayerAlarmLiveActivity()
+        }
     }
 }

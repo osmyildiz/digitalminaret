@@ -887,4 +887,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'See Premium';
+
+  @override
+  String get paPrayerTimesAlarm => 'Prayer time alarms';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'Optional: a plain alarm at the prayers you pick. No walking needed.';
+
+  @override
+  String get paPrayerAlarmLead => 'Ring';
+
+  @override
+  String get paPrayerAlarmOnTime => 'On time';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return 'Time for $prayer';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer in $minutes min';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings.';
 }

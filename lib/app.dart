@@ -10,9 +10,11 @@ import 'core/utils/alarm_launch_bus.dart';
 import 'features/prayer_alarm/application/alarm_scheduler.dart';
 import 'features/prayer_alarm/application/alarm_times_resolver.dart';
 import 'features/prayer_alarm/application/snooze_engine.dart';
+import 'features/prayer_alarm/data/alarm_kit_service.dart';
 import 'features/prayer_alarm/data/alarm_repository.dart';
 import 'features/prayer_alarm/data/gravity_deviation_gait_source.dart';
 import 'features/prayer_alarm/domain/alarm_config.dart';
+import 'features/prayer_alarm/domain/prayer_time_alarm_config.dart';
 import 'features/prayer_alarm/presentation/alarm_ring_screen.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/prayer_repository.dart';
@@ -111,9 +113,11 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
   final NotificationService _notificationService = NotificationService();
   final StorageService _storageService = StorageService();
   final AlarmRepository _alarmRepository = AlarmRepository();
+  final AlarmKitService _alarmKit = AlarmKitService();
   late final AlarmScheduler _alarmScheduler = AlarmScheduler(
     plugin: _notificationService.plugin,
     dateTimeProvider: const SystemDateTimeProvider(),
+    alarmKit: _alarmKit,
   );
   bool _timezoneRefreshInProgress = false;
 
@@ -123,9 +127,15 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
     WidgetsBinding.instance.addObserver(this);
     AdhanPlaybackBus.playFullAdhanPrayer.addListener(_playFromNotification);
     AlarmLaunchBus.pending.addListener(_handleAlarmLaunch);
+    // iOS 26 AlarmKit: stopping a walk-to-dismiss system alarm opens the app
+    // with the ring-screen payload (live while running, else left pending).
+    _alarmKit.setLaunchHandler((payload) {
+      AlarmLaunchBus.pending.value = payload;
+    });
     Future<void>.delayed(const Duration(milliseconds: 500), () async {
       await _refreshOnTimezoneOffsetChange();
       await _checkAndHandleNotificationPayload();
+      await _takeAlarmKitLaunch();
       await _rescheduleAlarms();
       await _refreshWidgetAndTimeline();
       _handleAlarmLaunch();
@@ -148,10 +158,18 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
         await _refreshOnTimezoneOffsetChange();
         await _refreshLocationIfMoved();
         await _checkAndHandleNotificationPayload();
+        await _takeAlarmKitLaunch();
         await _rescheduleAlarms();
         await _refreshWidgetAndTimeline();
         _handleAlarmLaunch();
       });
+    }
+  }
+
+  Future<void> _takeAlarmKitLaunch() async {
+    final payload = await _alarmKit.takePendingLaunch();
+    if (payload != null && payload.isNotEmpty) {
+      AlarmLaunchBus.pending.value = payload;
     }
   }
 
@@ -188,7 +206,8 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
       if (l10n == null) return;
       final tahajjud = await _alarmRepository.getTahajjud();
       final sabah = await _alarmRepository.getSabah();
-      if (tahajjud == null && sabah == null) return;
+      final prayerTimes = await _alarmRepository.getPrayerTimes();
+      if (tahajjud == null && sabah == null && prayerTimes == null) return;
       final sound = await _alarmRepository.getSound();
       final resolver = AlarmTimesResolver(
         adhanService: AdhanService(),
@@ -197,6 +216,7 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
         method: settings.calculationMethod,
         madhab: settings.madhab,
         highLatitudeRule: settings.highLatitudeRule,
+        adjustments: settings.prayerAdjustments,
       );
       await _alarmScheduler.reschedule(
         tahajjud: tahajjud ??
@@ -206,6 +226,8 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
         timesFor: resolver.timesFor,
         sound: sound,
         l10n: l10n,
+        prayerTimes: prayerTimes ?? const PrayerTimeAlarmConfig(),
+        allTimesFor: resolver.allTimesFor,
       );
       debugPrint('[Alarm] alarms rescheduled');
     } catch (error) {

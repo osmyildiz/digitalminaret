@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "Ulasan singkat membantu Muslim lain menemukan aplikasi ini. Maukah Anda membagikan beberapa kata di Store?",
   "satisfactionRateNow": "Tulis Ulasan",
   "premiumPromptBody": "Digital Minaret sepenuhnya gratis dan akan selalu begitu — Premium tidak membuka fitur baru apa pun. Jika Anda ingin membantu menutupi biaya server, pemeliharaan, dan pengembangan aplikasi bermanfaat seperti ini, menjadi pendukung Premium adalah cara kecil dan opsional untuk membantu. Tidak ada paksaan sama sekali — terima kasih telah menggunakan aplikasi ini.",
-  "premiumPromptCta": "Lihat Premium"
+  "premiumPromptCta": "Lihat Premium",
+  "paPrayerTimesAlarm": "Alarm waktu salat",
+  "paPrayerTimesAlarmSubtitle": "Opsional: alarm biasa pada salat yang kamu pilih, tanpa perlu berjalan.",
+  "paPrayerAlarmLead": "Bunyikan",
+  "paPrayerAlarmOnTime": "Tepat waktu",
+  "paPrayerAlarmMinutesBefore": "{minutes} mnt sebelum",
+  "paPrayerAlarmNow": "Waktunya {prayer}",
+  "paPrayerAlarmSoon": "{prayer} dalam {minutes} mnt",
+  "paAlarmKitDenied": "Tersimpan. Agar berbunyi dalam mode senyap, izinkan Alarm untuk Digital Minaret di Pengaturan."
 }

@@ -397,5 +397,37 @@
   "satisfactionThankYouMessage": "A short review helps other Muslims find the app. Would you like to share a few words on the Store?",
   "satisfactionRateNow": "Leave a Review",
   "premiumPromptBody": "Digital Minaret is, and will always be, completely free — Premium doesn't unlock anything new. If you'd like to help cover the servers, maintenance, and continued development of apps like this one, becoming a Premium supporter is a small, optional way to do that. No pressure at all — thank you for using the app either way.",
-  "premiumPromptCta": "See Premium"
+  "premiumPromptCta": "See Premium",
+  "paPrayerTimesAlarm": "Prayer time alarms",
+  "paPrayerTimesAlarmSubtitle": "Optional: a plain alarm at the prayers you pick. No walking needed.",
+  "paPrayerAlarmLead": "Ring",
+  "paPrayerAlarmOnTime": "On time",
+  "paPrayerAlarmMinutesBefore": "{minutes} min before",
+  "@paPrayerAlarmMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "paPrayerAlarmNow": "Time for {prayer}",
+  "@paPrayerAlarmNow": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "paPrayerAlarmSoon": "{prayer} in {minutes} min",
+  "@paPrayerAlarmSoon": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "paAlarmKitDenied": "Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings."
 }

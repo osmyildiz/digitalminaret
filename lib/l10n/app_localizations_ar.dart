@@ -880,4 +880,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'اطّلع على بريميوم';
+
+  @override
+  String get paPrayerTimesAlarm => 'منبهات أوقات الصلاة';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'اختياري: منبه عادي عند الصلوات التي تختارها، دون الحاجة إلى المشي.';
+
+  @override
+  String get paPrayerAlarmLead => 'وقت الرنين';
+
+  @override
+  String get paPrayerAlarmOnTime => 'في الوقت';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return 'قبل $minutes د';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return 'حان وقت $prayer';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer بعد $minutes د';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'تم الحفظ. ليرنّ في الوضع الصامت، اسمح بالمنبهات لـ Digital Minaret من الإعدادات.';
 }

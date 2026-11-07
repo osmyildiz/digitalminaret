@@ -1,5 +1,7 @@
+import 'package:digitalminaret/core/enums/prayer_type.dart';
 import 'package:digitalminaret/features/prayer_alarm/application/alarm_scheduler.dart';
 import 'package:digitalminaret/features/prayer_alarm/domain/alarm_config.dart';
+import 'package:digitalminaret/features/prayer_alarm/domain/prayer_time_alarm_config.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +14,15 @@ PrayerDayTimes _timesFor(DateTime date) => PrayerDayTimes(
       sunrise: DateTime(date.year, date.month, date.day, 7, 30),
       maghrib: DateTime(date.year, date.month, date.day, 18, 0),
     );
+
+/// Fajr 06:00, Dhuhr 12:30, Asr 15:30, Maghrib 18:00, Isha 19:30 every day.
+Map<PrayerType, DateTime> _allTimesFor(DateTime d) => {
+      PrayerType.fajr: DateTime(d.year, d.month, d.day, 6, 0),
+      PrayerType.dhuhr: DateTime(d.year, d.month, d.day, 12, 30),
+      PrayerType.asr: DateTime(d.year, d.month, d.day, 15, 30),
+      PrayerType.maghrib: DateTime(d.year, d.month, d.day, 18, 0),
+      PrayerType.isha: DateTime(d.year, d.month, d.day, 19, 30),
+    };
 
 void main() {
   late FakeDateTimeProvider clock;
@@ -185,6 +196,92 @@ void main() {
         AlarmLaunch.tryParse('prayer_alarm:tahajjud:notnum:25:9100:1'),
         isNull,
       );
+    });
+  });
+
+  group('AlarmKit layout', () {
+    test('perKind + spacing 1 gives a week of distinct, non-overlapping ids',
+        () {
+      final plan = scheduler.plan(
+        tahajjud: const AlarmConfig(
+          kind: AlarmKind.tahajjud,
+          tahajjudPreset: TahajjudPreset.lastThird,
+        ),
+        sabah: const AlarmConfig(
+          kind: AlarmKind.sabah,
+          sabahBeforeShuruq: Duration(minutes: 30),
+        ),
+        timesFor: _timesFor,
+        perKind: 7,
+        occSpacing: 1,
+      );
+      final t = plan.where((p) => p.kind == AlarmKind.tahajjud).toList();
+      final s = plan.where((p) => p.kind == AlarmKind.sabah).toList();
+      expect(t.map((p) => p.id), [for (var i = 0; i < 7; i++) 9100 + i]);
+      expect(s.map((p) => p.id), [for (var i = 0; i < 7; i++) 9200 + i]);
+      expect(plan.map((p) => p.id).toSet().length, 14);
+    });
+  });
+
+  group('prayer-time alarms', () {
+    test('inactive config plans nothing', () {
+      expect(
+        scheduler.planPrayerTimes(
+          config: const PrayerTimeAlarmConfig(
+            enabled: false,
+            prayers: {PrayerType.fajr},
+          ),
+          allTimesFor: _allTimesFor,
+          days: 3,
+        ),
+        isEmpty,
+      );
+      expect(
+        scheduler.planPrayerTimes(
+          config: const PrayerTimeAlarmConfig(enabled: true),
+          allTimesFor: _allTimesFor,
+          days: 3,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('only picked prayers, future only, soonest first, with lead', () {
+      // Now is 12:00 on Jan 10 → today's Fajr has passed.
+      final plan = scheduler.planPrayerTimes(
+        config: const PrayerTimeAlarmConfig(
+          enabled: true,
+          prayers: {PrayerType.fajr, PrayerType.asr},
+          minutesBefore: 10,
+        ),
+        allTimesFor: _allTimesFor,
+        days: 2,
+      );
+      expect(plan.map((p) => p.fireTime), [
+        DateTime(2026, 1, 10, 15, 20), // Asr today
+        DateTime(2026, 1, 11, 5, 50), // Fajr tomorrow
+        DateTime(2026, 1, 11, 15, 20), // Asr tomorrow
+      ]);
+      expect(plan.map((p) => p.prayer),
+          [PrayerType.asr, PrayerType.fajr, PrayerType.asr]);
+    });
+
+    test('ids are unique, stay in 9500+ and never hit the ring-screen prefix',
+        () {
+      final plan = scheduler.planPrayerTimes(
+        config: PrayerTimeAlarmConfig(
+          enabled: true,
+          prayers: kAlarmablePrayers.toSet(),
+        ),
+        allTimesFor: _allTimesFor,
+        days: 7,
+      );
+      final ids = plan.map((p) => p.id).toList();
+      expect(ids.toSet().length, ids.length);
+      expect(ids.every((id) => id >= 9500 && id < 9600), isTrue);
+      for (final p in plan) {
+        expect(AlarmLaunch.tryParse(p.payload), isNull);
+      }
     });
   });
 }

@@ -263,5 +263,13 @@
   "satisfactionThankYouMessage": "Kısa bir yorum, uygulamayı daha fazla kişinin keşfetmesine yardımcı olur. Mağazada birkaç kelime yazmak ister misiniz?",
   "satisfactionRateNow": "Yorum Yaz",
   "premiumPromptBody": "Digital Minaret tamamen ücretsizdir ve her zaman öyle kalacak — Premium hiçbir yeni özelliğin kilidini açmaz. Sunucu, bakım ve bu tür faydalı uygulamaların geliştirilmesine gönüllü katkıda bulunmak isterseniz, Premium destekçisi olmak küçük ve isteğe bağlı bir yardım yoludur. Hiçbir baskı yok — uygulamayı kullandığınız için zaten teşekkür ederiz.",
-  "premiumPromptCta": "Premium'a Göz At"
+  "premiumPromptCta": "Premium'a Göz At",
+  "paPrayerTimesAlarm": "Vakit alarmları",
+  "paPrayerTimesAlarmSubtitle": "İsteğe bağlı: seçtiğin vakitlerde normal bir alarm. Yürümek gerekmez.",
+  "paPrayerAlarmLead": "Çalma zamanı",
+  "paPrayerAlarmOnTime": "Vaktinde",
+  "paPrayerAlarmMinutesBefore": "{minutes} dk önce",
+  "paPrayerAlarmNow": "{prayer} vakti",
+  "paPrayerAlarmSoon": "{prayer} vaktine {minutes} dk",
+  "paAlarmKitDenied": "Kaydedildi. Sessiz modda da çalması için Ayarlar'dan Digital Minaret'e Alarmlar izni ver."
 }

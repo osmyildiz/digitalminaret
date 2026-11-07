@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/enums/prayer_type.dart';
 import '../../../core/time/date_time_provider.dart';
 import '../../../data/services/adhan_service.dart';
 import '../../../data/services/notification_service.dart';
@@ -14,10 +15,12 @@ import '../../../presentation/providers/location_provider.dart';
 import '../../../presentation/providers/settings_provider.dart';
 import '../application/alarm_scheduler.dart';
 import '../application/alarm_times_resolver.dart';
+import '../data/alarm_kit_service.dart';
 import '../data/alarm_repository.dart';
 import '../domain/alarm_config.dart';
 import '../domain/alarm_sounds.dart';
 import '../domain/night_window.dart';
+import '../domain/prayer_time_alarm_config.dart';
 import 'alarm_theme.dart';
 import 'how_it_works_screen.dart';
 import 'walk_test_screen.dart';
@@ -58,8 +61,10 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
     enabled: true,
     sabahBeforeShuruq: Duration(minutes: 30),
   );
+  PrayerTimeAlarmConfig _prayerTimes = const PrayerTimeAlarmConfig();
   AlarmSound _sound = alarmSoundById(null);
   bool _loaded = false;
+  final AlarmKitService _alarmKit = AlarmKitService();
 
   @override
   void initState() {
@@ -70,11 +75,13 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
   Future<void> _restore() async {
     final t = await widget.repository.getTahajjud();
     final s = await widget.repository.getSabah();
+    final pt = await widget.repository.getPrayerTimes();
     final sound = await widget.repository.getSound();
     if (!mounted) return;
     setState(() {
       if (t != null) _tahajjud = t;
       if (s != null) _sabah = s;
+      if (pt != null) _prayerTimes = pt;
       _sound = sound;
       _loaded = true;
     });
@@ -90,8 +97,9 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
 
     await widget.repository.saveTahajjud(_tahajjud);
     await widget.repository.saveSabah(_sabah);
+    await widget.repository.savePrayerTimes(_prayerTimes);
     await widget.repository.saveSound(_sound.id);
-    await _requestAlarmPermissions();
+    final alarmKitState = await _requestAlarmPermissions();
 
     // Schedule immediately rather than waiting for the next app resume.
     if (location != null) {
@@ -99,6 +107,7 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
         final scheduler = AlarmScheduler(
           plugin: NotificationService().plugin,
           dateTimeProvider: const SystemDateTimeProvider(),
+          alarmKit: _alarmKit,
         );
         final resolver = AlarmTimesResolver(
           adhanService: AdhanService(),
@@ -107,6 +116,7 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
           method: settings.calculationMethod,
           madhab: settings.madhab,
           highLatitudeRule: settings.highLatitudeRule,
+          adjustments: settings.prayerAdjustments,
         );
         await scheduler.reschedule(
           tahajjud: _tahajjud,
@@ -114,20 +124,31 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
           timesFor: resolver.timesFor,
           sound: _sound,
           l10n: l10n,
+          prayerTimes: _prayerTimes,
+          allTimesFor: resolver.allTimesFor,
         );
       } catch (error) {
         debugPrint('[Alarm] save-time reschedule failed: $error');
       }
     }
 
-    messenger.showSnackBar(alarmSnackBar(l10n.paSaved));
+    // Saved either way; with AlarmKit refused the alarms still fire as
+    // notifications but can't ring through Silent mode — say how to fix it.
+    messenger.showSnackBar(alarmSnackBar(
+      alarmKitState == 'denied' ? l10n.paAlarmKitDenied : l10n.paSaved,
+    ));
     navigator.maybePop();
   }
 
   /// Best-effort runtime permissions needed for the alarm to actually fire and
-  /// be dismissable by walking. Never blocks saving.
-  Future<void> _requestAlarmPermissions() async {
+  /// be dismissable by walking. Never blocks saving. Returns the AlarmKit
+  /// authorization ('unsupported' on Android / iOS < 26).
+  Future<String> _requestAlarmPermissions() async {
+    var alarmKitState = 'unsupported';
     try {
+      // iOS 26+: one-time consent for system alarms (ring through Silent and
+      // Focus). Asked first so the system sheet isn't stacked on another.
+      alarmKitState = await _alarmKit.requestAuthorization();
       await Permission.notification.request();
       // Android 14+: exact-alarm (so it fires on time) + full-screen-intent
       // (so the ring screen opens over the lock screen) — both denied by
@@ -138,6 +159,7 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
     } catch (error) {
       debugPrint('[Alarm] permission request skipped: $error');
     }
+    return alarmKitState;
   }
 
   String _fmt(DateTime? t) => t == null ? '—' : _hm.format(t);
@@ -177,6 +199,8 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
                 _tahajjudCard(),
                 const SizedBox(height: 18),
                 _sabahCard(),
+                const SizedBox(height: 18),
+                _prayerTimesCard(),
                 const SizedBox(height: 18),
                 _soundCard(),
                 const SizedBox(height: 18),
@@ -407,6 +431,116 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
     final isEveningSide = tod.hour >= maghrib.hour;
     final date = isEveningSide ? maghrib : fajrDate;
     return DateTime(date.year, date.month, date.day, tod.hour, tod.minute);
+  }
+
+  // --- Prayer-time alarms (optional) --------------------------------------
+
+  Widget _prayerTimesCard() {
+    return AlarmGlassCard(
+      glow: _prayerTimes.enabled,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _cardHeader(
+            icon: Icons.access_alarm_rounded,
+            title: _l10n.paPrayerTimesAlarm,
+            enabled: _prayerTimes.enabled,
+            onToggle: (v) => setState(() {
+              // First switch-on with nothing picked → all five, so the toggle
+              // does something visible right away.
+              _prayerTimes = _prayerTimes.copyWith(
+                enabled: v,
+                prayers: v && _prayerTimes.prayers.isEmpty
+                    ? kAlarmablePrayers.toSet()
+                    : null,
+              );
+            }),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _l10n.paPrayerTimesAlarmSubtitle,
+            style: GoogleFonts.manrope(color: kAlarmTextFaint, fontSize: 12.5),
+          ),
+          if (_prayerTimes.enabled) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final prayer in kAlarmablePrayers)
+                  _pillChip(
+                    label: AlarmScheduler.prayerDisplayName(prayer, _l10n),
+                    selected: _prayerTimes.prayers.contains(prayer),
+                    onTap: () => setState(() {
+                      final next = <PrayerType>{..._prayerTimes.prayers};
+                      if (!next.remove(prayer)) next.add(prayer);
+                      _prayerTimes = _prayerTimes.copyWith(prayers: next);
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              _l10n.paPrayerAlarmLead,
+              style: GoogleFonts.manrope(
+                color: kAlarmTextDim,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in kPrayerAlarmLeadMinutes)
+                  _pillChip(
+                    label: m == 0
+                        ? _l10n.paPrayerAlarmOnTime
+                        : _l10n.paPrayerAlarmMinutesBefore(m),
+                    selected: _prayerTimes.minutesBefore == m,
+                    onTap: () => setState(() => _prayerTimes =
+                        _prayerTimes.copyWith(minutesBefore: m)),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _pillChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: selected
+              ? kAlarmGold.withValues(alpha: 0.16)
+              : Colors.white.withValues(alpha: 0.03),
+          border: Border.all(
+            color: selected
+                ? kAlarmGold.withValues(alpha: 0.6)
+                : Colors.white.withValues(alpha: 0.08),
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.manrope(
+            color: selected ? kAlarmGold : kAlarmTextFaint,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
   }
 
   // --- Alarm sound ---------------------------------------------------------
@@ -689,6 +823,7 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
       final scheduler = AlarmScheduler(
         plugin: NotificationService().plugin,
         dateTimeProvider: const SystemDateTimeProvider(),
+        alarmKit: _alarmKit,
       );
       await scheduler.scheduleTest(
         after: after,

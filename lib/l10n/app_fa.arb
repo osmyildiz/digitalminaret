@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "یک نظر کوتاه به مسلمانان دیگر کمک می‌کند برنامه را پیدا کنند. مایلید چند کلمه در فروشگاه بنویسید؟",
   "satisfactionRateNow": "ثبت نظر",
   "premiumPromptBody": "Digital Minaret کاملاً رایگان است و همیشه همین‌طور خواهد ماند — پرمیوم هیچ امکان جدیدی را باز نمی‌کند. اگر مایلید در هزینه‌های سرور، نگهداری و توسعه برنامه‌های مفیدی مانند این کمک کنید، حامی پرمیوم شدن راهی کوچک و اختیاری برای این کار است. هیچ فشاری نیست — از استفاده شما از برنامه سپاسگزاریم.",
-  "premiumPromptCta": "مشاهده پرمیوم"
+  "premiumPromptCta": "مشاهده پرمیوم",
+  "paPrayerTimesAlarm": "هشدار اوقات نماز",
+  "paPrayerTimesAlarmSubtitle": "اختیاری: یک هشدار ساده در نمازهایی که انتخاب می‌کنید، بدون نیاز به راه رفتن.",
+  "paPrayerAlarmLead": "زمان زنگ",
+  "paPrayerAlarmOnTime": "سر وقت",
+  "paPrayerAlarmMinutesBefore": "{minutes} دقیقه قبل",
+  "paPrayerAlarmNow": "وقت {prayer}",
+  "paPrayerAlarmSoon": "{prayer} تا {minutes} دقیقه دیگر",
+  "paAlarmKitDenied": "ذخیره شد. برای زنگ زدن در حالت بی‌صدا، در تنظیمات اجازهٔ هشدارها را به Digital Minaret بدهید."
 }

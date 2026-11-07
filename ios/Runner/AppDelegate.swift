@@ -4,6 +4,8 @@ import flutter_local_notifications
 import UserNotifications
 import ActivityKit
 import BackgroundTasks
+import AlarmKit
+import SwiftUI
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -21,6 +23,8 @@ import BackgroundTasks
   // Retained so ARC doesn't release the channel — FlutterMethodChannel
   // holds its handler weakly via the binary messenger.
   private static var retainedLiveActivityChannel: FlutterMethodChannel?
+  private static let alarmKitChannelName = "com.osmyildiz.digitalminaret/alarmkit"
+  private static var retainedAlarmKitChannel: FlutterMethodChannel?
 
   override func application(
     _ application: UIApplication,
@@ -71,6 +75,9 @@ import BackgroundTasks
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DigitalMinaretLiveActivity") {
       registerLiveActivityChannel(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DigitalMinaretAlarmKit") {
+      registerAlarmKitChannel(messenger: registrar.messenger())
     }
   }
 
@@ -313,6 +320,280 @@ import BackgroundTasks
       .filter { $0 > now }
       .min()
     return future ?? state.nextPrayerTime
+  }
+
+  // MARK: - AlarmKit bridge
+
+  /// iOS 26+ system alarms for the prayer-alarm feature. Unlike local
+  /// notifications these ring through Silent mode and Focus (the Critical
+  /// Alerts entitlement that would do the same for notifications was
+  /// refused by App Review). Dart owns the schedule; this side only maps
+  /// Dart's integer ids to stable UUIDs and forwards stop-intent launches.
+  private func registerAlarmKitChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: AppDelegate.alarmKitChannelName,
+      binaryMessenger: messenger
+    )
+    Self.retainedAlarmKitChannel = channel
+
+    if #available(iOS 26.0, *) {
+      NotificationCenter.default.addObserver(
+        forName: PrayerAlarmLaunch.notificationName,
+        object: nil,
+        queue: .main
+      ) { note in
+        guard let payload = note.userInfo?["payload"] as? String, !payload.isEmpty else { return }
+        Self.retainedAlarmKitChannel?.invokeMethod("onLaunch", arguments: payload)
+      }
+    }
+
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard #available(iOS 26.0, *) else {
+        if call.method == "isSupported" {
+          result(false)
+        } else {
+          result(FlutterError(code: "UNSUPPORTED", message: "AlarmKit requires iOS 26+", details: nil))
+        }
+        return
+      }
+      switch call.method {
+      case "isSupported":
+        result(true)
+      case "authorizationState":
+        result(Self.alarmAuthString(AlarmManager.shared.authorizationState))
+      case "requestAuthorization":
+        Task {
+          let state = (try? await AlarmManager.shared.requestAuthorization())
+            ?? AlarmManager.shared.authorizationState
+          await MainActor.run { result(Self.alarmAuthString(state)) }
+        }
+      case "schedule":
+        self?.scheduleAlarms(arguments: call.arguments, result: result)
+      case "cancel":
+        let ids = (call.arguments as? [NSNumber]) ?? []
+        for id in ids {
+          let uuid = Self.alarmUUID(id.intValue)
+          try? AlarmManager.shared.stop(id: uuid)
+          try? AlarmManager.shared.cancel(id: uuid)
+        }
+        result(true)
+      case "cancelAll":
+        let alarms = (try? AlarmManager.shared.alarms) ?? []
+        for alarm in alarms {
+          try? AlarmManager.shared.stop(id: alarm.id)
+          try? AlarmManager.shared.cancel(id: alarm.id)
+        }
+        UserDefaults.standard.removeObject(forKey: Self.walkAlarmsKey)
+        result(true)
+      case "hasActive":
+        // A ringing or snoozed (countdown) alarm: Dart skips rescheduling so
+        // replacing ids doesn't wipe a snooze the user just started.
+        let alarms = (try? AlarmManager.shared.alarms) ?? []
+        result(alarms.contains { $0.state != .scheduled })
+      case "takePendingLaunch":
+        result(Self.takePendingLaunch())
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Walk alarms scheduled by `scheduleAlarms`, keyed by UUID string:
+  /// {payload, fireMs}. Tapping the alarm's Live Activity / Dynamic Island
+  /// opens the app WITHOUT running the stop intent, so the app also looks
+  /// here for a walk alarm that is ringing or has just fired.
+  private static let walkAlarmsKey = "alarmkit_walk_alarms_v1"
+  private static let handledWalkAlarmsKey = "alarmkit_walk_alarms_handled_v1"
+  /// How long after firing an unhandled walk alarm still opens the ring screen.
+  private static let walkLaunchWindow: TimeInterval = 10 * 60
+
+  @available(iOS 26.0, *)
+  private static func takePendingLaunch() -> String? {
+    let defaults = UserDefaults.standard
+    let walks = defaults.dictionary(forKey: walkAlarmsKey) as? [String: [String: Any]] ?? [:]
+    var handled = defaults.dictionary(forKey: handledWalkAlarmsKey) as? [String: Double] ?? [:]
+    let nowMs = Date().timeIntervalSince1970 * 1000
+    handled = handled.filter { nowMs - $0.value < 2 * walkLaunchWindow * 1000 }
+    defer { defaults.set(handled, forKey: handledWalkAlarmsKey) }
+
+    func markHandled(_ key: String) { handled[key] = nowMs }
+
+    // 1) The stop intent ran (Stop button on the alert).
+    if let payload = defaults.string(forKey: PrayerAlarmLaunch.pendingPayloadKey), !payload.isEmpty {
+      defaults.removeObject(forKey: PrayerAlarmLaunch.pendingPayloadKey)
+      for (key, entry) in walks where (entry["payload"] as? String) == payload {
+        markHandled(key)
+      }
+      return payload
+    }
+
+    let alarms = (try? AlarmManager.shared.alarms) ?? []
+    // 2) A walk alarm is still ringing: the in-app ring screen takes over
+    // the sound, so silence the system alert.
+    for alarm in alarms where alarm.state == .alerting {
+      let key = alarm.id.uuidString
+      guard let payload = walks[key]?["payload"] as? String, !payload.isEmpty else { continue }
+      try? AlarmManager.shared.stop(id: alarm.id)
+      markHandled(key)
+      return payload
+    }
+    // 3) A walk alarm fired a moment ago and was dismissed some other way
+    // (e.g. tapping the Dynamic Island).
+    let pendingIds = Set(alarms.filter { $0.state == .scheduled }.map { $0.id.uuidString })
+    let recent = walks
+      .compactMap { key, entry -> (String, String, Double)? in
+        guard
+          let payload = entry["payload"] as? String, !payload.isEmpty,
+          let fireMs = (entry["fireMs"] as? NSNumber)?.doubleValue
+        else { return nil }
+        return (key, payload, fireMs)
+      }
+      .filter { (key: String, _: String, fireMs: Double) in
+        fireMs <= nowMs && nowMs - fireMs < walkLaunchWindow * 1000
+          && handled[key] == nil && !pendingIds.contains(key)
+      }
+      .max { $0.2 < $1.2 }
+    if let recent {
+      markHandled(recent.0)
+      return recent.1
+    }
+    return nil
+  }
+
+  /// Dart ids are small positive ints (9100…9999); a fixed UUID prefix keeps
+  /// them deterministic so cancel(ids) works across launches.
+  private static func alarmUUID(_ id: Int) -> UUID {
+    UUID(uuidString: String(format: "00000000-0000-4000-8000-%012X", id))!
+  }
+
+  @available(iOS 26.0, *)
+  private static func alarmAuthString(_ state: AlarmManager.AuthorizationState) -> String {
+    switch state {
+    case .authorized: return "authorized"
+    case .denied: return "denied"
+    case .notDetermined: return "notDetermined"
+    @unknown default: return "notDetermined"
+    }
+  }
+
+  /// Arguments: list of {id, fireEpochMs, kind, title, payload, sound?,
+  /// openOnStop, snoozeSeconds, stopLabel, snoozeLabel}. Returns the number
+  /// of alarms actually scheduled (AlarmKit caps how many an app may hold;
+  /// items are sent soonest-first so the cap drops the farthest ones).
+  @available(iOS 26.0, *)
+  private func scheduleAlarms(arguments: Any?, result: @escaping FlutterResult) {
+    guard let items = arguments as? [[String: Any]] else {
+      result(FlutterError(code: "BAD_ARGS", message: "Expected a list of alarms", details: nil))
+      return
+    }
+    Task {
+      var scheduled = 0
+      var failure: String?
+      // Walk alarms that already fired stay in the map until their launch
+      // window passes; everything still pending is replaced by this call.
+      let nowMs = Date().timeIntervalSince1970 * 1000
+      var walks = (UserDefaults.standard.dictionary(forKey: Self.walkAlarmsKey)
+        as? [String: [String: Any]] ?? [:])
+        .filter { _, entry in
+          let fireMs = (entry["fireMs"] as? NSNumber)?.doubleValue ?? 0
+          return fireMs <= nowMs && nowMs - fireMs < Self.walkLaunchWindow * 1000
+        }
+      for item in items {
+        guard
+          let id = (item["id"] as? NSNumber)?.intValue,
+          let fireMs = item["fireEpochMs"] as? NSNumber
+        else { continue }
+        let fireDate = Date(timeIntervalSince1970: fireMs.doubleValue / 1000.0)
+        if fireDate <= Date() { continue }
+        let kind = item["kind"] as? String ?? ""
+        let title = item["title"] as? String ?? ""
+        let payload = item["payload"] as? String ?? ""
+        let openOnStop = (item["openOnStop"] as? Bool) ?? false
+        let snoozeSeconds = (item["snoozeSeconds"] as? NSNumber)?.doubleValue ?? 0
+        let stopLabel = item["stopLabel"] as? String ?? "Stop"
+        let snoozeLabel = item["snoozeLabel"] as? String ?? "Snooze"
+
+        let stopButton = AlarmButton(
+          text: LocalizedStringResource(stringLiteral: stopLabel),
+          textColor: .white,
+          systemImageName: openOnStop ? "figure.walk" : "stop.circle"
+        )
+        let snoozeButton: AlarmButton? = snoozeSeconds > 0
+          ? AlarmButton(
+              text: LocalizedStringResource(stringLiteral: snoozeLabel),
+              textColor: .white,
+              systemImageName: "repeat"
+            )
+          : nil
+        let alertTitle = LocalizedStringResource(stringLiteral: title)
+        let alert: AlarmPresentation.Alert
+        if #available(iOS 26.1, *) {
+          alert = AlarmPresentation.Alert(
+            title: alertTitle,
+            secondaryButton: snoozeButton,
+            secondaryButtonBehavior: snoozeButton == nil ? nil : .countdown
+          )
+        } else {
+          alert = AlarmPresentation.Alert(
+            title: alertTitle,
+            stopButton: stopButton,
+            secondaryButton: snoozeButton,
+            secondaryButtonBehavior: snoozeButton == nil ? nil : .countdown
+          )
+        }
+        let presentation: AlarmPresentation
+        if snoozeButton != nil {
+          presentation = AlarmPresentation(
+            alert: alert,
+            countdown: AlarmPresentation.Countdown(title: alertTitle, pauseButton: nil),
+            paused: nil
+          )
+        } else {
+          presentation = AlarmPresentation(alert: alert)
+        }
+        let attributes = AlarmAttributes<PrayerAlarmMetadata>(
+          presentation: presentation,
+          metadata: PrayerAlarmMetadata(kind: kind, title: title),
+          tintColor: Color(red: 1.0, green: 0.88, blue: 0.62)
+        )
+        let sound: AlertConfiguration.AlertSound
+        if let name = item["sound"] as? String, !name.isEmpty {
+          sound = .named(name)
+        } else {
+          sound = .default
+        }
+        let configuration = AlarmManager.AlarmConfiguration<PrayerAlarmMetadata>(
+          countdownDuration: snoozeButton == nil
+            ? nil
+            : Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
+          schedule: .fixed(fireDate),
+          attributes: attributes,
+          stopIntent: openOnStop ? OpenPrayerAlarmIntent(payload: payload) : nil,
+          secondaryIntent: nil,
+          sound: sound
+        )
+        let uuid = Self.alarmUUID(id)
+        try? AlarmManager.shared.cancel(id: uuid)
+        do {
+          _ = try await AlarmManager.shared.schedule(id: uuid, configuration: configuration)
+          scheduled += 1
+          if openOnStop {
+            walks[uuid.uuidString] = ["payload": payload, "fireMs": fireMs]
+          }
+        } catch AlarmManager.AlarmError.maximumLimitReached {
+          failure = "maximumLimitReached"
+          break
+        } catch {
+          failure = error.localizedDescription
+        }
+      }
+      UserDefaults.standard.set(walks, forKey: Self.walkAlarmsKey)
+      let count = scheduled
+      let err = failure
+      await MainActor.run {
+        result(["scheduled": count, "error": err as Any])
+      }
+    }
   }
 
   // MARK: - Background refresh

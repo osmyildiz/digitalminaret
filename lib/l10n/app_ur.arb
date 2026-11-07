@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "ایک مختصر جائزہ دوسرے مسلمانوں کو ایپ تلاش کرنے میں مدد دیتا ہے۔ کیا آپ اسٹور پر چند الفاظ لکھنا پسند کریں گے؟",
   "satisfactionRateNow": "جائزہ لکھیں",
   "premiumPromptBody": "Digital Minaret مکمل طور پر مفت ہے اور ہمیشہ رہے گا — پریمیم کوئی نئی خصوصیت نہیں کھولتا۔ اگر آپ سرور، دیکھ بھال اور اس جیسی مفید ایپس کی ترقی میں مدد کرنا چاہیں تو پریمیم معاون بننا ایک چھوٹا اور اختیاری طریقہ ہے۔ کوئی دباؤ نہیں — ایپ استعمال کرنے کا شکریہ۔",
-  "premiumPromptCta": "پریمیم دیکھیں"
+  "premiumPromptCta": "پریمیم دیکھیں",
+  "paPrayerTimesAlarm": "نماز کے اوقات کے الارم",
+  "paPrayerTimesAlarmSubtitle": "اختیاری: منتخب نمازوں پر ایک سادہ الارم، چلنے کی ضرورت نہیں۔",
+  "paPrayerAlarmLead": "بجنے کا وقت",
+  "paPrayerAlarmOnTime": "وقت پر",
+  "paPrayerAlarmMinutesBefore": "{minutes} منٹ پہلے",
+  "paPrayerAlarmNow": "{prayer} کا وقت",
+  "paPrayerAlarmSoon": "{prayer} میں {minutes} منٹ",
+  "paAlarmKitDenied": "محفوظ ہو گیا۔ خاموش موڈ میں بجنے کے لیے سیٹنگز میں Digital Minaret کو الارم کی اجازت دیں۔"
 }

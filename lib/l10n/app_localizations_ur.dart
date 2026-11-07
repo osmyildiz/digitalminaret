@@ -886,4 +886,36 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'پریمیم دیکھیں';
+
+  @override
+  String get paPrayerTimesAlarm => 'نماز کے اوقات کے الارم';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'اختیاری: منتخب نمازوں پر ایک سادہ الارم، چلنے کی ضرورت نہیں۔';
+
+  @override
+  String get paPrayerAlarmLead => 'بجنے کا وقت';
+
+  @override
+  String get paPrayerAlarmOnTime => 'وقت پر';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes منٹ پہلے';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return '$prayer کا وقت';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer میں $minutes منٹ';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'محفوظ ہو گیا۔ خاموش موڈ میں بجنے کے لیے سیٹنگز میں Digital Minaret کو الارم کی اجازت دیں۔';
 }

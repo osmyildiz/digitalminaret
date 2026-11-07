@@ -19,6 +19,7 @@ import '../../data/services/adhan_service.dart';
 import '../../data/services/audio_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../features/prayer_alarm/application/alarm_times_resolver.dart';
+import '../../features/prayer_alarm/data/alarm_kit_service.dart';
 import '../../features/prayer_alarm/data/alarm_repository.dart';
 import '../../features/prayer_alarm/presentation/alarm_setup_screen.dart';
 import '../../data/services/premium_service.dart';
@@ -67,9 +68,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _particleController;
   late final List<_OrnamentConfig> _ramadanOrnaments;
   static const bool _showRamadanHangingDecor = true;
-  // Prayer-alarm entry is hidden for this release (feature kept in code).
-  // Flip to true to re-expose the home-screen alarm icon.
-  static const bool _showAlarmEntry = false;
+  // Prayer-alarm entry: shown only where AlarmKit exists (iOS 26+), the one
+  // platform where the alarm reliably rings through Silent mode. Android
+  // (full-screen intent pending a Play declaration) and older iOS keep it
+  // hidden; the feature code stays in place for them.
+  bool _showAlarmEntry = false;
   static const bool _debugForcePhase = false;
   static const _ThemePhase _debugForcedPhase = _ThemePhase.night;
   bool _ratePromptChecked = false;
@@ -82,6 +85,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    AlarmKitService().isSupported.then((supported) {
+      if (mounted && supported) setState(() => _showAlarmEntry = true);
+    });
     _particleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 24),

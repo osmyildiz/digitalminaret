@@ -1,5 +1,7 @@
+import 'package:digitalminaret/core/enums/prayer_type.dart';
 import 'package:digitalminaret/features/prayer_alarm/data/alarm_repository.dart';
 import 'package:digitalminaret/features/prayer_alarm/domain/alarm_config.dart';
+import 'package:digitalminaret/features/prayer_alarm/domain/prayer_time_alarm_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,5 +91,21 @@ void main() {
     ));
     await r.clear();
     expect(await r.getSabah(), isNull);
+  });
+
+  test('round-trips the prayer-time alarm config', () async {
+    final r = await repo();
+    expect(await r.getPrayerTimes(), isNull);
+    await r.savePrayerTimes(const PrayerTimeAlarmConfig(
+      enabled: true,
+      prayers: {PrayerType.fajr, PrayerType.isha},
+      minutesBefore: 10,
+    ));
+    final loaded = await r.getPrayerTimes();
+    expect(loaded!.enabled, isTrue);
+    expect(loaded.prayers, {PrayerType.fajr, PrayerType.isha});
+    expect(loaded.minutesBefore, 10);
+    await r.clear();
+    expect(await r.getPrayerTimes(), isNull);
   });
 }

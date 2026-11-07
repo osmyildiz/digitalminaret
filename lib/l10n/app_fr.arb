@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "Un court avis aide d'autres musulmans à découvrir l'application. Souhaitez-vous partager quelques mots sur le Store ?",
   "satisfactionRateNow": "Laisser un avis",
   "premiumPromptBody": "Digital Minaret est, et restera toujours, entièrement gratuit — Premium ne débloque aucune nouvelle fonctionnalité. Si vous souhaitez contribuer aux coûts de serveur, de maintenance et au développement continu d'applications utiles comme celle-ci, devenir un soutien Premium est un petit geste optionnel. Aucune pression — merci d'utiliser l'application, quel que soit votre choix.",
-  "premiumPromptCta": "Découvrir Premium"
+  "premiumPromptCta": "Découvrir Premium",
+  "paPrayerTimesAlarm": "Alarmes des prières",
+  "paPrayerTimesAlarmSubtitle": "Facultatif : une alarme simple aux prières choisies, sans marcher.",
+  "paPrayerAlarmLead": "Sonner",
+  "paPrayerAlarmOnTime": "À l'heure",
+  "paPrayerAlarmMinutesBefore": "{minutes} min avant",
+  "paPrayerAlarmNow": "C'est l'heure de {prayer}",
+  "paPrayerAlarmSoon": "{prayer} dans {minutes} min",
+  "paAlarmKitDenied": "Enregistré. Pour sonner en mode silencieux, autorisez les Alarmes pour Digital Minaret dans Réglages."
 }

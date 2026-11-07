@@ -895,4 +895,36 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'Lihat Premium';
+
+  @override
+  String get paPrayerTimesAlarm => 'Alarm waktu salat';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'Opsional: alarm biasa pada salat yang kamu pilih, tanpa perlu berjalan.';
+
+  @override
+  String get paPrayerAlarmLead => 'Bunyikan';
+
+  @override
+  String get paPrayerAlarmOnTime => 'Tepat waktu';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes mnt sebelum';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return 'Waktunya $prayer';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer dalam $minutes mnt';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'Tersimpan. Agar berbunyi dalam mode senyap, izinkan Alarm untuk Digital Minaret di Pengaturan.';
 }

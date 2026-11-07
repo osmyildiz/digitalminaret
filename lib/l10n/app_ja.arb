@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "短いレビューは、他のムスリムがこのアプリを見つける助けになります。ストアで一言いただけますか?",
   "satisfactionRateNow": "レビューを書く",
   "premiumPromptBody": "Digital Minaret は完全に無料であり、これからもそうであり続けます — プレミアムは新しい機能を解放するものではありません。サーバー・保守・そしてこのような役立つアプリの開発を支えたいと思われた場合、プレミアムサポーターになることは小さな任意の支援方法です。強制は一切ありません — アプリをご利用いただき、ありがとうございます。",
-  "premiumPromptCta": "プレミアムを見る"
+  "premiumPromptCta": "プレミアムを見る",
+  "paPrayerTimesAlarm": "礼拝時刻アラーム",
+  "paPrayerTimesAlarmSubtitle": "任意：選んだ礼拝の時刻に通常のアラーム。歩く必要はありません。",
+  "paPrayerAlarmLead": "鳴らす時刻",
+  "paPrayerAlarmOnTime": "時刻ちょうど",
+  "paPrayerAlarmMinutesBefore": "{minutes}分前",
+  "paPrayerAlarmNow": "{prayer}の時刻です",
+  "paPrayerAlarmSoon": "{prayer}まであと{minutes}分",
+  "paAlarmKitDenied": "保存しました。消音モードでも鳴らすには、設定でDigital Minaretのアラームを許可してください。"
 }

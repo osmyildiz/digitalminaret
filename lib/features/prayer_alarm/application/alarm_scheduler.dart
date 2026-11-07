@@ -1,11 +1,15 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/enums/prayer_type.dart';
 import '../../../core/time/date_time_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/alarm_kit_service.dart';
 import '../domain/alarm_config.dart';
 import '../domain/alarm_sounds.dart';
 import '../domain/night_window.dart';
+import '../domain/prayer_time_alarm_config.dart';
+import 'snooze_engine.dart';
 
 /// The three instants this module needs out of a day's prayer times.
 class PrayerDayTimes {
@@ -24,6 +28,30 @@ class PrayerDayTimes {
 /// existing AdhanService + the user's location/method/madhab, so the
 /// scheduler never depends on those directly and stays unit-testable.
 typedef PrayerTimesForDate = PrayerDayTimes Function(DateTime date);
+
+/// The five displayed prayer times of a date (for the prayer-time alarms).
+typedef AllPrayerTimesForDate = Map<PrayerType, DateTime> Function(
+  DateTime date,
+);
+
+/// One optional prayer-time alarm (no walking task, no ring screen).
+class PlannedPrayerTimeAlarm {
+  const PlannedPrayerTimeAlarm({
+    required this.id,
+    required this.prayer,
+    required this.fireTime,
+  });
+
+  final int id;
+  final PrayerType prayer;
+  final DateTime fireTime;
+
+  /// Deliberately NOT [PlannedAlarm.payloadPrefix]: tapping one of these must
+  /// not open the walk-to-dismiss ring screen.
+  String get payload => '$payloadPrefix:${prayer.name}';
+
+  static const String payloadPrefix = 'prayer_time_alarm';
+}
 
 /// One concrete alarm to be placed on the OS queue.
 class PlannedAlarm {
@@ -101,8 +129,13 @@ class AlarmLaunch {
   }
 }
 
-/// Schedules the Tahajjud + Sabah alarms as exact, full-screen-intent
-/// notifications (SPEC §2–§4) for the next few nights.
+/// Schedules the Tahajjud + Sabah alarms (SPEC §2–§4) for the next few nights,
+/// plus the optional prayer-time alarms.
+///
+/// On iOS 26+, once the user has allowed it, every alarm goes to AlarmKit:
+/// real system alarms that ring through Silent mode and Focus. Everywhere
+/// else (Android, older iOS, AlarmKit denied) they are exact,
+/// full-screen-intent notifications as described below.
 ///
 /// Scheduling engine choice (SPEC §12): we reuse `flutter_local_notifications`
 /// — already the app's scheduler, supports `exactAllowWhileIdle` + full-screen
@@ -114,13 +147,28 @@ class AlarmScheduler {
   AlarmScheduler({
     required FlutterLocalNotificationsPlugin plugin,
     required DateTimeProvider dateTimeProvider,
+    AlarmKitService? alarmKit,
     this.horizonNights = 14,
     this.maxPerKind = 3,
+    this.alarmKitPerKind = 7,
+    this.prayerTimeDays = 7,
   })  : _plugin = plugin,
-        _clock = dateTimeProvider;
+        _clock = dateTimeProvider,
+        _alarmKit = alarmKit;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final DateTimeProvider _clock;
+  final AlarmKitService? _alarmKit;
+
+  /// Occurrences per kind placed in AlarmKit. System alarms don't count
+  /// against the 64-pending notification budget and need no chain, so a
+  /// full week is pre-scheduled.
+  final int alarmKitPerKind;
+
+  /// Days of prayer-time alarms placed ahead (AlarmKit only; the
+  /// notification fallback places just the next 24 hours to respect the
+  /// iOS pending budget).
+  final int prayerTimeDays;
 
   /// How many nights ahead to scan for selected weekdays. 14 covers any
   /// weekly recurrence (every day → finds the next few; once-a-week → finds
@@ -153,6 +201,10 @@ class AlarmScheduler {
   static const int _tahajjudBaseId = 9100; // occ o → 9100, 9120, 9140
   static const int _sabahBaseId = 9200; //    occ o → 9200, 9220, 9240
 
+  /// Prayer-time alarms: 9500 + prayerIndex × 20 + day (day < 20).
+  static const int _prayerTimeBaseId = 9500;
+  static const int _prayerTimeSpacing = 20;
+
   /// Build the Shariah night that *starts* on [eveningDate]'s Maghrib.
   static NightWindow buildNight(
     DateTime eveningDate,
@@ -172,11 +224,17 @@ class AlarmScheduler {
   /// the alarm's selected [AlarmConfig.days], capped at [maxPerKind] per kind.
   /// The relevant weekday is the day the alarm *fires* (the morning you wake).
   /// Exposed for unit testing without touching the notification plugin.
+  ///
+  /// [perKind] / [occSpacing] default to the notification layout; the
+  /// AlarmKit path passes its own (more occurrences, no chain → spacing 1).
   List<PlannedAlarm> plan({
     required AlarmConfig tahajjud,
     required AlarmConfig sabah,
     required PrayerTimesForDate timesFor,
+    int? perKind,
+    int occSpacing = _occSpacing,
   }) {
+    final maxPerKind = perKind ?? this.maxPerKind;
     final now = _clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final planned = <PlannedAlarm>[];
@@ -194,7 +252,7 @@ class AlarmScheduler {
             tTime.isAfter(now) &&
             tahajjud.firesOn(tTime.weekday)) {
           planned.add(PlannedAlarm(
-            id: _tahajjudBaseId + tCount * _occSpacing,
+            id: _tahajjudBaseId + tCount * occSpacing,
             kind: AlarmKind.tahajjud,
             fireTime: tTime,
             deadline: window.fajrNext,
@@ -211,7 +269,7 @@ class AlarmScheduler {
             sTime.isAfter(now) &&
             sabah.firesOn(sTime.weekday)) {
           planned.add(PlannedAlarm(
-            id: _sabahBaseId + sCount * _occSpacing,
+            id: _sabahBaseId + sCount * occSpacing,
             kind: AlarmKind.sabah,
             fireTime: sTime,
             deadline: window.shuruq,
@@ -225,6 +283,40 @@ class AlarmScheduler {
     return planned;
   }
 
+  /// PURE: the optional prayer-time alarms for the next [days] days, each
+  /// [PrayerTimeAlarmConfig.minutesBefore] ahead of its prayer, future only.
+  List<PlannedPrayerTimeAlarm> planPrayerTimes({
+    required PrayerTimeAlarmConfig config,
+    required AllPrayerTimesForDate allTimesFor,
+    required int days,
+  }) {
+    if (!config.isActive) return const [];
+    final now = _clock.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final planned = <PlannedPrayerTimeAlarm>[];
+    for (var d = 0; d < days && d < _prayerTimeSpacing; d++) {
+      final times = allTimesFor(today.add(Duration(days: d)));
+      for (var p = 0; p < kAlarmablePrayers.length; p++) {
+        final prayer = kAlarmablePrayers[p];
+        final at = times[prayer];
+        if (at == null || !config.prayers.contains(prayer)) continue;
+        final fire = at.subtract(Duration(minutes: config.minutesBefore));
+        if (!fire.isAfter(now)) continue;
+        planned.add(PlannedPrayerTimeAlarm(
+          id: _prayerTimeBaseId + p * _prayerTimeSpacing + d,
+          prayer: prayer,
+          fireTime: fire,
+        ));
+      }
+    }
+    planned.sort((a, b) => a.fireTime.compareTo(b.fireTime));
+    return planned;
+  }
+
+  /// Whether alarms go to AlarmKit (iOS 26+, user allowed it).
+  Future<bool> get usesAlarmKit async =>
+      _alarmKit != null && await _alarmKit.isAvailable;
+
   /// Cancel previously-scheduled alarms (this module's ID range only) and
   /// re-place them from the current configs.
   Future<void> reschedule({
@@ -233,8 +325,38 @@ class AlarmScheduler {
     required PrayerTimesForDate timesFor,
     required AlarmSound sound,
     required AppLocalizations l10n,
+    PrayerTimeAlarmConfig prayerTimes = const PrayerTimeAlarmConfig(),
+    AllPrayerTimesForDate? allTimesFor,
   }) async {
+    final kitMode = await usesAlarmKit;
+    // Replanning reuses ids by occurrence order, so it would overwrite an
+    // alarm the user is snoozing right now. Try again on the next resume.
+    if (kitMode && await _alarmKit!.hasActiveAlarm()) return;
+
     await cancelAll();
+
+    if (kitMode) {
+      final kit = <AlarmKitAlarm>[
+        for (final a in plan(
+          tahajjud: tahajjud,
+          sabah: sabah,
+          timesFor: timesFor,
+          perKind: alarmKitPerKind,
+          occSpacing: 1,
+        ))
+          _kitAlarm(a, sound, l10n),
+        if (allTimesFor != null)
+          for (final p in planPrayerTimes(
+            config: prayerTimes,
+            allTimesFor: allTimesFor,
+            days: prayerTimeDays,
+          ))
+            _kitPrayerTimeAlarm(p, prayerTimes, sound, l10n),
+      ];
+      await _alarmKit!.schedule(kit);
+      return;
+    }
+
     await _ensureChannel(sound);
     final alarms = plan(tahajjud: tahajjud, sabah: sabah, timesFor: timesFor);
     // Only the SOONEST occurrence of each kind gets the full repeating chain
@@ -251,9 +373,33 @@ class AlarmScheduler {
           notifId: alarm.id,
           fireTime: alarm.fireTime,
           payload: alarm.payload,
-          kind: alarm.kind,
+          title: _alarmTitle(alarm.kind, l10n),
+          body: _alarmBody(alarm.kind, l10n),
           sound: sound,
           l10n: l10n,
+        );
+      }
+    }
+
+    // Prayer-time fallback: one plain alarm-tone notification per prayer for
+    // the next 24 hours only (≤ 5), so the iOS 64-pending budget still fits
+    // the regular prayer notifications.
+    if (allTimesFor != null) {
+      final cutoff = _clock.now().add(const Duration(hours: 24));
+      for (final p in planPrayerTimes(
+        config: prayerTimes,
+        allTimesFor: allTimesFor,
+        days: 2,
+      ).where((p) => p.fireTime.isBefore(cutoff))) {
+        await _postAlarmNotification(
+          notifId: p.id,
+          fireTime: p.fireTime,
+          payload: p.payload,
+          title: _prayerTimeTitle(p.prayer, prayerTimes.minutesBefore, l10n),
+          body: l10n.paTitle,
+          sound: sound,
+          l10n: l10n,
+          fullScreen: false,
         );
       }
     }
@@ -265,6 +411,17 @@ class AlarmScheduler {
       await cancelRinging(_sabahBaseId + o * _occSpacing);
     }
     await cancelRinging(_snoozeId);
+    for (final id in _prayerTimeIds) {
+      await _plugin.cancel(id);
+    }
+    await _alarmKit?.cancel([
+      for (var o = 0; o < alarmKitPerKind; o++) ...[
+        _tahajjudBaseId + o,
+        _sabahBaseId + o,
+      ],
+      _snoozeId,
+      ..._prayerTimeIds,
+    ]);
     // Note: a pending TEST alarm (_testId) is intentionally NOT cancelled here
     // so a reschedule doesn't wipe a demo the user just set.
   }
@@ -282,9 +439,8 @@ class AlarmScheduler {
     required AlarmSound sound,
     required AppLocalizations l10n,
   }) async {
-    await _ensureChannel(sound);
     final fire = _clock.now().add(after);
-    await _scheduleChain(
+    await _placeRinging(
       PlannedAlarm(
         id: _testId,
         kind: kind,
@@ -305,6 +461,7 @@ class AlarmScheduler {
     for (var i = 0; i < chainRepeats; i++) {
       await _plugin.cancel(baseId + i);
     }
+    await _alarmKit?.cancel([baseId]);
   }
 
   /// Re-fire the same alarm after a snooze interval (SPEC §4). Reuses a single
@@ -318,8 +475,7 @@ class AlarmScheduler {
     required AlarmSound sound,
     required AppLocalizations l10n,
   }) async {
-    await _ensureChannel(sound);
-    await _scheduleChain(
+    await _placeRinging(
       PlannedAlarm(
         id: _snoozeId,
         kind: kind,
@@ -336,6 +492,101 @@ class AlarmScheduler {
   static const int _snoozeId = 9300;
   static const int _testId = 9400;
 
+  static final List<int> _prayerTimeIds = [
+    for (var p = 0; p < kAlarmablePrayers.length; p++)
+      for (var d = 0; d < _prayerTimeSpacing; d++)
+        _prayerTimeBaseId + p * _prayerTimeSpacing + d,
+  ];
+
+  /// A one-off ringing alarm (test / snooze): a single AlarmKit alarm when
+  /// available, else the repeating notification chain.
+  Future<void> _placeRinging(
+    PlannedAlarm alarm,
+    AlarmSound sound,
+    AppLocalizations l10n,
+  ) async {
+    if (await usesAlarmKit) {
+      await _alarmKit!.cancel([alarm.id]);
+      await _alarmKit.schedule([_kitAlarm(alarm, sound, l10n)]);
+      return;
+    }
+    await _ensureChannel(sound);
+    await _scheduleChain(alarm, sound, l10n);
+  }
+
+  /// Walk-to-dismiss alarms open the ring screen when stopped (the system
+  /// snooze would skip the walk, so they snooze from the ring screen
+  /// instead). Plain alarms keep the system snooze button.
+  AlarmKitAlarm _kitAlarm(
+    PlannedAlarm a,
+    AlarmSound sound,
+    AppLocalizations l10n,
+  ) =>
+      AlarmKitAlarm(
+        id: a.id,
+        fireTime: a.fireTime,
+        kind: a.kind.name,
+        title: _alarmTitle(a.kind, l10n),
+        payload: a.payload,
+        sound: sound.iosFileName,
+        openOnStop: a.requireWalk,
+        snooze: a.requireWalk ? null : SnoozeEngine.kFreeSnoozeInterval,
+        stopLabel: a.requireWalk ? l10n.paRingWalkToStop : l10n.paRingDismiss,
+        snoozeLabel: l10n.paRingSnooze,
+      );
+
+  AlarmKitAlarm _kitPrayerTimeAlarm(
+    PlannedPrayerTimeAlarm p,
+    PrayerTimeAlarmConfig config,
+    AlarmSound sound,
+    AppLocalizations l10n,
+  ) =>
+      AlarmKitAlarm(
+        id: p.id,
+        fireTime: p.fireTime,
+        kind: p.prayer.name,
+        title: _prayerTimeTitle(p.prayer, config.minutesBefore, l10n),
+        payload: p.payload,
+        sound: sound.iosFileName,
+        snooze: SnoozeEngine.kFreeSnoozeInterval,
+        stopLabel: l10n.paRingDismiss,
+        snoozeLabel: l10n.paRingSnooze,
+      );
+
+  static String _alarmTitle(AlarmKind kind, AppLocalizations l10n) =>
+      kind == AlarmKind.tahajjud
+          ? l10n.paRingTahajjudHeadline
+          : l10n.paRingSabahHeadline;
+
+  static String _prayerTimeTitle(
+    PrayerType prayer,
+    int minutesBefore,
+    AppLocalizations l10n,
+  ) {
+    final name = prayerDisplayName(prayer, l10n);
+    return minutesBefore > 0
+        ? l10n.paPrayerAlarmSoon(name, minutesBefore)
+        : l10n.paPrayerAlarmNow(name);
+  }
+
+  /// Localized prayer name for the alarm titles and the setup screen.
+  static String prayerDisplayName(PrayerType prayer, AppLocalizations l10n) {
+    switch (prayer) {
+      case PrayerType.fajr:
+        return l10n.prayerFajr;
+      case PrayerType.sunrise:
+        return l10n.prayerSunrise;
+      case PrayerType.dhuhr:
+        return l10n.prayerDhuhr;
+      case PrayerType.asr:
+        return l10n.prayerAsr;
+      case PrayerType.maghrib:
+        return l10n.prayerMaghrib;
+      case PrayerType.isha:
+        return l10n.prayerIsha;
+    }
+  }
+
   /// Post the full repeating chain for [base]: [chainRepeats] notifications
   /// spaced [chainInterval] apart. Every link carries the SAME payload (with
   /// the base id), so any tap opens the ring screen and dismissing cancels the
@@ -350,7 +601,8 @@ class AlarmScheduler {
         notifId: base.id + i,
         fireTime: base.fireTime.add(chainInterval * i),
         payload: base.payload,
-        kind: base.kind,
+        title: _alarmTitle(base.kind, l10n),
+        body: _alarmBody(base.kind, l10n),
         sound: sound,
         l10n: l10n,
       );
@@ -376,18 +628,21 @@ class AlarmScheduler {
     );
   }
 
+  static String _alarmBody(AlarmKind kind, AppLocalizations l10n) =>
+      kind == AlarmKind.tahajjud
+          ? l10n.paNotifTahajjudBody
+          : l10n.paNotifSabahBody;
+
   Future<void> _postAlarmNotification({
     required int notifId,
     required DateTime fireTime,
     required String payload,
-    required AlarmKind kind,
+    required String title,
+    required String body,
     required AlarmSound sound,
     required AppLocalizations l10n,
+    bool fullScreen = true,
   }) async {
-    final isTahajjud = kind == AlarmKind.tahajjud;
-    final title =
-        isTahajjud ? l10n.paRingTahajjudHeadline : l10n.paRingSabahHeadline;
-    final body = isTahajjud ? l10n.paNotifTahajjudBody : l10n.paNotifSabahBody;
 
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -397,14 +652,14 @@ class AlarmScheduler {
         importance: Importance.max,
         priority: Priority.high,
         category: AndroidNotificationCategory.alarm,
-        fullScreenIntent: true,
+        fullScreenIntent: fullScreen,
         playSound: true,
         sound: RawResourceAndroidNotificationSound(sound.androidRaw),
         enableVibration: true,
         // USAGE_ALARM plays on the alarm stream, which pierces Do-Not-Disturb
         // (SPEC §10 DND override) without a special entitlement.
         audioAttributesUsage: AudioAttributesUsage.alarm,
-        ongoing: true,
+        ongoing: fullScreen,
         icon: 'ic_launcher',
       ),
       iOS: DarwinNotificationDetails(

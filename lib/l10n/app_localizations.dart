@@ -1693,6 +1693,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See Premium'**
   String get premiumPromptCta;
+
+  /// No description provided for @paPrayerTimesAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time alarms'**
+  String get paPrayerTimesAlarm;
+
+  /// No description provided for @paPrayerTimesAlarmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: a plain alarm at the prayers you pick. No walking needed.'**
+  String get paPrayerTimesAlarmSubtitle;
+
+  /// No description provided for @paPrayerAlarmLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get paPrayerAlarmLead;
+
+  /// No description provided for @paPrayerAlarmOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get paPrayerAlarmOnTime;
+
+  /// No description provided for @paPrayerAlarmMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String paPrayerAlarmMinutesBefore(int minutes);
+
+  /// No description provided for @paPrayerAlarmNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {prayer}'**
+  String paPrayerAlarmNow(String prayer);
+
+  /// No description provided for @paPrayerAlarmSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in {minutes} min'**
+  String paPrayerAlarmSoon(String prayer, int minutes);
+
+  /// No description provided for @paAlarmKitDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings.'**
+  String get paAlarmKitDenied;
 }
 
 class _AppLocalizationsDelegate

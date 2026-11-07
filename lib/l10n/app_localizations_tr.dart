@@ -885,4 +885,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'Premium\'a Göz At';
+
+  @override
+  String get paPrayerTimesAlarm => 'Vakit alarmları';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'İsteğe bağlı: seçtiğin vakitlerde normal bir alarm. Yürümek gerekmez.';
+
+  @override
+  String get paPrayerAlarmLead => 'Çalma zamanı';
+
+  @override
+  String get paPrayerAlarmOnTime => 'Vaktinde';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes dk önce';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return '$prayer vakti';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer vaktine $minutes dk';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'Kaydedildi. Sessiz modda da çalması için Ayarlar\'dan Digital Minaret\'e Alarmlar izni ver.';
 }

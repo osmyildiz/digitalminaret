@@ -258,5 +258,13 @@
   "satisfactionThankYouMessage": "تقييم قصير يساعد مسلمين آخرين على اكتشاف التطبيق. هل تودّ مشاركة بضع كلمات في المتجر؟",
   "satisfactionRateNow": "كتابة تقييم",
   "premiumPromptBody": "تطبيق Digital Minaret مجاني بالكامل وسيبقى كذلك دائمًا — بريميوم لا يفتح أي ميزة جديدة. إذا رغبت في المساهمة في تغطية تكاليف الخوادم والصيانة وتطوير تطبيقات مفيدة كهذا، فإن أن تصبح داعمًا لبريميوم هو وسيلة صغيرة واختيارية للمساعدة. لا ضغط إطلاقًا — نشكرك لاستخدام التطبيق على أي حال.",
-  "premiumPromptCta": "اطّلع على بريميوم"
+  "premiumPromptCta": "اطّلع على بريميوم",
+  "paPrayerTimesAlarm": "منبهات أوقات الصلاة",
+  "paPrayerTimesAlarmSubtitle": "اختياري: منبه عادي عند الصلوات التي تختارها، دون الحاجة إلى المشي.",
+  "paPrayerAlarmLead": "وقت الرنين",
+  "paPrayerAlarmOnTime": "في الوقت",
+  "paPrayerAlarmMinutesBefore": "قبل {minutes} د",
+  "paPrayerAlarmNow": "حان وقت {prayer}",
+  "paPrayerAlarmSoon": "{prayer} بعد {minutes} د",
+  "paAlarmKitDenied": "تم الحفظ. ليرنّ في الوضع الصامت، اسمح بالمنبهات لـ Digital Minaret من الإعدادات."
 }

@@ -897,4 +897,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get premiumPromptCta => 'Découvrir Premium';
+
+  @override
+  String get paPrayerTimesAlarm => 'Alarmes des prières';
+
+  @override
+  String get paPrayerTimesAlarmSubtitle =>
+      'Facultatif : une alarme simple aux prières choisies, sans marcher.';
+
+  @override
+  String get paPrayerAlarmLead => 'Sonner';
+
+  @override
+  String get paPrayerAlarmOnTime => 'À l\'heure';
+
+  @override
+  String paPrayerAlarmMinutesBefore(int minutes) {
+    return '$minutes min avant';
+  }
+
+  @override
+  String paPrayerAlarmNow(String prayer) {
+    return 'C\'est l\'heure de $prayer';
+  }
+
+  @override
+  String paPrayerAlarmSoon(String prayer, int minutes) {
+    return '$prayer dans $minutes min';
+  }
+
+  @override
+  String get paAlarmKitDenied =>
+      'Enregistré. Pour sonner en mode silencieux, autorisez les Alarmes pour Digital Minaret dans Réglages.';
 }
