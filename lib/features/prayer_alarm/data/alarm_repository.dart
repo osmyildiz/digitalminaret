@@ -1,0 +1,106 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/alarm_config.dart';
+import '../domain/alarm_sounds.dart';
+
+/// Offline persistence for the two alarm configs (SPEC §0: no server).
+///
+/// Stores only the user's *choices* (preset / offset / custom time / step
+/// override) as JSON in SharedPreferences — never resolved instants, which
+/// are recomputed from each night's [NightWindow]. Follows the same
+/// injectable-SharedPreferences pattern as the app's StorageService so it is
+/// unit-testable with `SharedPreferences.setMockInitialValues`.
+class AlarmRepository {
+  AlarmRepository({SharedPreferences? sharedPreferences})
+      : _injected = sharedPreferences;
+
+  final SharedPreferences? _injected;
+
+  static const String _tahajjudKey = 'prayer_alarm.tahajjud';
+  static const String _sabahKey = 'prayer_alarm.sabah';
+  static const String _soundKey = 'prayer_alarm.sound';
+
+  Future<SharedPreferences> get _prefs async =>
+      _injected ?? await SharedPreferences.getInstance();
+
+  /// The chosen alarm tone (applies to both alarms). Defaults to the first
+  /// catalog tone.
+  Future<AlarmSound> getSound() async {
+    final prefs = await _prefs;
+    return alarmSoundById(prefs.getString(_soundKey));
+  }
+
+  Future<void> saveSound(String soundId) async {
+    final prefs = await _prefs;
+    await prefs.setString(_soundKey, soundId);
+  }
+
+  Future<void> saveTahajjud(AlarmConfig config) =>
+      _save(_tahajjudKey, config);
+
+  Future<void> saveSabah(AlarmConfig config) => _save(_sabahKey, config);
+
+  Future<void> _save(String key, AlarmConfig config) async {
+    final prefs = await _prefs;
+    await prefs.setString(key, jsonEncode(_toJson(config)));
+  }
+
+  Future<AlarmConfig?> getTahajjud() =>
+      _load(_tahajjudKey, AlarmKind.tahajjud);
+
+  Future<AlarmConfig?> getSabah() => _load(_sabahKey, AlarmKind.sabah);
+
+  Future<AlarmConfig?> _load(String key, AlarmKind kind) async {
+    final prefs = await _prefs;
+    final raw = prefs.getString(key);
+    if (raw == null) return null;
+    return _fromJson(jsonDecode(raw) as Map<String, dynamic>, kind);
+  }
+
+  Future<void> clear() async {
+    final prefs = await _prefs;
+    await prefs.remove(_tahajjudKey);
+    await prefs.remove(_sabahKey);
+  }
+
+  // --- mapping (kept in the data layer so the domain stays persistence-free)
+
+  Map<String, dynamic> _toJson(AlarmConfig c) => {
+        'enabled': c.enabled,
+        'tahajjudPreset': c.tahajjudPreset?.name,
+        'customTime': c.customTime?.toIso8601String(),
+        'sabahBeforeShuruqMinutes': c.sabahBeforeShuruq?.inMinutes,
+        'requiredSteps': c.requiredSteps,
+        'days': c.days.toList()..sort(),
+        'requireWalk': c.requireWalk,
+      };
+
+  AlarmConfig _fromJson(Map<String, dynamic> json, AlarmKind kind) {
+    final presetName = json['tahajjudPreset'] as String?;
+    final customRaw = json['customTime'] as String?;
+    final sabahMinutes = json['sabahBeforeShuruqMinutes'] as int?;
+    final daysRaw = json['days'] as List<dynamic>?;
+    return AlarmConfig(
+      kind: kind,
+      enabled: json['enabled'] as bool? ?? true,
+      tahajjudPreset: presetName == null
+          ? null
+          : TahajjudPreset.values.firstWhere(
+              (p) => p.name == presetName,
+              orElse: () => TahajjudPreset.custom,
+            ),
+      customTime: customRaw == null ? null : DateTime.tryParse(customRaw),
+      sabahBeforeShuruq:
+          sabahMinutes == null ? null : Duration(minutes: sabahMinutes),
+      requiredSteps: json['requiredSteps'] as int?,
+      // Older saved configs predate day-of-week selection → every day.
+      days: daysRaw == null
+          ? kEveryDay
+          : daysRaw.map((e) => e as int).toSet(),
+      // Older configs predate the walk toggle → keep walking required.
+      requireWalk: json['requireWalk'] as bool? ?? true,
+    );
+  }
+}

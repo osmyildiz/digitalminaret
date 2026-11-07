@@ -1,17 +1,25 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/utils/adhan_playback_bus.dart';
+import '../../core/utils/alarm_launch_bus.dart';
 import '../../core/constants/notification_ids.dart';
 import '../../core/enums/calculation_method.dart';
+import '../../core/enums/high_latitude_rule.dart';
 import '../../core/enums/madhab.dart';
 import '../../core/enums/prayer_alert_mode.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../core/rules/tashreeq_rules.dart';
+import '../../core/rules/umm_al_qura.dart';
+import '../../features/prayer_alarm/domain/alarm_sounds.dart';
 import '../models/prayer_times_model.dart';
 import '../models/settings_model.dart';
 import 'adhan_service.dart';
@@ -125,6 +133,11 @@ class NotificationService {
   }
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  /// Shared plugin instance, so the prayer-alarm scheduler reuses the same
+  /// initialized channel/callback setup instead of spinning up its own.
+  FlutterLocalNotificationsPlugin get plugin => _plugin;
+
   static const String _pendingTapPayloadKey =
       'pending_notification_tap_payload_v1';
   static String? _pendingPrayerFromLaunch;
@@ -132,6 +145,11 @@ class NotificationService {
   bool _initialized = false;
 
   Future<void> initialize() async {
+    // Dev-only: `--dart-define=SKIP_NOTIF=true` keeps preview/screenshot runs
+    // from triggering the iOS permission prompt (it blocks unattended runs).
+    if (const bool.fromEnvironment('SKIP_NOTIF')) {
+      return;
+    }
     if (_initialized) {
       return;
     }
@@ -143,6 +161,9 @@ class NotificationService {
         defaultPresentSound: true,
         defaultPresentBanner: true,
         defaultPresentList: true,
+        // Ask for critical-alert permission too — inert until Apple grants the
+        // entitlement (see Runner.entitlements), then it pierces silent/Focus.
+        requestCriticalPermission: true,
       ),
     );
     await _plugin.initialize(
@@ -150,6 +171,8 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTapped,
       onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
+    await _createAndroidChannels();
+    await _installIosAlarmSound();
     _initialized = true;
 
     final launchDetails = await _plugin.getNotificationAppLaunchDetails();
@@ -166,9 +189,119 @@ class NotificationService {
       AdhanPlaybackBus.playFullAdhanPrayer.value = launchPrayer;
       debugPrint('[Notifications] queued launch prayer=$launchPrayer');
     }
+    // Prayer Alarm (Tahajjud/Sabah) launched the app via full-screen intent —
+    // hand the raw payload to the shell, which opens the ring screen.
+    if (_isAlarmPayload(payload)) {
+      AlarmLaunchBus.pending.value = payload;
+      debugPrint('[Notifications] queued alarm launch payload=$payload');
+    }
+  }
+
+  static bool _isAlarmPayload(String? payload) =>
+      payload != null && payload.startsWith('prayer_alarm');
+
+  /// Explicitly create the notification channels up-front so their importance,
+  /// sound and (for the alarm) alarm-stream audio usage are deterministic and
+  /// user-visible in system settings, instead of being lazily inferred from
+  /// the first posted notification (which then becomes immutable).
+  Future<void> _createAndroidChannels() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return;
+
+    await android.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'prayer_channel',
+        'Prayer Notifications',
+        description: 'Prayer time reminders and adhan notifications',
+        importance: Importance.max,
+      ),
+    );
+
+    // The alarm channels are created per chosen sound by AlarmScheduler
+    // (Android channels are immutable, so a user-selectable tone needs one
+    // channel per tone). Clean up superseded single-channel ids so they don't
+    // linger in the user's notification settings.
+    for (final old in const [
+      'prayer_alarm_channel',
+      'prayer_alarm_channel_v2',
+      'prayer_alarm_channel_v3',
+    ]) {
+      try {
+        await android.deleteNotificationChannel(old);
+      } catch (_) {}
+    }
+  }
+
+  /// Android 14+ alarm gating for the prayer-alarm feature: request exact-
+  /// alarm access (so the alarm fires on time, not inexact/Doze-drifted) and
+  /// full-screen-intent access (so the ring screen launches over the lock
+  /// screen instead of a silent heads-up banner). Both no-op off-Android and
+  /// are best-effort.
+  Future<void> requestAlarmPlatformPermissions() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      try {
+        await android.requestExactAlarmsPermission();
+      } catch (error) {
+        debugPrint('[Notifications] exact-alarm request failed: $error');
+      }
+      try {
+        await android.requestFullScreenIntentPermission();
+      } catch (error) {
+        debugPrint('[Notifications] full-screen-intent request failed: $error');
+      }
+    }
+
+    // iOS: also ask for critical-alert permission. Returns false until the
+    // Apple entitlement is granted, then it lets the alarm pierce silent/Focus.
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) {
+      try {
+        await ios.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+          critical: true,
+        );
+      } catch (error) {
+        debugPrint('[Notifications] iOS critical request failed: $error');
+      }
+    }
+  }
+
+  /// Copy ALL bundled alarm tones into the iOS app container's Library/Sounds
+  /// folder, where UNNotificationSound looks for custom sounds — so whichever
+  /// tone the user picks plays automatically when the notification fires (no
+  /// tap), without adding sounds to the Xcode bundle.
+  Future<void> _installIosAlarmSound() async {
+    if (kIsWeb || !Platform.isIOS) return;
+    try {
+      final lib = await getLibraryDirectory();
+      final dir = Directory('${lib.path}/Sounds');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      for (final sound in kAlarmSounds) {
+        final data = await rootBundle.load(sound.assetPath);
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        await File('${dir.path}/${sound.iosFileName}')
+            .writeAsBytes(bytes, flush: true);
+      }
+    } catch (error) {
+      debugPrint('[Notifications] iOS alarm sound install failed: $error');
+    }
   }
 
   Future<bool> requestPermission() async {
+    if (const bool.fromEnvironment('SKIP_NOTIF')) {
+      return true;
+    }
     final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -191,6 +324,32 @@ class NotificationService {
       'android=$androidResult',
     );
     return granted;
+  }
+
+  /// Whether the OS currently grants notification permission. Used so the
+  /// settings switch can show "off" when the user enabled notifications but the
+  /// system permission is actually denied (avoids "on but silently not firing").
+  Future<bool> hasNotificationPermission() async {
+    try {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        return await android.areNotificationsEnabled() ?? true;
+      }
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (ios != null) {
+        final options = await ios.checkPermissions();
+        return options?.isEnabled ?? false;
+      }
+    } catch (error) {
+      debugPrint('[Notifications] permission check failed: $error');
+    }
+    return true;
   }
 
   /// Pre-schedules prayer / reminder / Tashreeq notifications for the next
@@ -331,6 +490,23 @@ class NotificationService {
       return null;
     }
 
+    final highLatRule = HighLatitudeRule.values.firstWhere(
+      (e) => e.name == today.highLatitudeRuleName,
+      orElse: () => HighLatitudeRule.auto,
+    );
+
+    // Rebuild the manual per-prayer adjustments from the cached signature
+    // ("fajr:-2,maghrib:3") so future-day notifications carry the same offsets.
+    final adjustmentsKey = today.adjustmentsKey ?? '';
+    final adjustments = <PrayerType, int>{};
+    for (final part in adjustmentsKey.split(',')) {
+      final kv = part.split(':');
+      if (kv.length != 2) continue;
+      final value = int.tryParse(kv[1]);
+      final prayer = PrayerType.values.where((e) => e.name == kv[0]);
+      if (value != null && prayer.isNotEmpty) adjustments[prayer.first] = value;
+    }
+
     final futureDate = today.date.add(Duration(days: dayOffset));
     try {
       return _adhanService.calculatePrayerTimes(
@@ -339,6 +515,9 @@ class NotificationService {
         date: futureDate,
         method: method,
         madhab: madhab,
+        highLatitudeRule: highLatRule,
+        adjustments: adjustments,
+        adjustmentsKey: adjustmentsKey,
         locationName: today.locationName,
       );
     } catch (error) {
@@ -601,6 +780,11 @@ class NotificationService {
   }
 
   void _onNotificationTapped(NotificationResponse response) {
+    if (_isAlarmPayload(response.payload)) {
+      debugPrint('[Notifications] alarm tap payload=${response.payload}');
+      AlarmLaunchBus.pending.value = response.payload;
+      return;
+    }
     final prayerName = _parsePrayerNameFromPayload(response.payload);
     debugPrint(
       '[Notifications] onTap payload=${response.payload} prayer=$prayerName',
@@ -879,6 +1063,12 @@ class _HijriDate {
 }
 
 _HijriDate _gregorianToHijri(DateTime g) {
+  // Umm al-Qura (official, matches Diyanet/Saudi/Google) for the embedded
+  // range; arithmetic tabular below is a fallback for out-of-range dates.
+  final uaq = ummAlQuraFromGregorian(g.year, g.month, g.day);
+  if (uaq != null) {
+    return _HijriDate(year: uaq.year, month: uaq.month, day: uaq.day);
+  }
   final a = ((14 - g.month) / 12).floor();
   final y = g.year + 4800 - a;
   final m = g.month + 12 * a - 3;

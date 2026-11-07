@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,7 +11,10 @@ import '../../core/constants/adhan_packs.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/supported_locales.dart';
 import '../../core/enums/calculation_method.dart';
+import '../../core/enums/high_latitude_rule.dart';
 import '../../core/enums/madhab.dart';
+import '../../core/enums/time_format.dart';
+import '../widgets/madhab_confirm.dart';
 import '../../core/enums/prayer_alert_mode.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../data/models/prayer_times_model.dart';
@@ -25,7 +29,9 @@ import '../providers/prayer_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/premium_settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
-import 'donate_screen.dart';
+import 'premium_screen.dart';
+import '../../data/services/premium_service.dart';
+import '../widgets/supporter_badge.dart';
 import 'feedback_screen.dart';
 import 'privacy_notes_screen.dart';
 import 'widget_preview_screen.dart';
@@ -64,6 +70,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _appOpenCount = 0;
   bool _hasRated = false;
   PrayerType? _previewPrayerType;
+  // Whether the OS currently grants notification permission. The notifications
+  // switch shows off when this is false, even if the stored setting is on.
+  bool _notifGranted = true;
+  // Progressive disclosure: the high-latitude rule is advanced and hidden by
+  // default to keep the calculation card uncluttered.
+  bool _showAdvancedCalc = false;
 
   static const Color _snackBg = Color(0xFF112544);
   static const Color _snackFg = Color(0xFFF5F8FF);
@@ -97,6 +109,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _ensureSunriseNotificationsDisabled();
       });
+      _refreshNotifPermission();
+    }
+  }
+
+  Future<void> _refreshNotifPermission() async {
+    final granted = await NotificationService().hasNotificationPermission();
+    if (mounted && granted != _notifGranted) {
+      setState(() => _notifGranted = granted);
     }
   }
 
@@ -186,6 +206,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       TargetPlatform.iOS => AppConstants.iosStoreRatingUrl,
       TargetPlatform.android => AppConstants.androidStoreRatingUrl,
       _ => AppConstants.iosStoreRatingUrl,
+    };
+    await _openUrl(Uri.parse(storeUrl));
+  }
+
+  Future<void> _openQurb() async {
+    final storeUrl = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => AppConstants.qurbIosStoreUrl,
+      TargetPlatform.android => AppConstants.qurbAndroidStoreUrl,
+      _ => AppConstants.qurbIosStoreUrl,
     };
     await _openUrl(Uri.parse(storeUrl));
   }
@@ -1111,11 +1140,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         },
                       ),
                       const SizedBox(height: 12),
-                      Text(
-                        AppLocalizations.of(context)!.asrMadhab,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: palette.primaryText,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.asrMadhab,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(color: palette.primaryText),
+                          ),
+                          const SizedBox(width: 6),
+                          InkWell(
+                            onTap: () => _showMadhabInfo(context),
+                            customBorder: const CircleBorder(),
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: Icon(
+                                Icons.help_outline,
+                                size: 17,
+                                color: palette.secondaryText,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       _ChoicePill<Madhab>(
@@ -1125,18 +1172,159 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         labelBuilder: (value) =>
                             value == Madhab.hanafi ? AppLocalizations.of(context)!.madhabHanafi : AppLocalizations.of(context)!.madhabNonHanafi,
                         onChanged: (value) async {
+                          if (value == Madhab.hanafi &&
+                              settings.madhab != Madhab.hanafi) {
+                            final ok = await confirmHanafiAsr(context);
+                            if (!ok) return;
+                          }
                           await provider.saveSettings(
                             settings.copyWith(madhab: value),
                           );
                           await _recalculateTimesIfPossible();
                         },
                       ),
+                      const SizedBox(height: 18),
+                      Text(
+                        AppLocalizations.of(context)!.timeFormat,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: palette.primaryText,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _ChoicePill<TimeFormat>(
+                        palette: palette,
+                        values: const [
+                          TimeFormat.system,
+                          TimeFormat.h12,
+                          TimeFormat.h24,
+                        ],
+                        selected: settings.timeFormat,
+                        labelBuilder: (value) =>
+                            _timeFormatLabel(value, context),
+                        onChanged: (value) async {
+                          await provider.saveSettings(
+                            settings.copyWith(timeFormat: value),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      InkWell(
+                        onTap: () => setState(
+                          () => _showAdvancedCalc = !_showAdvancedCalc,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.advancedSettings,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: palette.secondaryText,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              Icon(
+                                _showAdvancedCalc
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: palette.secondaryText,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (_showAdvancedCalc) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          AppLocalizations.of(context)!.highLatitudeRule,
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: palette.primaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        DropdownButtonFormField<HighLatitudeRule>(
+                          initialValue: settings.highLatitudeRule,
+                          dropdownColor: palette.dropdownColor,
+                          decoration: _fieldDecoration(palette),
+                          isExpanded: true,
+                          items: HighLatitudeRule.values
+                              .map(
+                                (rule) => DropdownMenuItem<HighLatitudeRule>(
+                                  value: rule,
+                                  child: Text(
+                                    _highLatRuleLabel(rule, context),
+                                    style:
+                                        TextStyle(color: palette.primaryText),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (rule) async {
+                            if (rule == null) {
+                              return;
+                            }
+                            await provider.saveSettings(
+                              settings.copyWith(highLatitudeRule: rule),
+                            );
+                            await _recalculateTimesIfPossible();
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          AppLocalizations.of(context)!.highLatitudeRuleNote,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: palette.secondaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          AppLocalizations.of(context)!.fineTuneTitle,
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: palette.primaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          AppLocalizations.of(context)!.fineTuneNote,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: palette.secondaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        for (final entry in _fineTunePrayers(context))
+                          _AdjustmentRow(
+                            palette: palette,
+                            label: entry.$2,
+                            value: settings.prayerAdjustments[entry.$1] ?? 0,
+                            onChanged: (v) async {
+                              final m = Map<PrayerType, int>.from(
+                                settings.prayerAdjustments,
+                              );
+                              if (v == 0) {
+                                m.remove(entry.$1);
+                              } else {
+                                m[entry.$1] = v;
+                              }
+                              await provider.saveSettings(
+                                settings.copyWith(prayerAdjustments: m),
+                              );
+                              await _recalculateTimesIfPossible();
+                            },
+                          ),
+                      ],
                     ],
                   ),
                 ),
                 PremiumSettingsCard(
                   child: Opacity(
-                    opacity: settings.notificationsEnabled ? 1 : 0.45,
+                    opacity:
+                        (settings.notificationsEnabled && _notifGranted)
+                            ? 1
+                            : 0.45,
                     child: IgnorePointer(
                       ignoring: false,
                       child: Column(
@@ -1145,7 +1333,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           PremiumSectionHeader(
                             title: AppLocalizations.of(context)!.notifications,
                             trailing: PremiumSwitch(
-                              value: settings.notificationsEnabled,
+                              value:
+                                  settings.notificationsEnabled && _notifGranted,
                               onChanged: (value) async {
                                 if (value) {
                                   if (widget.initializeNotifications != null) {
@@ -1182,6 +1371,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     }
                                     return;
                                   }
+                                }
+                                if (mounted) {
+                                  setState(() => _notifGranted = true);
                                 }
                                 await provider.saveSettings(
                                   settings.copyWith(
@@ -1471,17 +1663,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Column(
                     children: [
                       PremiumSectionHeader(title: AppLocalizations.of(context)!.supportAndTrust),
-                      PremiumActionTile(
-                        icon: Icons.favorite_border_rounded,
-                        title: AppLocalizations.of(context)!.donate,
-                        subtitle: AppLocalizations.of(context)!.donateSubtitle,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const DonateScreen(),
-                            ),
-                          );
-                        },
+                      FutureBuilder<bool>(
+                        future: PremiumService().isPremium(),
+                        builder: (context, snapshot) => PremiumActionTile(
+                          icon: Icons.workspace_premium_rounded,
+                          title: AppLocalizations.of(context)!.premium,
+                          subtitle:
+                              AppLocalizations.of(context)!.premiumSubtitle,
+                          trailing: snapshot.data == true
+                              ? const SupporterBadge(compact: true)
+                              : null,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PremiumScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                       Divider(
                         color: Colors.white.withValues(alpha: 0.1),
@@ -1532,6 +1731,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                         },
                       ),
+                      Divider(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        height: 1,
+                      ),
+                      PremiumActionTile(
+                        icon: FlutterIslamicIcons.solidTasbih,
+                        title: AppLocalizations.of(context)!.qurbTileTitle,
+                        subtitle: AppLocalizations.of(context)!.qurbTileSubtitle,
+                        onTap: _openQurb,
+                      ),
                       const SizedBox(height: 12),
                       if (_showRatePrompt)
                         _RateCard(palette: palette, onRate: _handleRating),
@@ -1580,6 +1789,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  void _showMadhabInfo(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.asrMadhab),
+        content: Text(l.asrMadhabNote),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l.ok),
+          ),
+        ],
+      ),
+    );
+  }
+
   static String _methodLabel(CalculationMethod method, BuildContext context) {
     final l = AppLocalizations.of(context)!;
     switch (method) {
@@ -1601,7 +1827,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return l.methodSingapore;
       case CalculationMethod.tehran:
         return l.methodTehran;
+      case CalculationMethod.franceUoif:
+        return l.methodFranceUoif;
     }
+  }
+
+  static String _highLatRuleLabel(HighLatitudeRule rule, BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    switch (rule) {
+      case HighLatitudeRule.auto:
+        return l.hlrAuto;
+      case HighLatitudeRule.twilightAngle:
+        return l.hlrAngle;
+      case HighLatitudeRule.seventhOfNight:
+        return l.hlrSeventh;
+      case HighLatitudeRule.middleOfNight:
+        return l.hlrMidnight;
+      case HighLatitudeRule.nearestDay:
+        return l.hlrNearestDay;
+    }
+  }
+
+  static String _timeFormatLabel(TimeFormat format, BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    switch (format) {
+      case TimeFormat.system:
+        return l.tfSystem;
+      case TimeFormat.h12:
+        return l.tfH12;
+      case TimeFormat.h24:
+        return l.tfH24;
+    }
+  }
+
+  static List<(PrayerType, String)> _fineTunePrayers(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return [
+      (PrayerType.fajr, l.prayerFajr),
+      (PrayerType.sunrise, l.prayerSunrise),
+      (PrayerType.dhuhr, l.prayerDhuhr),
+      (PrayerType.asr, l.prayerAsr),
+      (PrayerType.maghrib, l.prayerMaghrib),
+      (PrayerType.isha, l.prayerIsha),
+    ];
   }
 
   _SettingsPhase _resolvePhase(PrayerTimesModel? times, DateTime now) {
@@ -1731,6 +1999,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
           dividerColor: Color(0x665A3F20),
         );
     }
+  }
+}
+
+class _AdjustmentRow extends StatelessWidget {
+  const _AdjustmentRow({
+    required this.palette,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final _SettingsPalette palette;
+  final String label;
+  final int value;
+  final Future<void> Function(int value) onChanged;
+
+  static const int _limit = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final display = value > 0 ? '+$value' : '$value';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: palette.primaryText, fontSize: 14),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: value > -_limit ? () => onChanged(value - 1) : null,
+            icon: Icon(Icons.remove_circle_outline, color: palette.secondaryText),
+          ),
+          SizedBox(
+            width: 46,
+            child: Text(
+              display,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: value == 0 ? palette.secondaryText : palette.primaryText,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: value < _limit ? () => onChanged(value + 1) : null,
+            icon: Icon(Icons.add_circle_outline, color: palette.secondaryText),
+          ),
+        ],
+      ),
+    );
   }
 }
 

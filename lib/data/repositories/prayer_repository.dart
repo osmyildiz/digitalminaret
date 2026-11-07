@@ -57,8 +57,12 @@ class PrayerRepository {
     final methodOk =
         cached.calculationMethodName == settings.calculationMethod.name;
     final madhabOk = cached.madhabName == settings.madhab.name;
+    final highLatOk =
+        cached.highLatitudeRuleName == settings.highLatitudeRule.name;
+    final adjustmentsOk =
+        (cached.adjustmentsKey ?? '') == settings.adjustmentsKey;
 
-    return latOk && lonOk && methodOk && madhabOk;
+    return latOk && lonOk && methodOk && madhabOk && highLatOk && adjustmentsOk;
   }
 
   Future<void> calculateAndCachePrayerTimes(LocationModel location) async {
@@ -69,6 +73,9 @@ class PrayerRepository {
       date: DateTime.now(),
       method: settings.calculationMethod,
       madhab: settings.madhab,
+      highLatitudeRule: settings.highLatitudeRule,
+      adjustments: settings.prayerAdjustments,
+      adjustmentsKey: settings.adjustmentsKey,
       locationName: location.cityName,
     );
 

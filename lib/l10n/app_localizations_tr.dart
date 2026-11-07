@@ -173,6 +173,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get methodTehran => 'Tahran (İran)';
 
   @override
+  String get methodFranceUoif => 'Fransa (UOIF 12°)';
+
+  @override
   String get madhabNonHanafi => 'Hanefi Dışı';
 
   @override
@@ -180,6 +183,85 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get asrMadhab => 'İkindi Mezhebi';
+
+  @override
+  String get madhabNonHanafiHint => 'Şafi, Maliki, Hanbeli';
+
+  @override
+  String get asrMadhabNote =>
+      'Hanefi\'de ikindi daha geç başlar (cismin gölgesi boyunun iki katı olunca); diğer mezheplerde daha erken (gölge = boy). Diyanet ve dünyanın çoğu Hanefi Dışı\'nı kullanır.';
+
+  @override
+  String get madhabHanafiConfirmTitle => 'Hanefi İkindi';
+
+  @override
+  String get madhabHanafiConfirmBody =>
+      'Hanefi mezhebinde İkindi vakti, diğer mezheplere göre yaklaşık bir saat daha geç başlar. Diyanet dahil çoğu resmî takvim standart (Hanefi dışı) ikindiyi kullanır; bu yüzden Hanefi seçersen İkindi\'yi takvimlerden daha geç görürsün. Yine de Hanefi ikindiyi kullanmak istiyor musun?';
+
+  @override
+  String get madhabHanafiConfirmAccept => 'Hanefi\'yi kullan';
+
+  @override
+  String get highLatitudeRule => 'Yüksek Enlem Kuralı';
+
+  @override
+  String get highLatitudeRuleNote =>
+      'Yalnızca kuzey enlemlerde (örn. Kuzey Avrupa) yaz aylarında, gerçek şafak oluşmadığında Sabah ve Yatsı\'yı etkiler. Yerel camin farklı değilse Otomatik\'te bırak.';
+
+  @override
+  String get hlrAuto => 'Otomatik (önerilen)';
+
+  @override
+  String get hlrAutoHint => 'Metoduna en uygun kural';
+
+  @override
+  String get hlrAngle => 'Açı tabanlı';
+
+  @override
+  String get hlrAngleHint => 'Kısa geceye orantılı';
+
+  @override
+  String get hlrSeventh => 'Gecenin 1/7\'si';
+
+  @override
+  String get hlrSeventhHint => 'Sabit 1/7 gece';
+
+  @override
+  String get hlrMidnight => 'Gece yarısı';
+
+  @override
+  String get hlrMidnightHint => 'Akşam ile sabah ortası';
+
+  @override
+  String get hlrNearestDay => 'Diyanet';
+
+  @override
+  String get hlrNearestDayHint => 'Diyanet yüksek-enlem tahmini';
+
+  @override
+  String get timeFormat => 'Saat Biçimi';
+
+  @override
+  String get tfSystem => 'Otomatik (cihaz)';
+
+  @override
+  String get tfH12 => '12 saat (ÖÖ/ÖS)';
+
+  @override
+  String get tfH24 => '24 saat';
+
+  @override
+  String get advancedSettings => 'Gelişmiş';
+
+  @override
+  String get fineTuneTitle => 'Vakit ince ayarı (dk)';
+
+  @override
+  String get fineTuneNote =>
+      'Mahalle camine ya da takvime uydurmak için her vakti birkaç dakika kaydır.';
+
+  @override
+  String get scrollForAllTimes => 'Tüm vakitler aşağıda';
 
   @override
   String get location => 'Konum';
@@ -269,12 +351,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get donate => 'Bağış Yap';
-
-  @override
-  String get donateSubtitle => 'Dilerseniz geliştirmeyi destekleyin.';
-
-  @override
   String get sendFeedback => 'Geri Bildirim Gönder';
 
   @override
@@ -295,6 +371,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Verilerin cihazda nasıl işlendiğini okuyun.';
 
   @override
+  String get qurbTileTitle => 'Qurb: Zikir ve Tesbih';
+
+  @override
+  String get qurbTileSubtitle => 'Zikir çekmek için diğer uygulamamız';
+
+  @override
   String get thankYouForUsing =>
       'Digital Minaret\'i kullandığınız için teşekkür ederiz.';
 
@@ -304,10 +386,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rateDigitalMinaret => 'Digital Minaret\'i Değerlendirin';
-
-  @override
-  String get ratePromptMessage =>
-      'Manevi yolculuğunuzdan memnun musunuz? Geri bildiriminiz yolumuzu aydınlatmamıza yardımcı olur.';
 
   @override
   String get couldNotOpenLink => 'Bu cihazda bağlantı açılamadı.';
@@ -349,38 +427,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ey iman edenler! Oruç, sizden öncekilere farz kılındığı gibi, sakınmanız için size de farz kılındı. (Bakara 2:183)';
 
   @override
-  String get supportTheApp => 'Uygulamayı Destekle';
-
-  @override
-  String get donateDescription =>
-      'Bu uygulama ücretsiz ve reklamsızdır. Dilerseniz geliştirmeyi tek seferlik bir bağışla destekleyebilirsiniz.';
-
-  @override
   String get purchaseDidNotComplete => 'Satın alma tamamlanamadı.';
 
   @override
   String get thankYou => 'Teşekkürler';
-
-  @override
-  String get thankYouDonateMessage =>
-      'Desteğiniz bizim için çok değerli. Uygulamanın ücretsiz ve reklamsız kalmasına yardımcı oluyor.';
-
-  @override
-  String get smallTip => 'Küçük Bağış';
-
-  @override
-  String get mediumTip => 'Orta Bağış';
-
-  @override
-  String get largeTip => 'Büyük Bağış';
-
-  @override
-  String get donationOptionsUnavailable =>
-      'Bağış seçenekleri henüz kullanılabilir değil.';
-
-  @override
-  String get donationOptionsSetup =>
-      'RevenueCat anahtarlarını ve mağaza ürünlerini (tip_small, tip_medium, tip_large) ekleyip tekrar deneyin.';
 
   @override
   String get feedbackSubject => 'Digital Minaret Geri Bildirimi';
@@ -529,4 +579,310 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get locationRequiredForQibla =>
       'Kible yonunu belirlemek icin konum gereklidir.';
+
+  @override
+  String get paTitle => 'Namaz Alarmı';
+
+  @override
+  String get paHowItWorks => 'Alarm nasıl çalışır?';
+
+  @override
+  String get paTahajjudAlarm => 'Tehecüd Alarmı';
+
+  @override
+  String get paSabahAlarm => 'Sabah Alarmı';
+
+  @override
+  String get paPresetLastThird => 'Gecenin üçte biri';
+
+  @override
+  String get paPresetLastThirdSubtitle => 'Tavsiye edilen kalkış';
+
+  @override
+  String get paPresetLastSixth => 'Gecenin altıda biri';
+
+  @override
+  String get paPresetLastSixthSubtitle => 'Kısa tehecüd / en geç kalkış';
+
+  @override
+  String get paBadgeMostVirtuous => 'EN FAZİLETLİ VAKİT';
+
+  @override
+  String get paCustomTime => 'Özel saat';
+
+  @override
+  String paRangeBetween(String start, String end) {
+    return '$start – $end arası';
+  }
+
+  @override
+  String get paSelect => 'Seç';
+
+  @override
+  String paSabahWindowInfo(String shuruq, String latest) {
+    return 'Şuruk $shuruq · en geç $latest';
+  }
+
+  @override
+  String paMinutesBeforeSunrise(int minutes) {
+    return 'Şuruktan $minutes dk önce';
+  }
+
+  @override
+  String get paSaved => 'Alarm ayarların kaydedildi.';
+
+  @override
+  String get paSave => 'Kaydet';
+
+  @override
+  String paClampedNotice(String time) {
+    return 'Seçtiğin saat izin verilen aralığa çekildi: $time';
+  }
+
+  @override
+  String get paTooShortTahajjud =>
+      'Bu gece çok kısa; özel tehecüd saati ayarlanamıyor.';
+
+  @override
+  String get paTooShortSabah =>
+      'Fecir ile Şuruk arası çok kısa; özel saat ayarlanamıyor.';
+
+  @override
+  String get paNeedLocation => 'Önce konumu belirle, sonra alarm kurabilirsin.';
+
+  @override
+  String get paGuideTitle => 'Alarm Rehberi';
+
+  @override
+  String get paGuideIntro =>
+      'Gece, akşam ezanından sabah ezanına kadar sürer ve dilimlere ayrılır. Alarm seni doğru dilimde uyandırır.';
+
+  @override
+  String get paNightJourney => 'Gecenin Yolculuğu';
+
+  @override
+  String get paMarkerEvening => 'Akşam';
+
+  @override
+  String get paMarkerFajr => 'Fecir';
+
+  @override
+  String get paGuideAlarmTeaser =>
+      'Erteleme, yürüme görevi, acil uyarı ve fecir devri';
+
+  @override
+  String get paAlarmBlock1Heading => 'Yürüyerek kapat';
+
+  @override
+  String get paAlarmBlock1Body =>
+      'Alarmı durdurmak için gerçekten kalkıp birkaç adım yürümen gerekir. Tek sallama veya ekranı açmak yeterli değildir. Bu modül yalnızca kalktığını doğrular; namaz tespiti yapmaz.';
+
+  @override
+  String get paAlarmBlock2Heading => 'Akıllı erteleme';
+
+  @override
+  String get paAlarmBlock2Body =>
+      'Vakit daraldıkça erteleme süresi kısalır; üç ertelemeden sonra yalnızca 1 dakikalık aralarla çalar. Son 10 dakikada erteleme tamamen kapanır.';
+
+  @override
+  String get paAlarmBlock3Heading => 'Acil uyarı';
+
+  @override
+  String get paAlarmBlock3Body =>
+      'Son dakikalara gelindiğinde hâlâ yataktaysan, alarm en yüksek seviyeye çıkar ve seni kesin uyandıracak şekilde uyarır.';
+
+  @override
+  String get paAlarmBlock4Heading => 'Fecir devri';
+
+  @override
+  String get paAlarmBlock4Body =>
+      'Fecir girince tehecüd döngüsü kapanır ve kontrol sabah alarmına geçer.';
+
+  @override
+  String get paRingTahajjudHeadline => 'Tehecüd vakti';
+
+  @override
+  String get paRingSabahHeadline => 'Sabah namazı';
+
+  @override
+  String paRingTimeToFajr(String time) {
+    return 'Fecire kalan: $time';
+  }
+
+  @override
+  String paRingTimeToSunrise(String time) {
+    return 'Şuruka kalan: $time';
+  }
+
+  @override
+  String get paRingEmergency => 'ACİL: Vakit doluyor, hâlâ yatıyorsun!';
+
+  @override
+  String get paRingWalkToStop => 'Alarmı kapatmak için yürü';
+
+  @override
+  String paRingStepCount(int current, int total) {
+    return '$current / $total adım';
+  }
+
+  @override
+  String get paRingNotShake => 'Tek sallama veya ekranı açmak yeterli değil.';
+
+  @override
+  String get paRingSnooze => 'Ertele';
+
+  @override
+  String get paRingSnoozeShort => 'Ertele (1 dk)';
+
+  @override
+  String get paRingSnoozeOff => 'Erteleme kapalı';
+
+  @override
+  String get paRingSnoozeDenied =>
+      'Vakit daraldı — erteleme kapalı. Lütfen kalk ve yürü.';
+
+  @override
+  String get paNotifChannelDesc => 'Tehecüd ve sabah namazı alarmları';
+
+  @override
+  String get paNotifTahajjudBody =>
+      'Kalk — gece namazı için vakit var. Kapatmak için yürü.';
+
+  @override
+  String get paNotifSabahBody =>
+      'Şuruka az kaldı. Sabah namazına kalk; kapatmak için yürü.';
+
+  @override
+  String get paMissedTahajjud => 'Tehecüdü kaçırdın, sabaha uyanıksın.';
+
+  @override
+  String get paSettingsSubtitle =>
+      'Tehecüd ve sabah için seni yataktan kaldıran alarm';
+
+  @override
+  String get paSettingsHowItWorksSubtitle =>
+      'Gece bölünmesi, yürüme görevi ve fecir devri';
+
+  @override
+  String get paRepeat => 'Tekrar';
+
+  @override
+  String get paEveryDay => 'Her gün';
+
+  @override
+  String get paRequireWalk => 'Yürüyerek kapat';
+
+  @override
+  String get paRequireWalkSubtitle => 'Birkaç adım yürüyerek yataktan kalk';
+
+  @override
+  String get paRingDismiss => 'Kapat';
+
+  @override
+  String get paDemoTitle => 'Alarmı dene';
+
+  @override
+  String get paDemoSubtitle =>
+      'Bu cihazda çalıştığını görmek için tek seferlik bir alarm kur';
+
+  @override
+  String get paDemoIn10s => '10 sn sonra';
+
+  @override
+  String get paDemoIn1m => '1 dk sonra';
+
+  @override
+  String get paDemoScheduled =>
+      'Test alarmı kuruldu. Ekranı kilitle — birazdan çalacak.';
+
+  @override
+  String get paAlarmSound => 'Alarm sesi';
+
+  @override
+  String get paGaitUnavailable => 'Adım algılanamıyor — elle kapat';
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Uygulamaya destek olun — tüm özellikler herkes için ücretsiz kalır.';
+
+  @override
+  String get premiumExplanation =>
+      'Digital Minaret tamamen ücretsizdir: reklam yok, kilitli özellik yok — ve hep böyle kalacak. Premium hiçbir şeyin kilidini açmaz. Aboneliğiniz sunucu, bakım ve geliştirme maliyetlerine katkı sağlar; teşekkür olarak Destekçi rozeti kazanırsınız.';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / yıl';
+  }
+
+  @override
+  String get premiumJoin => 'Premium\'a Katıl';
+
+  @override
+  String get premiumActiveTitle => 'Bir Destekçisiniz';
+
+  @override
+  String get premiumActiveMessage =>
+      'Digital Minaret\'e destek olduğunuz için teşekkürler. Katkınız sunucu ve geliştirme maliyetlerini karşılıyor ve uygulamanın herkes için ücretsiz kalmasını sağlıyor.';
+
+  @override
+  String get supporterBadge => 'Destekçi';
+
+  @override
+  String get restorePurchases => 'Satın Alımları Geri Yükle';
+
+  @override
+  String get restoreDone => 'Satın alımlarınız geri yüklendi.';
+
+  @override
+  String get restoreNone => 'Önceki bir satın alım bulunamadı.';
+
+  @override
+  String get manageSubscription => 'Aboneliği Yönet';
+
+  @override
+  String get premiumUnavailable =>
+      'Premium şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get premiumLegal =>
+      'Yıllık olarak yenilenir. Mağaza hesap ayarlarınızdan istediğiniz zaman iptal edebilirsiniz.';
+
+  @override
+  String get termsOfUse => 'Kullanım Koşulları (EULA)';
+
+  @override
+  String get privacyPolicy => 'Gizlilik Politikası';
+
+  @override
+  String get satisfactionTitle => 'Sizce nasıl gidiyor?';
+
+  @override
+  String get satisfactionMessage =>
+      'Digital Minaret\'in namazlarınıza iyi bir yoldaş olmasını umuyoruz. Nasıl gittiğini duymak isteriz.';
+
+  @override
+  String get satisfactionHappyButton => 'Memnunum';
+
+  @override
+  String get satisfactionFeedbackButton => 'Tavsiyem var';
+
+  @override
+  String get satisfactionThankYouTitle => 'Bu bizim için çok değerli';
+
+  @override
+  String get satisfactionThankYouMessage =>
+      'Kısa bir yorum, uygulamayı daha fazla kişinin keşfetmesine yardımcı olur. Mağazada birkaç kelime yazmak ister misiniz?';
+
+  @override
+  String get satisfactionRateNow => 'Yorum Yaz';
+
+  @override
+  String get premiumPromptBody =>
+      'Digital Minaret tamamen ücretsizdir ve her zaman öyle kalacak — Premium hiçbir yeni özelliğin kilidini açmaz. Sunucu, bakım ve bu tür faydalı uygulamaların geliştirilmesine gönüllü katkıda bulunmak isterseniz, Premium destekçisi olmak küçük ve isteğe bağlı bir yardım yoludur. Hiçbir baskı yok — uygulamayı kullandığınız için zaten teşekkür ederiz.';
+
+  @override
+  String get premiumPromptCta => 'Premium\'a Göz At';
 }

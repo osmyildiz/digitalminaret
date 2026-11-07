@@ -6,5 +6,12 @@
   <array>
     <string>group.com.osmyildiz.digitalminaret</string>
   </array>
+  <!-- Prayer Alarm critical alerts: requires Apple to grant the special
+       entitlement (request via the developer portal — see PLATFORM_RISKS.md).
+       Do NOT uncomment until the provisioning profile includes it, or signing
+       will fail. Until then the alarm uses a loud default alert as fallback.
+  <key>com.apple.developer.usernotifications.critical-alerts</key>
+  <true/>
+  -->
 </dict>
 </plist>

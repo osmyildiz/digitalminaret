@@ -8,4 +8,5 @@ enum CalculationMethod {
   dubai,
   singapore,
   tehran,
+  franceUoif,
 }

@@ -170,6 +170,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get methodTehran => 'テヘラン (イラン)';
 
   @override
+  String get methodFranceUoif => 'フランス (UOIF 12°)';
+
+  @override
   String get madhabNonHanafi => 'ハナフィー以外';
 
   @override
@@ -177,6 +180,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get asrMadhab => 'アスルのマズハブ';
+
+  @override
+  String get madhabNonHanafiHint => 'シャーフィイー・マーリキー・ハンバリー';
+
+  @override
+  String get asrMadhabNote =>
+      'ハナフィー派ではアスルが遅く始まり（物の影が2倍になる時）、他派では早く始まります（影＝物の長さ）。ディヤーナトと世界の多くは非ハナフィーを使います。';
+
+  @override
+  String get madhabHanafiConfirmTitle => 'ハナフィー派のアスル';
+
+  @override
+  String get madhabHanafiConfirmBody =>
+      'ハナフィー派ではアスル（午後）の時刻が他の学派より約1時間遅く始まります。ディヤーナトを含む多くの公式時刻表は標準（非ハナフィー）のアスルを使うため、ハナフィーを選ぶとアスルがそれらより遅く表示されます。ハナフィーのアスルを使いますか？';
+
+  @override
+  String get madhabHanafiConfirmAccept => 'ハナフィーを使う';
+
+  @override
+  String get highLatitudeRule => '高緯度ルール';
+
+  @override
+  String get highLatitudeRuleNote =>
+      '本当の薄明が起きない高緯度（例：北欧）の夏に、ファジュルとイシャーのみに影響します。地元のモスクと異なる場合以外は「自動」のままにしてください。';
+
+  @override
+  String get hlrAuto => '自動（推奨）';
+
+  @override
+  String get hlrAutoHint => '方式に最適なルール';
+
+  @override
+  String get hlrAngle => '角度ベース';
+
+  @override
+  String get hlrAngleHint => '短い夜に比例';
+
+  @override
+  String get hlrSeventh => '夜の7分の1';
+
+  @override
+  String get hlrSeventhHint => '夜の固定1/7';
+
+  @override
+  String get hlrMidnight => '夜半';
+
+  @override
+  String get hlrMidnightHint => '日没と日の出の中間';
+
+  @override
+  String get hlrNearestDay => 'ディヤーナト';
+
+  @override
+  String get hlrNearestDayHint => 'ディヤーナトの高緯度推定';
+
+  @override
+  String get timeFormat => '時刻形式';
+
+  @override
+  String get tfSystem => '自動（端末）';
+
+  @override
+  String get tfH12 => '12時間（AM/PM）';
+
+  @override
+  String get tfH24 => '24時間';
+
+  @override
+  String get advancedSettings => '詳細設定';
+
+  @override
+  String get fineTuneTitle => '微調整（分）';
+
+  @override
+  String get fineTuneNote => '各礼拝を数分ずらして地元のモスクや暦に合わせられます。';
+
+  @override
+  String get scrollForAllTimes => 'すべての時刻は下に';
 
   @override
   String get location => '位置情報';
@@ -265,12 +346,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get donate => '寄付';
-
-  @override
-  String get donateSubtitle => 'ご希望であれば開発を支援できます。';
-
-  @override
   String get sendFeedback => 'フィードバックを送信';
 
   @override
@@ -289,6 +364,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyNotesSubtitle => 'デバイス上でデータがどのように扱われるかを読む。';
 
   @override
+  String get qurbTileTitle => 'Qurb：ズィクルとタスビー';
+
+  @override
+  String get qurbTileSubtitle => 'ズィクルとタスビーのための私たちの別のアプリ';
+
+  @override
   String get thankYouForUsing => 'Digital Minaret をご利用いただきありがとうございます。';
 
   @override
@@ -296,9 +377,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rateDigitalMinaret => 'Digital Minaret を評価する';
-
-  @override
-  String get ratePromptMessage => 'この精神的な旅をお楽しみいただいていますか?あなたのフィードバックが道を照らします。';
 
   @override
   String get couldNotOpenLink => 'このデバイスでリンクを開けませんでした。';
@@ -339,36 +417,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '信仰する者よ、断食はあなた方以前の者に課せられたように、あなた方にも課せられた。それはあなた方が主を畏れるためである。(雌牛章 2:183)';
 
   @override
-  String get supportTheApp => 'アプリを支援する';
-
-  @override
-  String get donateDescription => 'このアプリは無料・広告なしです。ご希望であれば、一度きりのチップで開発を支援できます。';
-
-  @override
   String get purchaseDidNotComplete => '購入が完了しませんでした。';
 
   @override
   String get thankYou => 'ありがとうございます';
-
-  @override
-  String get thankYouDonateMessage =>
-      'あなたの支援は大きな意味を持ちます。アプリを無料・広告なしに保つのに役立ちます。';
-
-  @override
-  String get smallTip => '少額チップ';
-
-  @override
-  String get mediumTip => '中額チップ';
-
-  @override
-  String get largeTip => '高額チップ';
-
-  @override
-  String get donationOptionsUnavailable => '寄付オプションはまだ利用できません。';
-
-  @override
-  String get donationOptionsSetup =>
-      'RevenueCat キーとストア製品 (tip_small, tip_medium, tip_large) を追加して再試行してください。';
 
   @override
   String get feedbackSubject => 'Digital Minaret へのフィードバック';
@@ -511,4 +563,296 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get locationRequiredForQibla => 'キブラの方向を判定するには位置情報が必要です。';
+
+  @override
+  String get paTitle => '礼拝アラーム';
+
+  @override
+  String get paHowItWorks => 'アラームの仕組みは？';
+
+  @override
+  String get paTahajjudAlarm => 'タハッジュド（夜の礼拝）アラーム';
+
+  @override
+  String get paSabahAlarm => '朝のアラーム';
+
+  @override
+  String get paPresetLastThird => '夜の最後の3分の1';
+
+  @override
+  String get paPresetLastThirdSubtitle => 'おすすめの起床時刻';
+
+  @override
+  String get paPresetLastSixth => '夜の最後の6分の1';
+
+  @override
+  String get paPresetLastSixthSubtitle => '短いタハッジュド／最も遅い起床';
+
+  @override
+  String get paBadgeMostVirtuous => '最も尊い時間';
+
+  @override
+  String get paCustomTime => '時刻を指定';
+
+  @override
+  String paRangeBetween(String start, String end) {
+    return '$start〜$endの間';
+  }
+
+  @override
+  String get paSelect => '選択';
+
+  @override
+  String paSabahWindowInfo(String shuruq, String latest) {
+    return '日の出 $shuruq · 最終 $latest';
+  }
+
+  @override
+  String paMinutesBeforeSunrise(int minutes) {
+    return '日の出の$minutes分前';
+  }
+
+  @override
+  String get paSaved => 'アラーム設定を保存しました。';
+
+  @override
+  String get paSave => '保存';
+
+  @override
+  String paClampedNotice(String time) {
+    return '時刻を許可範囲内に調整しました：$time';
+  }
+
+  @override
+  String get paTooShortTahajjud => 'この夜は短すぎるため、タハッジュドの時刻を指定できません。';
+
+  @override
+  String get paTooShortSabah => 'ファジュルと日の出の間隔が短すぎるため、時刻を指定できません。';
+
+  @override
+  String get paNeedLocation => 'まず位置情報を設定すると、アラームを設定できます。';
+
+  @override
+  String get paGuideTitle => 'アラームガイド';
+
+  @override
+  String get paGuideIntro =>
+      '夜は夕方のアザーンから夜明けのアザーンまで続き、いくつかの部分に分かれます。アラームは正しい時間帯にあなたを起こします。';
+
+  @override
+  String get paNightJourney => '夜の歩み';
+
+  @override
+  String get paMarkerEvening => '夕方';
+
+  @override
+  String get paMarkerFajr => 'ファジュル';
+
+  @override
+  String get paGuideAlarmTeaser => 'スヌーズ、歩く課題、緊急アラート、ファジュルへの引き継ぎ';
+
+  @override
+  String get paAlarmBlock1Heading => '歩いて停止';
+
+  @override
+  String get paAlarmBlock1Body =>
+      'アラームを止めるには、実際に起き上がって数歩あるく必要があります。一度振るだけや画面のロック解除では止まりません。このモジュールは起きたことを確認するだけで、礼拝そのものは検知しません。';
+
+  @override
+  String get paAlarmBlock2Heading => 'スマートスヌーズ';
+
+  @override
+  String get paAlarmBlock2Body =>
+      '残り時間が少なくなるとスヌーズの間隔が短くなり、3回スヌーズすると1分間隔でのみ鳴ります。最後の10分間はスヌーズが完全に無効になります。';
+
+  @override
+  String get paAlarmBlock3Heading => '緊急アラート';
+
+  @override
+  String get paAlarmBlock3Body =>
+      '残りわずかになってもまだ寝ている場合、アラームは最高レベルまで強まり、見逃せない形で警告します。';
+
+  @override
+  String get paAlarmBlock4Heading => 'ファジュルへの引き継ぎ';
+
+  @override
+  String get paAlarmBlock4Body => 'ファジュルが始まるとタハッジュドの時間が終わり、朝のアラームに切り替わります。';
+
+  @override
+  String get paRingTahajjudHeadline => 'タハッジュドの時間';
+
+  @override
+  String get paRingSabahHeadline => 'ファジュルの礼拝';
+
+  @override
+  String paRingTimeToFajr(String time) {
+    return 'ファジュルまで：$time';
+  }
+
+  @override
+  String paRingTimeToSunrise(String time) {
+    return '日の出まで：$time';
+  }
+
+  @override
+  String get paRingEmergency => '緊急：時間がなくなっています。まだ寝ています！';
+
+  @override
+  String get paRingWalkToStop => '歩いてアラームを止める';
+
+  @override
+  String paRingStepCount(int current, int total) {
+    return '$current / $total 歩';
+  }
+
+  @override
+  String get paRingNotShake => '一度振るだけや画面のロック解除では止まりません。';
+
+  @override
+  String get paRingSnooze => 'スヌーズ';
+
+  @override
+  String get paRingSnoozeShort => 'スヌーズ（1分）';
+
+  @override
+  String get paRingSnoozeOff => 'スヌーズ オフ';
+
+  @override
+  String get paRingSnoozeDenied => '時間がありません — スヌーズはオフです。起き上がって歩いてください。';
+
+  @override
+  String get paNotifChannelDesc => 'タハッジュドとファジュルの礼拝アラーム';
+
+  @override
+  String get paNotifTahajjudBody => '起きましょう — 夜の礼拝の時間があります。歩いて止めてください。';
+
+  @override
+  String get paNotifSabahBody => '日の出が近づいています。ファジュルの礼拝のために起きましょう。歩いて止めてください。';
+
+  @override
+  String get paMissedTahajjud => 'タハッジュドを逃しました — ファジュルに間に合っています。';
+
+  @override
+  String get paSettingsSubtitle => 'タハッジュドとファジュルのためにベッドから起こすアラーム';
+
+  @override
+  String get paSettingsHowItWorksSubtitle => '夜の区分、歩く課題、ファジュルへの引き継ぎ';
+
+  @override
+  String get paRepeat => '繰り返し';
+
+  @override
+  String get paEveryDay => '毎日';
+
+  @override
+  String get paRequireWalk => '歩いて停止';
+
+  @override
+  String get paRequireWalkSubtitle => '数歩歩いてベッドから起きましょう';
+
+  @override
+  String get paRingDismiss => '停止';
+
+  @override
+  String get paDemoTitle => 'アラームをテスト';
+
+  @override
+  String get paDemoSubtitle => 'この端末で動作するか確認するため、一回限りのアラームを設定します';
+
+  @override
+  String get paDemoIn10s => '10秒後';
+
+  @override
+  String get paDemoIn1m => '1分後';
+
+  @override
+  String get paDemoScheduled => 'テストアラームを設定しました。画面をロックしてください。まもなく鳴ります。';
+
+  @override
+  String get paAlarmSound => 'アラーム音';
+
+  @override
+  String get paGaitUnavailable => '歩数を検出できません — 手動で停止';
+
+  @override
+  String get premium => 'プレミアム';
+
+  @override
+  String get premiumSubtitle => 'アプリを応援 — すべての機能はこれからも無料のままです。';
+
+  @override
+  String get premiumExplanation =>
+      'Digital Minaret は完全に無料です。広告もロックされた機能もなく、今後も変わりません。プレミアムで解放される機能はありません。購読料はサーバー・保守・開発の費用に充てられ、感謝のしるしとしてサポーターバッジが付与されます。';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / 年';
+  }
+
+  @override
+  String get premiumJoin => 'プレミアムに参加';
+
+  @override
+  String get premiumActiveTitle => 'あなたはサポーターです';
+
+  @override
+  String get premiumActiveMessage =>
+      'Digital Minaret への応援ありがとうございます。あなたの支援がサーバーと開発の費用を支え、アプリを誰でも無料で使えるようにしています。';
+
+  @override
+  String get supporterBadge => 'サポーター';
+
+  @override
+  String get restorePurchases => '購入を復元';
+
+  @override
+  String get restoreDone => '購入が復元されました。';
+
+  @override
+  String get restoreNone => '以前の購入が見つかりませんでした。';
+
+  @override
+  String get manageSubscription => 'サブスクリプションを管理';
+
+  @override
+  String get premiumUnavailable => 'プレミアムは現在ご利用いただけません。後でもう一度お試しください。';
+
+  @override
+  String get premiumLegal => '毎年自動更新されます。ストアのアカウント設定からいつでもキャンセルできます。';
+
+  @override
+  String get termsOfUse => '利用規約（EULA）';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get satisfactionTitle => '使い心地はいかがですか?';
+
+  @override
+  String get satisfactionMessage =>
+      'Digital Minaret が礼拝の良き伴侶になっていれば幸いです。ぜひご感想をお聞かせください。';
+
+  @override
+  String get satisfactionHappyButton => '満足しています';
+
+  @override
+  String get satisfactionFeedbackButton => 'ご提案があります';
+
+  @override
+  String get satisfactionThankYouTitle => 'とても嬉しいお言葉です';
+
+  @override
+  String get satisfactionThankYouMessage =>
+      '短いレビューは、他のムスリムがこのアプリを見つける助けになります。ストアで一言いただけますか?';
+
+  @override
+  String get satisfactionRateNow => 'レビューを書く';
+
+  @override
+  String get premiumPromptBody =>
+      'Digital Minaret は完全に無料であり、これからもそうであり続けます — プレミアムは新しい機能を解放するものではありません。サーバー・保守・そしてこのような役立つアプリの開発を支えたいと思われた場合、プレミアムサポーターになることは小さな任意の支援方法です。強制は一切ありません — アプリをご利用いただき、ありがとうございます。';
+
+  @override
+  String get premiumPromptCta => 'プレミアムを見る';
 }

@@ -1,5 +1,7 @@
 import '../../core/enums/calculation_method.dart';
+import '../../core/enums/high_latitude_rule.dart';
 import '../../core/enums/madhab.dart';
+import '../../core/enums/time_format.dart';
 import '../../core/enums/prayer_alert_mode.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../core/constants/adhan_packs.dart';
@@ -8,6 +10,9 @@ class SettingsModel {
   const SettingsModel({
     required this.calculationMethod,
     required this.madhab,
+    this.highLatitudeRule = HighLatitudeRule.auto,
+    this.timeFormat = TimeFormat.system,
+    this.prayerAdjustments = const {},
     required this.selectedAdhanPackId,
     required this.notificationsEnabled,
     required this.adhanSoundEnabled,
@@ -20,7 +25,23 @@ class SettingsModel {
 
   final CalculationMethod calculationMethod;
   final Madhab madhab;
+  /// High-latitude Fajr/Isha estimation. [HighLatitudeRule.auto] picks the
+  /// right rule per method (Diyanet → nearest-day freeze, else angle-based).
+  final HighLatitudeRule highLatitudeRule;
+  /// 12h / 24h clock display. [TimeFormat.system] follows the device setting.
+  final TimeFormat timeFormat;
+  /// Manual per-prayer fine-tune in minutes (e.g. to match a local mosque).
+  /// Missing entries mean 0. Range is clamped to ±30 in the UI.
+  final Map<PrayerType, int> prayerAdjustments;
   final String selectedAdhanPackId;
+
+  /// Stable signature of the non-zero adjustments, used for cache invalidation.
+  String get adjustmentsKey {
+    final entries =
+        prayerAdjustments.entries.where((e) => e.value != 0).toList()
+          ..sort((a, b) => a.key.name.compareTo(b.key.name));
+    return entries.map((e) => '${e.key.name}:${e.value}').join(',');
+  }
   final bool notificationsEnabled;
   final bool adhanSoundEnabled;
   final bool postAdhanDuaEnabled;
@@ -35,8 +56,12 @@ class SettingsModel {
     return const SettingsModel(
       calculationMethod: CalculationMethod.isna,
       madhab: Madhab.nonHanafi,
+      highLatitudeRule: HighLatitudeRule.auto,
+      timeFormat: TimeFormat.system,
       selectedAdhanPackId: AdhanPacks.defaultPackId,
-      notificationsEnabled: true,
+      // Off until the user opts in (which triggers the OS permission prompt),
+      // so notifications never appear "on" while silently not firing.
+      notificationsEnabled: false,
       adhanSoundEnabled: true,
       postAdhanDuaEnabled: true,
       enabledPrayers: {
@@ -62,6 +87,11 @@ class SettingsModel {
     return {
       'calculationMethod': calculationMethod.name,
       'madhab': madhab.name,
+      'highLatitudeRule': highLatitudeRule.name,
+      'timeFormat': timeFormat.name,
+      'prayerAdjustments': prayerAdjustments.map(
+        (key, value) => MapEntry(key.name, value),
+      ),
       'selectedAdhanPackId': selectedAdhanPackId,
       'notificationsEnabled': notificationsEnabled,
       'adhanSoundEnabled': adhanSoundEnabled,
@@ -92,6 +122,25 @@ class SettingsModel {
         (e) => e.name == json['madhab'],
         orElse: () => Madhab.nonHanafi,
       ),
+      highLatitudeRule: HighLatitudeRule.values.firstWhere(
+        (e) => e.name == json['highLatitudeRule'],
+        orElse: () => HighLatitudeRule.auto,
+      ),
+      timeFormat: TimeFormat.values.firstWhere(
+        (e) => e.name == json['timeFormat'],
+        orElse: () => TimeFormat.system,
+      ),
+      prayerAdjustments: {
+        for (final p in PrayerType.values)
+          if ((((json['prayerAdjustments']
+                          as Map<String, dynamic>?)?[p.name] as num?)
+                      ?.toInt() ??
+                  0) !=
+              0)
+            p: ((json['prayerAdjustments'] as Map<String, dynamic>)[p.name]
+                    as num)
+                .toInt(),
+      },
       selectedAdhanPackId:
           json['selectedAdhanPackId'] as String? ?? AdhanPacks.defaultPackId,
       notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
@@ -116,6 +165,9 @@ class SettingsModel {
   SettingsModel copyWith({
     CalculationMethod? calculationMethod,
     Madhab? madhab,
+    HighLatitudeRule? highLatitudeRule,
+    TimeFormat? timeFormat,
+    Map<PrayerType, int>? prayerAdjustments,
     String? selectedAdhanPackId,
     bool? notificationsEnabled,
     bool? adhanSoundEnabled,
@@ -128,6 +180,9 @@ class SettingsModel {
     return SettingsModel(
       calculationMethod: calculationMethod ?? this.calculationMethod,
       madhab: madhab ?? this.madhab,
+      highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
+      timeFormat: timeFormat ?? this.timeFormat,
+      prayerAdjustments: prayerAdjustments ?? this.prayerAdjustments,
       selectedAdhanPackId: selectedAdhanPackId ?? this.selectedAdhanPackId,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       adhanSoundEnabled: adhanSoundEnabled ?? this.adhanSoundEnabled,

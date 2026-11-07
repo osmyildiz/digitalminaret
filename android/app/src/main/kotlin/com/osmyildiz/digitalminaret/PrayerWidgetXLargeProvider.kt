@@ -64,7 +64,7 @@ class PrayerWidgetXLargeProvider : HomeWidgetProvider() {
                 views.setTextViewText(nameId, item.localizedName.uppercase())
                 views.setTextViewText(timeId, WidgetData.formatTime(item.time))
 
-                val active = item.localizedName.equals(state.activeName, ignoreCase = true)
+                val active = item.key == state.activeKey
                 views.setTextColor(nameId, if (active) gold else muted)
                 views.setTextColor(timeId, if (active) whiteActive else muted)
                 views.setImageViewResource(

@@ -1,3 +1,5 @@
+import 'umm_al_qura.dart';
+
 abstract class SeasonRulesService {
   bool isRamadan(DateTime date, {String? cityName});
 
@@ -18,6 +20,17 @@ class DefaultSeasonRulesService implements SeasonRulesService {
 
   @override
   HijriDate toHijri(DateTime g) {
+    // Umm al-Qura (matches Diyanet / Saudi / Google / Apple) for the embedded
+    // range; the arithmetic tabular calendar below is only a fallback for
+    // dates outside the table (before ~1924 / after ~2077).
+    final uaq = ummAlQuraFromGregorian(g.year, g.month, g.day);
+    if (uaq != null) {
+      return HijriDate(year: uaq.year, month: uaq.month, day: uaq.day);
+    }
+    return _tabularHijri(g);
+  }
+
+  HijriDate _tabularHijri(DateTime g) {
     final a = ((14 - g.month) / 12).floor();
     final y = g.year + 4800 - a;
     final m = g.month + 12 * a - 3;

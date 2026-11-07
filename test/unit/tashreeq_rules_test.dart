@@ -362,9 +362,10 @@ void main() {
       // Year-over-year sanity: the rules are pure date-driven so they
       // must trigger again next year without any persisted state to
       // reset. Verified at the exact projected 2027 Arafah date.
-      final arafah2027 = season.toHijri(DateTime(2027, 5, 16));
+      // Umm al-Qura: Arafah 1448 (9 Dhul-Hijjah) falls on 15 May 2027.
+      final arafah2027 = season.toHijri(DateTime(2027, 5, 15));
       expect(arafah2027.month, 12);
-      expect(arafah2027.day, 9, reason: '16 May 2027 should be Arafah 1448');
+      expect(arafah2027.day, 9, reason: '15 May 2027 should be Arafah 1448');
       expect(
         TashreeqRules.windowDaysAhead(
           hijriMonth: arafah2027.month,
@@ -381,8 +382,9 @@ void main() {
         isTrue,
       );
 
-      // And the snap-back day after 2027 Bayram.
-      final postBayram2027 = season.toHijri(DateTime(2027, 5, 21));
+      // And the snap-back day after 2027 Bayram (Umm al-Qura: 13 Dhul-Hijjah
+      // is 19 May, so 20 May is 14 Dhul-Hijjah — just past the window).
+      final postBayram2027 = season.toHijri(DateTime(2027, 5, 20));
       expect(postBayram2027.day, 14);
       expect(
         TashreeqRules.windowDaysAhead(

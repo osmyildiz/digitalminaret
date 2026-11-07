@@ -174,6 +174,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get methodTehran => 'Teheran (Iran)';
 
   @override
+  String get methodFranceUoif => 'Prancis (UOIF 12°)';
+
+  @override
   String get madhabNonHanafi => 'Non-Hanafi';
 
   @override
@@ -181,6 +184,85 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get asrMadhab => 'Mazhab Ashar';
+
+  @override
+  String get madhabNonHanafiHint => 'Syafi\'i, Maliki, Hanbali';
+
+  @override
+  String get asrMadhabNote =>
+      'Pada Hanafi, Asar mulai lebih lambat (saat bayangan benda dua kali panjangnya); mazhab lain lebih awal (bayangan = panjang benda). Diyanet dan sebagian besar dunia memakai Non-Hanafi.';
+
+  @override
+  String get madhabHanafiConfirmTitle => 'Asar Hanafi';
+
+  @override
+  String get madhabHanafiConfirmBody =>
+      'Dalam mazhab Hanafi, waktu Asar dimulai sekitar satu jam lebih lambat dibanding mazhab lain. Sebagian besar jadwal resmi — termasuk Diyanet — memakai Asar standar (Non-Hanafi), sehingga dengan Hanafi waktu Asar Anda terlihat lebih lambat dari jadwal tersebut. Tetap gunakan Asar Hanafi?';
+
+  @override
+  String get madhabHanafiConfirmAccept => 'Gunakan Hanafi';
+
+  @override
+  String get highLatitudeRule => 'Aturan Lintang Tinggi';
+
+  @override
+  String get highLatitudeRuleNote =>
+      'Hanya memengaruhi Subuh dan Isya saat musim panas di lintang utara (mis. Eropa Utara), ketika senja sejati mungkin tidak terjadi. Biarkan Otomatis kecuali masjid setempat berbeda.';
+
+  @override
+  String get hlrAuto => 'Otomatis (disarankan)';
+
+  @override
+  String get hlrAutoHint => 'Aturan terbaik untuk metode Anda';
+
+  @override
+  String get hlrAngle => 'Berdasarkan sudut';
+
+  @override
+  String get hlrAngleHint => 'Proporsional dengan malam pendek';
+
+  @override
+  String get hlrSeventh => 'Sepertujuh malam';
+
+  @override
+  String get hlrSeventhHint => '1/7 malam tetap';
+
+  @override
+  String get hlrMidnight => 'Tengah malam';
+
+  @override
+  String get hlrMidnightHint => 'Pertengahan magrib dan subuh';
+
+  @override
+  String get hlrNearestDay => 'Diyanet';
+
+  @override
+  String get hlrNearestDayHint => 'Estimasi Diyanet lintang tinggi';
+
+  @override
+  String get timeFormat => 'Format Waktu';
+
+  @override
+  String get tfSystem => 'Otomatis (perangkat)';
+
+  @override
+  String get tfH12 => '12 jam (AM/PM)';
+
+  @override
+  String get tfH24 => '24 jam';
+
+  @override
+  String get advancedSettings => 'Lanjutan';
+
+  @override
+  String get fineTuneTitle => 'Penyetelan halus (mnt)';
+
+  @override
+  String get fineTuneNote =>
+      'Geser tiap waktu beberapa menit agar cocok dengan masjid atau jadwal setempat.';
+
+  @override
+  String get scrollForAllTimes => 'Semua waktu salat di bawah';
 
   @override
   String get location => 'Lokasi';
@@ -271,12 +353,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get donate => 'Donasi';
-
-  @override
-  String get donateSubtitle => 'Dukung pengembangan jika Anda berkenan.';
-
-  @override
   String get sendFeedback => 'Kirim Masukan';
 
   @override
@@ -297,6 +373,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Baca bagaimana data ditangani di perangkat.';
 
   @override
+  String get qurbTileTitle => 'Qurb: Dzikir dan Tasbih';
+
+  @override
+  String get qurbTileSubtitle =>
+      'Aplikasi kami yang lain untuk dzikir dan tasbih';
+
+  @override
   String get thankYouForUsing =>
       'Terima kasih telah menggunakan Digital Minaret.';
 
@@ -306,10 +389,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rateDigitalMinaret => 'Beri Nilai Digital Minaret';
-
-  @override
-  String get ratePromptMessage =>
-      'Apakah Anda menikmati perjalanan spiritual ini? Masukan Anda membantu kami menerangi jalan.';
 
   @override
   String get couldNotOpenLink => 'Tidak dapat membuka tautan di perangkat ini.';
@@ -351,37 +430,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Wahai orang-orang yang beriman, diwajibkan atas kamu berpuasa sebagaimana diwajibkan atas orang-orang sebelum kamu agar kamu bertakwa. (Al-Baqarah 2:183)';
 
   @override
-  String get supportTheApp => 'Dukung Aplikasi';
-
-  @override
-  String get donateDescription =>
-      'Aplikasi ini gratis dan bebas iklan. Jika berkenan, Anda dapat mendukung pengembangan dengan donasi sekali.';
-
-  @override
   String get purchaseDidNotComplete => 'Pembelian tidak selesai.';
 
   @override
   String get thankYou => 'Terima Kasih';
-
-  @override
-  String get thankYouDonateMessage =>
-      'Dukungan Anda sangat berarti. Ini membantu menjaga aplikasi tetap gratis dan bebas iklan.';
-
-  @override
-  String get smallTip => 'Donasi Kecil';
-
-  @override
-  String get mediumTip => 'Donasi Sedang';
-
-  @override
-  String get largeTip => 'Donasi Besar';
-
-  @override
-  String get donationOptionsUnavailable => 'Opsi donasi belum tersedia.';
-
-  @override
-  String get donationOptionsSetup =>
-      'Tambahkan kunci RevenueCat dan produk toko (tip_small, tip_medium, tip_large), lalu coba lagi.';
 
   @override
   String get feedbackSubject => 'Masukan untuk Digital Minaret';
@@ -531,4 +583,316 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get locationRequiredForQibla =>
       'Lokasi diperlukan untuk menentukan arah kiblat.';
+
+  @override
+  String get paTitle => 'Alarm Salat';
+
+  @override
+  String get paHowItWorks => 'Bagaimana cara kerja alarm?';
+
+  @override
+  String get paTahajjudAlarm => 'Alarm Tahajud';
+
+  @override
+  String get paSabahAlarm => 'Alarm Subuh';
+
+  @override
+  String get paPresetLastThird => 'Sepertiga malam terakhir';
+
+  @override
+  String get paPresetLastThirdSubtitle => 'Waktu bangun yang dianjurkan';
+
+  @override
+  String get paPresetLastSixth => 'Seperenam malam terakhir';
+
+  @override
+  String get paPresetLastSixthSubtitle =>
+      'Tahajud singkat / bangun paling akhir';
+
+  @override
+  String get paBadgeMostVirtuous => 'WAKTU PALING UTAMA';
+
+  @override
+  String get paCustomTime => 'Waktu khusus';
+
+  @override
+  String paRangeBetween(String start, String end) {
+    return 'Antara $start dan $end';
+  }
+
+  @override
+  String get paSelect => 'Pilih';
+
+  @override
+  String paSabahWindowInfo(String shuruq, String latest) {
+    return 'Terbit matahari $shuruq · paling akhir $latest';
+  }
+
+  @override
+  String paMinutesBeforeSunrise(int minutes) {
+    return '$minutes mnt sebelum terbit matahari';
+  }
+
+  @override
+  String get paSaved => 'Pengaturan alarm Anda tersimpan.';
+
+  @override
+  String get paSave => 'Simpan';
+
+  @override
+  String paClampedNotice(String time) {
+    return 'Waktu Anda disesuaikan ke rentang yang diizinkan: $time';
+  }
+
+  @override
+  String get paTooShortTahajjud =>
+      'Malam ini terlalu singkat untuk mengatur waktu Tahajud khusus.';
+
+  @override
+  String get paTooShortSabah =>
+      'Jarak antara Subuh dan terbit matahari terlalu singkat untuk waktu khusus.';
+
+  @override
+  String get paNeedLocation =>
+      'Atur lokasi Anda dahulu, lalu Anda bisa mengatur alarm.';
+
+  @override
+  String get paGuideTitle => 'Panduan Alarm';
+
+  @override
+  String get paGuideIntro =>
+      'Malam berlangsung dari azan magrib hingga azan subuh dan dibagi menjadi beberapa bagian. Alarm membangunkan Anda di bagian yang tepat.';
+
+  @override
+  String get paNightJourney => 'Perjalanan Malam';
+
+  @override
+  String get paMarkerEvening => 'Magrib';
+
+  @override
+  String get paMarkerFajr => 'Subuh';
+
+  @override
+  String get paGuideAlarmTeaser =>
+      'Tunda, tugas berjalan, peringatan darurat, dan serah terima ke Subuh';
+
+  @override
+  String get paAlarmBlock1Heading => 'Matikan dengan berjalan';
+
+  @override
+  String get paAlarmBlock1Body =>
+      'Untuk menghentikan alarm, Anda harus benar-benar bangun dan melangkah beberapa langkah. Sekadar mengguncang atau membuka kunci layar tidak cukup. Modul ini hanya memastikan Anda telah bangun; ia tidak mendeteksi salat.';
+
+  @override
+  String get paAlarmBlock2Heading => 'Tunda cerdas';
+
+  @override
+  String get paAlarmBlock2Body =>
+      'Seiring waktu menyempit, interval tunda memendek; setelah tiga kali tunda, alarm hanya berbunyi dengan interval satu menit. Pada 10 menit terakhir, tunda dinonaktifkan sepenuhnya.';
+
+  @override
+  String get paAlarmBlock3Heading => 'Peringatan darurat';
+
+  @override
+  String get paAlarmBlock3Body =>
+      'Ketika menit-menit terakhir tiba dan Anda masih di tempat tidur, alarm meningkat ke tingkat tertinggi dan memperingatkan Anda dengan cara yang tak bisa diabaikan.';
+
+  @override
+  String get paAlarmBlock4Heading => 'Serah terima ke Subuh';
+
+  @override
+  String get paAlarmBlock4Body =>
+      'Ketika Subuh masuk, siklus Tahajud berakhir dan kendali beralih ke alarm Subuh.';
+
+  @override
+  String get paRingTahajjudHeadline => 'Waktu Tahajud';
+
+  @override
+  String get paRingSabahHeadline => 'Salat Subuh';
+
+  @override
+  String paRingTimeToFajr(String time) {
+    return 'Waktu menuju Subuh: $time';
+  }
+
+  @override
+  String paRingTimeToSunrise(String time) {
+    return 'Waktu menuju terbit matahari: $time';
+  }
+
+  @override
+  String get paRingEmergency =>
+      'MENDESAK: waktu hampir habis dan Anda masih di tempat tidur!';
+
+  @override
+  String get paRingWalkToStop => 'Berjalanlah untuk mematikan alarm';
+
+  @override
+  String paRingStepCount(int current, int total) {
+    return '$current / $total langkah';
+  }
+
+  @override
+  String get paRingNotShake =>
+      'Sekadar mengguncang atau membuka kunci layar tidak cukup.';
+
+  @override
+  String get paRingSnooze => 'Tunda';
+
+  @override
+  String get paRingSnoozeShort => 'Tunda (1 mnt)';
+
+  @override
+  String get paRingSnoozeOff => 'Tunda nonaktif';
+
+  @override
+  String get paRingSnoozeDenied =>
+      'Waktu hampir habis — tunda nonaktif. Silakan bangun dan berjalan.';
+
+  @override
+  String get paNotifChannelDesc => 'Alarm Tahajud dan salat Subuh';
+
+  @override
+  String get paNotifTahajjudBody =>
+      'Bangunlah — masih ada waktu untuk salat malam. Berjalanlah untuk mematikan.';
+
+  @override
+  String get paNotifSabahBody =>
+      'Terbit matahari sudah dekat. Bangunlah untuk salat Subuh; berjalanlah untuk mematikan.';
+
+  @override
+  String get paMissedTahajjud =>
+      'Anda melewatkan Tahajud — kini saatnya bangun untuk Subuh.';
+
+  @override
+  String get paSettingsSubtitle =>
+      'Alarm yang membangunkan Anda dari tempat tidur untuk Tahajud dan Subuh';
+
+  @override
+  String get paSettingsHowItWorksSubtitle =>
+      'Pembagian malam, tugas berjalan, dan serah terima ke Subuh';
+
+  @override
+  String get paRepeat => 'Ulangi';
+
+  @override
+  String get paEveryDay => 'Setiap hari';
+
+  @override
+  String get paRequireWalk => 'Matikan dengan berjalan';
+
+  @override
+  String get paRequireWalkSubtitle =>
+      'Bangun dari tempat tidur dengan berjalan beberapa langkah';
+
+  @override
+  String get paRingDismiss => 'Matikan';
+
+  @override
+  String get paDemoTitle => 'Uji alarm';
+
+  @override
+  String get paDemoSubtitle =>
+      'Jadwalkan alarm sekali pakai untuk memastikan berfungsi di perangkat ini';
+
+  @override
+  String get paDemoIn10s => 'Dalam 10 dtk';
+
+  @override
+  String get paDemoIn1m => 'Dalam 1 mnt';
+
+  @override
+  String get paDemoScheduled =>
+      'Alarm uji disetel. Kunci layar — akan berbunyi sebentar lagi.';
+
+  @override
+  String get paAlarmSound => 'Suara alarm';
+
+  @override
+  String get paGaitUnavailable => 'Langkah tak terdeteksi — matikan manual';
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Dukung aplikasi — semua fitur tetap gratis untuk semua orang.';
+
+  @override
+  String get premiumExplanation =>
+      'Digital Minaret sepenuhnya gratis: tanpa iklan dan tanpa fitur terkunci — dan akan tetap begitu. Premium tidak membuka apa pun. Langganan Anda membantu menutupi biaya server, pemeliharaan, dan pengembangan — dan Anda menerima lencana Pendukung sebagai ucapan terima kasih.';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / tahun';
+  }
+
+  @override
+  String get premiumJoin => 'Gabung Premium';
+
+  @override
+  String get premiumActiveTitle => 'Anda seorang Pendukung';
+
+  @override
+  String get premiumActiveMessage =>
+      'Terima kasih telah mendukung Digital Minaret. Kontribusi Anda menutupi biaya server dan pengembangan serta menjaga aplikasi tetap gratis untuk semua.';
+
+  @override
+  String get supporterBadge => 'Pendukung';
+
+  @override
+  String get restorePurchases => 'Pulihkan Pembelian';
+
+  @override
+  String get restoreDone => 'Pembelian Anda telah dipulihkan.';
+
+  @override
+  String get restoreNone => 'Tidak ditemukan pembelian sebelumnya.';
+
+  @override
+  String get manageSubscription => 'Kelola Langganan';
+
+  @override
+  String get premiumUnavailable =>
+      'Premium saat ini tidak tersedia. Silakan coba lagi nanti.';
+
+  @override
+  String get premiumLegal =>
+      'Diperpanjang setiap tahun. Batalkan kapan saja dari pengaturan akun toko Anda.';
+
+  @override
+  String get termsOfUse => 'Ketentuan Penggunaan (EULA)';
+
+  @override
+  String get privacyPolicy => 'Kebijakan Privasi';
+
+  @override
+  String get satisfactionTitle => 'Bagaimana pengalaman Anda?';
+
+  @override
+  String get satisfactionMessage =>
+      'Kami berharap Digital Minaret menjadi teman yang baik untuk ibadah Anda. Kami senang mendengar pendapat Anda.';
+
+  @override
+  String get satisfactionHappyButton => 'Saya menyukainya';
+
+  @override
+  String get satisfactionFeedbackButton => 'Saya punya saran';
+
+  @override
+  String get satisfactionThankYouTitle => 'Itu sangat berarti bagi kami';
+
+  @override
+  String get satisfactionThankYouMessage =>
+      'Ulasan singkat membantu Muslim lain menemukan aplikasi ini. Maukah Anda membagikan beberapa kata di Store?';
+
+  @override
+  String get satisfactionRateNow => 'Tulis Ulasan';
+
+  @override
+  String get premiumPromptBody =>
+      'Digital Minaret sepenuhnya gratis dan akan selalu begitu — Premium tidak membuka fitur baru apa pun. Jika Anda ingin membantu menutupi biaya server, pemeliharaan, dan pengembangan aplikasi bermanfaat seperti ini, menjadi pendukung Premium adalah cara kecil dan opsional untuk membantu. Tidak ada paksaan sama sekali — terima kasih telah menggunakan aplikasi ini.';
+
+  @override
+  String get premiumPromptCta => 'Lihat Premium';
 }

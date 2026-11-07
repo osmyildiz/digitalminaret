@@ -1,0 +1,483 @@
+import 'dart:async';
+
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../../../core/time/date_time_provider.dart';
+import '../../../l10n/app_localizations.dart';
+import '../application/gait_verifier.dart';
+import '../application/snooze_engine.dart';
+import '../domain/alarm_config.dart';
+
+/// The full-screen ring UI (SPEC §4, §5, §6).
+///
+/// Driven entirely by the module's pure logic:
+///   - [SnoozeEngine] decides escalation level and snooze outcomes,
+///   - [GaitVerifier] tracks continuous walking from a [GaitSource].
+///
+/// The platform glue that *launches* this screen at the right moment (exact
+/// alarm + full-screen intent / critical alert) and supplies a real
+/// [GaitSource] (pedometer) is the deferred platform step — see
+/// PLATFORM_RISKS.md. This widget works against the abstractions so it
+/// compiles and is testable without those packages.
+class AlarmRingScreen extends StatefulWidget {
+  const AlarmRingScreen({
+    super.key,
+    required this.kind,
+    required this.deadline,
+    required this.requiredSteps,
+    required this.gaitSource,
+    required this.snoozeEngine,
+    this.requireWalk = true,
+    this.soundAsset = 'assets/audio/alarm_classic.wav',
+    this.dateTimeProvider = const SystemDateTimeProvider(),
+    required this.onDismissed,
+    required this.onSnoozed,
+    required this.onHandoff,
+  });
+
+  /// Tahajjud (deadline = Fajr) or Sabah (deadline = Shuruq).
+  final AlarmKind kind;
+  final DateTime deadline;
+  final int requiredSteps;
+
+  /// When true, dismissing requires the gait (walking) task; when false a
+  /// plain tap-to-dismiss button is shown and the pedometer is never started.
+  final bool requireWalk;
+
+  /// The chosen alarm tone asset to loop while ringing.
+  final String soundAsset;
+  final GaitSource gaitSource;
+  final SnoozeEngine snoozeEngine;
+  final DateTimeProvider dateTimeProvider;
+
+  /// User completed the gait task — stop the alarm.
+  final ValueChanged<AlarmKind> onDismissed;
+
+  /// Snooze granted — caller reschedules at [DateTime].
+  final ValueChanged<DateTime> onSnoozed;
+
+  /// Tahajjud night ended; hand control to the Sabah alarm.
+  final VoidCallback onHandoff;
+
+  @override
+  State<AlarmRingScreen> createState() => _AlarmRingScreenState();
+}
+
+class _AlarmRingScreenState extends State<AlarmRingScreen> {
+  late final GaitVerifier _gait =
+      GaitVerifier(requiredSteps: widget.requiredSteps);
+  StreamSubscription<void>? _stepSub;
+  Timer? _tick;
+  // Dedicated looping player so the alarm actually "rings" continuously while
+  // the screen is up (the notification sound alone is a single ping). Kept
+  // separate from the shared AudioService used for adhan playback.
+  final AudioPlayer _alarmPlayer = AudioPlayer();
+  AppLocalizations get _l10n => AppLocalizations.of(context)!;
+  DateFormat get _hm =>
+      DateFormat.Hms(Localizations.localeOf(context).toLanguageTag());
+
+  int _snoozeCount = 0;
+  EscalationLevel _level = EscalationLevel.normal;
+  String? _flash;
+  // True when the pedometer can't deliver steps (permission denied / no
+  // hardware) — we then offer a manual dismiss so the user is never trapped.
+  bool _gaitUnavailable = false;
+
+  bool get _userStanding => _gait.steps > 0;
+
+  Timer? _gaitFallback;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.requireWalk) {
+      // Gravity-deviation accelerometer source: real-time, needs no permission,
+      // so a single subscription is enough.
+      _stepSub = widget.gaitSource.steps().listen(
+        _onStep,
+        onError: (Object _) {
+          if (mounted) setState(() => _gaitUnavailable = true);
+        },
+        cancelOnError: false,
+      );
+      // If nothing is detected after 30s, reveal manual dismiss (never trap).
+      _gaitFallback = Timer(const Duration(seconds: 30), () {
+        if (mounted && _gait.steps == 0) {
+          setState(() => _gaitUnavailable = true);
+        }
+      });
+    }
+    _startAlarmSound();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _recompute());
+    _recompute();
+  }
+
+  Future<void> _startAlarmSound() async {
+    try {
+      // Play through the iOS mute/silent switch: the `playback` category is
+      // media audio, which the silent switch does NOT mute (unlike
+      // notification sounds). So once the ring screen is open the alarm tone
+      // sounds even on silent. (It still can't exceed the system media volume,
+      // and the *notification* before tap still needs Critical Alerts to
+      // pierce silent — that's a separate, Apple-gated path.)
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionCategoryOptions:
+            AVAudioSessionCategoryOptions.duckOthers,
+        androidAudioAttributes: AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.sonification,
+          usage: AndroidAudioUsage.alarm,
+        ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+      ));
+      await session.setActive(true);
+
+      // The chosen alarm tone — not the adhan/dua. Loops until dismissed.
+      await _alarmPlayer.setAsset(widget.soundAsset);
+      await _alarmPlayer.setLoopMode(LoopMode.one);
+      await _alarmPlayer.setVolume(1);
+      await _alarmPlayer.play();
+    } catch (_) {
+      // Audio is best-effort; the alarm notification still sounds.
+    }
+  }
+
+  @override
+  void dispose() {
+    _stepSub?.cancel();
+    _gaitFallback?.cancel();
+    _tick?.cancel();
+    _alarmPlayer.stop();
+    _alarmPlayer.dispose();
+    super.dispose();
+  }
+
+  void _onStep(void _) {
+    // Sensor is delivering — clear any "unavailable" fallback state.
+    if (_gaitUnavailable && mounted) {
+      setState(() => _gaitUnavailable = false);
+    }
+    final verified = _gait.registerStep(widget.dateTimeProvider.now());
+    if (verified) {
+      _tick?.cancel();
+      widget.onDismissed(widget.kind);
+      return;
+    }
+    setState(() {});
+  }
+
+  void _recompute() {
+    final level = widget.snoozeEngine.currentLevel(
+      kind: widget.kind,
+      deadline: widget.deadline,
+      userStanding: _userStanding,
+    );
+    if (level == EscalationLevel.ended) {
+      _tick?.cancel();
+      widget.onHandoff();
+      return;
+    }
+    setState(() => _level = level);
+  }
+
+  void _onSnoozePressed() {
+    final outcome = widget.snoozeEngine.requestSnooze(
+      kind: widget.kind,
+      deadline: widget.deadline,
+      snoozeCount: _snoozeCount,
+    );
+    switch (outcome.result) {
+      case SnoozeResult.granted:
+        _snoozeCount++;
+        widget.onSnoozed(outcome.nextFireTime!);
+      case SnoozeResult.denied:
+        setState(() => _flash = _l10n.paRingSnoozeDenied);
+      case SnoozeResult.handoff:
+        widget.onHandoff();
+    }
+  }
+
+  Color get _bg {
+    switch (_level) {
+      case EscalationLevel.emergency:
+        return const Color(0xFF5A0E12);
+      case EscalationLevel.lockdown:
+        return const Color(0xFF2A1606);
+      case EscalationLevel.normal:
+      case EscalationLevel.ended:
+        return const Color(0xFF071330);
+    }
+  }
+
+  String get _headline {
+    switch (widget.kind) {
+      case AlarmKind.tahajjud:
+        return _l10n.paRingTahajjudHeadline;
+      case AlarmKind.sabah:
+        return _l10n.paRingSabahHeadline;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = widget.dateTimeProvider.now();
+    final remaining = widget.deadline.difference(now);
+    final snoozeAllowed = _level != EscalationLevel.emergency &&
+        remaining > SnoozeEngine.kLockdown;
+    final emergency = _level == EscalationLevel.emergency;
+
+    return Scaffold(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                children: [
+                  const SizedBox(height: 24),
+                  Text(
+                    _headline,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.cinzel(
+                      color: const Color(0xFFFFE6A8),
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _hm.format(now),
+                    style: GoogleFonts.manrope(
+                      color: Colors.white,
+                      fontSize: 56,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    widget.kind == AlarmKind.tahajjud
+                        ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
+                        : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+                    style: GoogleFonts.manrope(
+                      color: const Color(0xB3D2DAF3),
+                      fontSize: 16,
+                    ),
+                  ),
+                  if (emergency) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      _l10n.paRingEmergency,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.manrope(
+                        color: const Color(0xFFFF6B6B),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              widget.requireWalk ? _gaitPanel() : _tapDismissPanel(),
+              Column(
+                children: [
+                  if (_flash != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        _flash!,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFFFC66D),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  OutlinedButton(
+                    onPressed: snoozeAllowed ? _onSnoozePressed : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Color(0x66FFE6A8)),
+                    ),
+                    child: Text(
+                      snoozeAllowed
+                          ? (_snoozeCount >= 3
+                              ? _l10n.paRingSnoozeShort
+                              : _l10n.paRingSnooze)
+                          : _l10n.paRingSnoozeOff,
+                      style: GoogleFonts.manrope(
+                        color: const Color(0xFFFFE6A8),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Plain tap-to-dismiss panel for alarms that don't require walking.
+  Widget _tapDismissPanel() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.alarm, color: Color(0xFFFFE6A8), size: 48),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
+            onPressed: () {
+              _tick?.cancel();
+              widget.onDismissed(widget.kind);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFFFE6A8),
+              foregroundColor: const Color(0xFF06101F),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Text(
+              _l10n.paRingDismiss,
+              style: GoogleFonts.manrope(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _gaitPanel() {
+    const ring = Color(0xFF4EDAA1);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Big round step gauge — the count jumps 1, 2, 3 … as you walk and the
+        // arc fills toward the target.
+        SizedBox(
+          width: 220,
+          height: 220,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 220,
+                height: 220,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: _gait.progress),
+                  duration: const Duration(milliseconds: 300),
+                  builder: (_, value, __) => CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 12,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: const Color(0x1AFFFFFF),
+                    valueColor: const AlwaysStoppedAnimation<Color>(ring),
+                  ),
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.directions_walk_rounded,
+                      color: ring, size: 30),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_gait.steps}',
+                    style: GoogleFonts.manrope(
+                      color: Colors.white,
+                      fontSize: 72,
+                      height: 1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    '/ ${widget.requiredSteps}',
+                    style: GoogleFonts.manrope(
+                      color: const Color(0x99D2DAF3),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          _l10n.paRingWalkToStop,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.manrope(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _l10n.paRingNotShake,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.manrope(
+            color: const Color(0x80D2DAF3),
+            fontSize: 12,
+          ),
+        ),
+        if (_gaitUnavailable) ...[
+          const SizedBox(height: 16),
+          Text(
+            _l10n.paGaitUnavailable,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.manrope(
+              color: const Color(0xFFFFC66D),
+              fontSize: 12.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () {
+              _tick?.cancel();
+              widget.onDismissed(widget.kind);
+            },
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+              side: const BorderSide(color: Color(0x66FFE6A8)),
+            ),
+            child: Text(
+              _l10n.paRingDismiss,
+              style: GoogleFonts.manrope(
+                color: const Color(0xFFFFE6A8),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _fmtRemaining(Duration d) {
+    if (d.isNegative) return '00:00';
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+}

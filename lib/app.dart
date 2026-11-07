@@ -4,7 +4,16 @@ import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/enums/prayer_type.dart';
+import 'core/time/date_time_provider.dart';
 import 'core/utils/adhan_playback_bus.dart';
+import 'core/utils/alarm_launch_bus.dart';
+import 'features/prayer_alarm/application/alarm_scheduler.dart';
+import 'features/prayer_alarm/application/alarm_times_resolver.dart';
+import 'features/prayer_alarm/application/snooze_engine.dart';
+import 'features/prayer_alarm/data/alarm_repository.dart';
+import 'features/prayer_alarm/data/gravity_deviation_gait_source.dart';
+import 'features/prayer_alarm/domain/alarm_config.dart';
+import 'features/prayer_alarm/presentation/alarm_ring_screen.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/prayer_repository.dart';
 import 'data/repositories/settings_repository.dart';
@@ -16,8 +25,13 @@ import 'data/services/storage_service.dart';
 import 'presentation/providers/location_provider.dart';
 import 'presentation/providers/prayer_provider.dart';
 import 'presentation/providers/settings_provider.dart';
+import 'debug/dhikr_globe_test_page.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/theme/app_theme.dart';
+
+/// Global navigator key so the notification/alarm layer (which lives above
+/// the MaterialApp's Navigator) can push the full-screen alarm ring screen.
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 class DigitalMinaretApp extends StatelessWidget {
   const DigitalMinaretApp({super.key});
@@ -59,6 +73,7 @@ class DigitalMinaretApp extends StatelessWidget {
           builder: (context, settingsProvider, _) {
             return MaterialApp(
               title: 'Digital Minaret',
+              navigatorKey: appNavigatorKey,
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light(),
               locale: Locale(settingsProvider.settings.locale),
@@ -70,6 +85,9 @@ class DigitalMinaretApp extends StatelessWidget {
                 GlobalCupertinoLocalizations.delegate,
               ],
               home: const SplashScreen(),
+              routes: {
+                '/_debug/globe': (_) => const DhikrGlobeTestPage(),
+              },
             );
           },
         ),
@@ -92,6 +110,11 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
   final AudioService _audioService = AudioService();
   final NotificationService _notificationService = NotificationService();
   final StorageService _storageService = StorageService();
+  final AlarmRepository _alarmRepository = AlarmRepository();
+  late final AlarmScheduler _alarmScheduler = AlarmScheduler(
+    plugin: _notificationService.plugin,
+    dateTimeProvider: const SystemDateTimeProvider(),
+  );
   bool _timezoneRefreshInProgress = false;
 
   @override
@@ -99,9 +122,13 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AdhanPlaybackBus.playFullAdhanPrayer.addListener(_playFromNotification);
+    AlarmLaunchBus.pending.addListener(_handleAlarmLaunch);
     Future<void>.delayed(const Duration(milliseconds: 500), () async {
       await _refreshOnTimezoneOffsetChange();
       await _checkAndHandleNotificationPayload();
+      await _rescheduleAlarms();
+      await _refreshWidgetAndTimeline();
+      _handleAlarmLaunch();
     });
   }
 
@@ -109,6 +136,7 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AdhanPlaybackBus.playFullAdhanPrayer.removeListener(_playFromNotification);
+    AlarmLaunchBus.pending.removeListener(_handleAlarmLaunch);
     _audioService.dispose();
     super.dispose();
   }
@@ -120,8 +148,133 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
         await _refreshOnTimezoneOffsetChange();
         await _refreshLocationIfMoved();
         await _checkAndHandleNotificationPayload();
+        await _rescheduleAlarms();
+        await _refreshWidgetAndTimeline();
+        _handleAlarmLaunch();
       });
     }
+  }
+
+  /// Unconditionally re-push the home widgets + lock-screen timeline on
+  /// resume. The TZ/location refreshers above short-circuit in the common
+  /// case, so without this the widget/timeline could sit up to 30 min stale
+  /// even right after the user used the app.
+  Future<void> _refreshWidgetAndTimeline() async {
+    if (!mounted) return;
+    try {
+      await context.read<PrayerProvider>().loadPrayerTimes();
+    } catch (error) {
+      debugPrint('[Widget] resume refresh skipped: $error');
+    }
+  }
+
+  /// Re-plan the Tahajjud/Sabah alarms for the upcoming nights from the saved
+  /// configs + the current location/method/madhab. No-ops when the user has
+  /// never configured an alarm or location isn't ready yet.
+  /// Localizations live *below* the MaterialApp, so resolve them through the
+  /// navigator's context (this gate sits above MaterialApp's Localizations).
+  AppLocalizations? get _alarmL10n {
+    final ctx = appNavigatorKey.currentContext;
+    return ctx == null ? null : AppLocalizations.of(ctx);
+  }
+
+  Future<void> _rescheduleAlarms() async {
+    if (!mounted) return;
+    try {
+      final location = context.read<LocationProvider>().location;
+      if (location == null) return;
+      final settings = context.read<SettingsProvider>().settings;
+      final l10n = _alarmL10n;
+      if (l10n == null) return;
+      final tahajjud = await _alarmRepository.getTahajjud();
+      final sabah = await _alarmRepository.getSabah();
+      if (tahajjud == null && sabah == null) return;
+      final sound = await _alarmRepository.getSound();
+      final resolver = AlarmTimesResolver(
+        adhanService: AdhanService(),
+        latitude: location.latitude,
+        longitude: location.longitude,
+        method: settings.calculationMethod,
+        madhab: settings.madhab,
+        highLatitudeRule: settings.highLatitudeRule,
+      );
+      await _alarmScheduler.reschedule(
+        tahajjud: tahajjud ??
+            const AlarmConfig(kind: AlarmKind.tahajjud, enabled: false),
+        sabah:
+            sabah ?? const AlarmConfig(kind: AlarmKind.sabah, enabled: false),
+        timesFor: resolver.timesFor,
+        sound: sound,
+        l10n: l10n,
+      );
+      debugPrint('[Alarm] alarms rescheduled');
+    } catch (error) {
+      debugPrint('[Alarm] reschedule skipped: $error');
+    }
+  }
+
+  /// When an alarm fired (via full-screen intent / tap), open the ring screen.
+  Future<void> _handleAlarmLaunch() async {
+    final payload = AlarmLaunchBus.pending.value;
+    if (payload == null) return;
+    final launch = AlarmLaunch.tryParse(payload);
+    AlarmLaunchBus.pending.value = null;
+    if (launch == null) return;
+
+    final navigator = appNavigatorKey.currentState;
+    if (navigator == null) return;
+
+    final sound = await _alarmRepository.getSound();
+
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => AlarmRingScreen(
+          kind: launch.kind,
+          deadline: launch.deadline,
+          requiredSteps: launch.requiredSteps,
+          requireWalk: launch.requireWalk,
+          soundAsset: sound.assetPath,
+          gaitSource: GravityDeviationGaitSource(),
+          snoozeEngine:
+              SnoozeEngine(dateTimeProvider: const SystemDateTimeProvider()),
+          onDismissed: (_) async {
+            await _alarmScheduler.cancelRinging(launch.id);
+            navigator.maybePop();
+          },
+          onSnoozed: (next) async {
+            final l10n = _alarmL10n;
+            await _alarmScheduler.cancelRinging(launch.id);
+            if (l10n != null) {
+              await _alarmScheduler.scheduleSnooze(
+                kind: launch.kind,
+                fireTime: next,
+                deadline: launch.deadline,
+                requiredSteps: launch.requiredSteps,
+                requireWalk: launch.requireWalk,
+                sound: sound,
+                l10n: l10n,
+              );
+            }
+            navigator.maybePop();
+          },
+          onHandoff: () async {
+            // Capture messenger + message before the await (Tahajjud ended at
+            // Fajr without completion — tell the user).
+            final ctx = appNavigatorKey.currentContext;
+            final messenger = ctx == null ? null : ScaffoldMessenger.of(ctx);
+            final missedMsg =
+                (ctx != null && launch.kind == AlarmKind.tahajjud)
+                    ? AppLocalizations.of(ctx)?.paMissedTahajjud
+                    : null;
+            await _alarmScheduler.cancelRinging(launch.id);
+            navigator.maybePop();
+            if (messenger != null && missedMsg != null) {
+              messenger.showSnackBar(SnackBar(content: Text(missedMsg)));
+            }
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _refreshOnTimezoneOffsetChange() async {

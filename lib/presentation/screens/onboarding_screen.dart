@@ -6,6 +6,7 @@ import '../../core/constants/adhan_packs.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/enums/calculation_method.dart';
 import '../../core/enums/madhab.dart';
+import '../widgets/madhab_confirm.dart';
 import '../../data/services/notification_service.dart';
 import '../../data/services/storage_service.dart';
 import '../providers/location_provider.dart';
@@ -205,14 +206,44 @@ class OnboardingScreen extends StatelessWidget {
                       },
                     ),
                     const SizedBox(height: 14),
-                    Text(
-                      AppLocalizations.of(context)!.stepAsrMadhab,
-                      style: GoogleFonts.cinzel(
-                        color: _premiumGoldBright,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          AppLocalizations.of(context)!.stepAsrMadhab,
+                          style: GoogleFonts.cinzel(
+                            color: _premiumGoldBright,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: Text(AppLocalizations.of(ctx)!.asrMadhab),
+                              content:
+                                  Text(AppLocalizations.of(ctx)!.asrMadhabNote),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(),
+                                  child: Text(AppLocalizations.of(ctx)!.ok),
+                                ),
+                              ],
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.help_outline,
+                              size: 18,
+                              color: _premiumGoldBright,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     SegmentedButton<Madhab>(
@@ -242,17 +273,37 @@ class OnboardingScreen extends StatelessWidget {
                       segments: [
                         ButtonSegment<Madhab>(
                           value: Madhab.nonHanafi,
-                          label: Text(AppLocalizations.of(context)!.madhabNonHanafi),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              AppLocalizations.of(context)!.madhabNonHanafi,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                         ),
                         ButtonSegment<Madhab>(
                           value: Madhab.hanafi,
-                          label: Text(AppLocalizations.of(context)!.madhabHanafi),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              AppLocalizations.of(context)!.madhabHanafi,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
                         ),
                       ],
                       selected: {settings.madhab},
                       onSelectionChanged: (selection) async {
+                        final value = selection.first;
+                        if (value == Madhab.hanafi &&
+                            settings.madhab != Madhab.hanafi) {
+                          final ok = await confirmHanafiAsr(context);
+                          if (!ok) return;
+                        }
                         await settingsProvider.saveSettings(
-                          settings.copyWith(madhab: selection.first),
+                          settings.copyWith(madhab: value),
                         );
                       },
                     ),
@@ -428,6 +479,8 @@ class OnboardingScreen extends StatelessWidget {
         return l10n.methodSingapore;
       case CalculationMethod.tehran:
         return l10n.methodTehran;
+      case CalculationMethod.franceUoif:
+        return l10n.methodFranceUoif;
     }
   }
 

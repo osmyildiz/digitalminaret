@@ -1,6 +1,13 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../l10n/app_localizations.dart';
+
+const _gold = Color(0xFFFFD98F);
+const _paleGold = Color(0xFFFFE6A8);
+const _cardBg = Color(0xFF111623);
 
 /// Multi-step "what's new" walkthrough shown to returning users after an
 /// update. Each step pairs a real product screenshot with a highlight
@@ -55,95 +62,134 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-      backgroundColor: const Color(0xFF0A0F1F),
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+        child: Container(
+          decoration: BoxDecoration(
+            color: _cardBg.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: _gold.withValues(alpha: 0.15),
+                blurRadius: 30,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.whatsNewTitle,
-                    style: const TextStyle(
-                      color: Color(0xFFFFD98F),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Text(
+                          l10n.whatsNewTitle,
+                          style: GoogleFonts.cinzel(
+                            color: _paleGold,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 380,
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: steps.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (_, i) => _TourPage(step: steps[i]),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(steps.length, (i) {
+                      final active = i == _index;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 6,
+                        width: active ? 20 : 6,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? _gold
+                              : Colors.white.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFFD98F), Color(0xFFD4AF37)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _gold.withValues(alpha: 0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              if (isLast) {
+                                Navigator.of(context).pop();
+                              } else {
+                                _controller.nextPage(
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeOut,
+                                );
+                              }
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              child: Text(
+                                isLast ? l10n.whatsNewGotIt : l10n.whatsNewNext,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.manrope(
+                                  color: const Color(0xFF111623),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 380,
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: steps.length,
-                onPageChanged: (i) => setState(() => _index = i),
-                itemBuilder: (_, i) => _TourPage(step: steps[i]),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(steps.length, (i) {
-                final active = i == _index;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  height: 6,
-                  width: active ? 20 : 6,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFFFFD98F)
-                        : Colors.white.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFD98F),
-                    foregroundColor: const Color(0xFF030612),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  onPressed: () {
-                    if (isLast) {
-                      Navigator.of(context).pop();
-                    } else {
-                      _controller.nextPage(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOut,
-                      );
-                    }
-                  },
-                  child: Text(isLast ? l10n.whatsNewGotIt : l10n.whatsNewNext),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -211,18 +257,19 @@ class _TourPage extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             step.title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+            style: GoogleFonts.cinzel(
+              color: _paleGold,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.4,
             ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
           Text(
             step.body,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
+            style: GoogleFonts.manrope(
+              color: Colors.white70,
               fontSize: 14,
               height: 1.35,
             ),

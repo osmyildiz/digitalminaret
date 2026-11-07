@@ -1,8 +1,6 @@
 {
   "@@locale": "en",
-
   "appTitle": "Digital Minaret",
-
   "prayerFajr": "Fajr",
   "prayerSunrise": "Sunrise",
   "prayerDhuhr": "Dhuhr",
@@ -12,7 +10,6 @@
   "prayerJumuah": "Jumuah",
   "prayerIftar": "Iftar",
   "prayerSuhoor": "Suhoor",
-
   "arabicFajr": "فجر",
   "arabicSunrise": "شروق",
   "arabicDhuhr": "ظهر",
@@ -20,12 +17,9 @@
   "arabicMaghrib": "مغرب",
   "arabicIsha": "عشاء",
   "arabicJumuah": "جمعة",
-
   "suhoorEnds": "SUHOOR ENDS",
   "iftarTime": "IFTAR TIME",
-
   "unknown": "Unknown",
-
   "welcome": "Welcome",
   "welcomeSubtitle": "Set location, calculation method, and madhab to start with accurate prayer times.",
   "continueButton": "Continue",
@@ -37,7 +31,6 @@
   "download": "Download",
   "retry": "Retry",
   "settings": "Settings",
-
   "stepLocation": "1. Location",
   "useCurrentLocation": "Use Current Location",
   "enterLocation": "Enter Location",
@@ -47,17 +40,17 @@
   "locationSetTo": "Location set to {cityName}. Prayer times refreshed.",
   "@locationSetTo": {
     "placeholders": {
-      "cityName": {"type": "String"}
+      "cityName": {
+        "type": "String"
+      }
     }
   },
   "locationUpdated": "Location updated and prayer times refreshed.",
   "unableToGetLocation": "Unable to get location. Try manual search.",
-
   "stepCalculationMethod": "2. Calculation Method",
   "stepAsrMadhab": "3. Asr Madhab",
   "stepFullAdhanPack": "4. Full Adhan Pack",
   "adhanPackNote": "Notification adhan stays fixed at 30 seconds. This selection is used for full adhan when you tap the notification.",
-
   "methodIsna": "North America (ISNA)",
   "methodMuslimWorldLeague": "Muslim World League",
   "methodTurkeyDiyanet": "Türkiye Diyanet",
@@ -67,20 +60,42 @@
   "methodDubai": "Dubai (Gulf Region)",
   "methodSingapore": "Singapore / SE Asia",
   "methodTehran": "Tehran (Iran)",
-
+  "methodFranceUoif": "France (UOIF 12°)",
   "madhabNonHanafi": "Non-Hanafi",
   "madhabHanafi": "Hanafi",
   "asrMadhab": "Asr Madhab",
-
+  "madhabNonHanafiHint": "Shafi'i, Maliki, Hanbali",
+  "asrMadhabNote": "Hanafi Asr begins later (when an object's shadow is twice its length); the other schools begin it earlier (shadow equals the object). Diyanet and most of the world use Non-Hanafi.",
+  "madhabHanafiConfirmTitle": "Hanafi Asr",
+  "madhabHanafiConfirmBody": "In the Hanafi school, the Asr (afternoon) time begins about an hour later than in the other schools. Most official timetables — including Diyanet — use the standard (Non-Hanafi) Asr, so with Hanafi your Asr will look later than those calendars. Do you still want to use the Hanafi Asr?",
+  "madhabHanafiConfirmAccept": "Use Hanafi",
+  "highLatitudeRule": "High-Latitude Rule",
+  "highLatitudeRuleNote": "Only affects Fajr and Isha in summer at far-northern latitudes (e.g. northern Europe), where true twilight may not occur. Leave on Automatic unless your local mosque differs.",
+  "hlrAuto": "Automatic (recommended)",
+  "hlrAutoHint": "Best rule for your method",
+  "hlrAngle": "Angle-based",
+  "hlrAngleHint": "Proportional to the short night",
+  "hlrSeventh": "One-seventh of night",
+  "hlrSeventhHint": "Fixed 1/7 of the night",
+  "hlrMidnight": "Middle of night",
+  "hlrMidnightHint": "Midpoint between sunset and sunrise",
+  "hlrNearestDay": "Diyanet",
+  "hlrNearestDayHint": "Diyanet high-latitude estimate",
+  "timeFormat": "Time Format",
+  "tfSystem": "Automatic (device)",
+  "tfH12": "12-hour (AM/PM)",
+  "tfH24": "24-hour",
+  "advancedSettings": "Advanced",
+  "fineTuneTitle": "Fine-tune times (min)",
+  "fineTuneNote": "Shift any prayer by a few minutes to match your local mosque or calendar.",
+  "scrollForAllTimes": "All prayer times below",
   "location": "Location",
   "calculation": "Calculation",
   "notifications": "Notifications",
   "adhanAudio": "Adhan Audio",
   "supportAndTrust": "Support & Trust",
-
   "permissionNeeded": "Permission Needed",
   "pleaseAllowNotifications": "Please allow notifications in iPhone Settings.",
-
   "fullAdhanOnNotificationTap": "Full adhan on notification tap",
   "playDuaAfterAdhan": "Play dua after adhan",
   "lockScreenTimeline": "Lock screen prayer timeline",
@@ -95,7 +110,9 @@
   "adhanPackLabel": "Adhan Pack: {packName}",
   "@adhanPackLabel": {
     "placeholders": {
-      "packName": {"type": "String"}
+      "packName": {
+        "type": "String"
+      }
     }
   },
   "adhanPacks": "Adhan Packs",
@@ -103,82 +120,78 @@
   "adhanPackDownloadPrompt": "{packName} will be downloaded to your device. Continue?",
   "@adhanPackDownloadPrompt": {
     "placeholders": {
-      "packName": {"type": "String"}
+      "packName": {
+        "type": "String"
+      }
     }
   },
   "downloadingAdhanPack": "Downloading adhan pack...",
   "downloadFailed": "Download failed: {error}",
   "@downloadFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "packDownloaded": "{packName} downloaded.",
   "@packDownloaded": {
     "placeholders": {
-      "packName": {"type": "String"}
+      "packName": {
+        "type": "String"
+      }
     }
   },
-
-  "donate": "Donate",
-  "donateSubtitle": "Support development if you wish.",
   "sendFeedback": "Send Feedback",
   "sendFeedbackSubtitle": "Open a quick form",
   "widgetSetup": "Widget Setup",
   "widgetSetupSubtitle": "How to add and refresh the live home screen widget.",
   "privacyNotes": "Privacy Notes",
   "privacyNotesSubtitle": "Read how data is handled on-device.",
+  "qurbTileTitle": "Qurb: Dhikr & Tasbih",
+  "qurbTileSubtitle": "Our other app for dhikr and tasbih counting",
   "thankYouForUsing": "Thank you for using Digital Minaret.",
   "appAlwaysFree": "This app will always stay ad-free and free to use.",
-
   "rateDigitalMinaret": "Rate Digital Minaret",
-  "ratePromptMessage": "Are you enjoying the spiritual journey? Your feedback helps us illuminate the path.",
-
   "couldNotOpenLink": "Could not open link on this device.",
   "couldNotPlayPreview": "Could not play adhan preview: {error}",
   "@couldNotPlayPreview": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "notificationsCouldNotBeScheduled": "Notifications could not be fully scheduled: {error}",
   "@notificationsCouldNotBeScheduled": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "couldNotContinue": "Could not continue. Please try again. ({error})",
   "@couldNotContinue": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
-
   "hadithOfTheDay": "Hadith of the Day",
   "ramadanDua": "Ramadan Dua",
   "verseFromQuran": "Verse from the Quran",
   "hadithBody": "The month of Ramadan has come to you, a blessed month which Allah has obligated you to fast. (Nasa'i)",
   "duaBody": "O Allah, I ask You for Your love, and the love of those who love You, and the deeds that bring me closer to Your love.",
   "verseBody": "O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous. (Al-Baqarah 2:183)",
-
-  "supportTheApp": "Support the App",
-  "donateDescription": "This app is free and ad-free. If you want, you can support development with a one-time tip.",
   "purchaseDidNotComplete": "Purchase did not complete.",
   "thankYou": "Thank You",
-  "thankYouDonateMessage": "Your support means a lot. This helps keep the app free and ad-free.",
-  "smallTip": "Small Tip",
-  "mediumTip": "Medium Tip",
-  "largeTip": "Large Tip",
-  "donationOptionsUnavailable": "Donation options are not available yet.",
-  "donationOptionsSetup": "Add RevenueCat keys and store products (tip_small, tip_medium, tip_large), then retry.",
-
   "feedbackSubject": "Feedback for Digital Minaret",
   "mailCouldNotBeOpened": "Mail app could not be opened.",
   "openMailApp": "Open Mail App",
   "subject": "Subject",
   "yourFeedback": "Your feedback",
   "feedbackHint": "This opens your default mail app with prefilled fields.",
-
   "privacyNoAccountRequired": "No account required",
   "privacyNoAccountBody": "You can use the app without creating an account or sharing personal profile data.",
   "privacyLocationOnDevice": "Location stays on device",
@@ -189,7 +202,6 @@
   "privacyNotificationsBody": "Prayer notifications are scheduled and triggered directly on device.",
   "privacyFeedbackOptIn": "Feedback is opt-in",
   "privacyFeedbackBody": "If you tap feedback, your default mail app opens. Nothing is sent automatically.",
-
   "widgetSetupTitle": "Widget Setup",
   "widgetLiveTitle": "Live Widget",
   "widgetLiveBody": "The widget shows current prayer, next prayer and remaining time. Data updates when app calculates/syncs prayer times, and timeline refreshes each minute.",
@@ -199,9 +211,7 @@
   "widgetAndroidBody": "Long press Home Screen > Widgets > Digital Minaret.\nIf stale: remove/re-add widget and open app once to push fresh times.",
   "widgetTypographyTitle": "Typography",
   "widgetTypographyBody": "Widget typography is aligned with app style (Cinzel + Manrope) on both iOS and Android.",
-
   "language": "Language",
-
   "hijriMuharram": "Muharram",
   "hijriSafar": "Safar",
   "hijriRabiAwwal": "Rabi al-Awwal",
@@ -217,16 +227,175 @@
   "hijriDateFormat": "{day} {month} {year} AH",
   "@hijriDateFormat": {
     "placeholders": {
-      "day": {"type": "String"},
-      "month": {"type": "String"},
-      "year": {"type": "String"}
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
     }
   },
   "eidAlFitr": "Eid al-Fitr Prayer",
   "eidAlAdha": "Eid al-Adha Prayer",
-
   "qibla": "Qibla",
   "towardsTheQibla": "TOWARDS THE QIBLA",
   "compassNotAvailable": "Compass sensor not available on this device.",
-  "locationRequiredForQibla": "Location is required to determine Qibla direction."
+  "locationRequiredForQibla": "Location is required to determine Qibla direction.",
+  "paTitle": "Prayer Alarm",
+  "paHowItWorks": "How does the alarm work?",
+  "paTahajjudAlarm": "Tahajjud Alarm",
+  "paSabahAlarm": "Morning Alarm",
+  "paPresetLastThird": "Last third of the night",
+  "paPresetLastThirdSubtitle": "Recommended wake time",
+  "paPresetLastSixth": "Last sixth of the night",
+  "paPresetLastSixthSubtitle": "Short tahajjud / latest wake",
+  "paBadgeMostVirtuous": "MOST VIRTUOUS TIME",
+  "paCustomTime": "Custom time",
+  "paRangeBetween": "Between {start} and {end}",
+  "@paRangeBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "paSelect": "Select",
+  "paSabahWindowInfo": "Sunrise {shuruq} · latest {latest}",
+  "@paSabahWindowInfo": {
+    "placeholders": {
+      "shuruq": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "paMinutesBeforeSunrise": "{minutes} min before sunrise",
+  "@paMinutesBeforeSunrise": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "paSaved": "Your alarm settings are saved.",
+  "paSave": "Save",
+  "paClampedNotice": "Your time was adjusted to the allowed range: {time}",
+  "@paClampedNotice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paTooShortTahajjud": "This night is too short to set a custom Tahajjud time.",
+  "paTooShortSabah": "The gap between Fajr and sunrise is too short for a custom time.",
+  "paNeedLocation": "Set your location first, then you can set an alarm.",
+  "paGuideTitle": "Alarm Guide",
+  "paGuideIntro": "The night runs from the evening adhan to the dawn adhan and is divided into parts. The alarm wakes you in the right part.",
+  "paNightJourney": "The Night's Journey",
+  "paMarkerEvening": "Evening",
+  "paMarkerFajr": "Fajr",
+  "paGuideAlarmTeaser": "Snooze, the walking task, emergency alert and the Fajr handover",
+  "paAlarmBlock1Heading": "Dismiss by walking",
+  "paAlarmBlock1Body": "To stop the alarm you must actually get up and take a few steps. A single shake or unlocking the screen is not enough. This module only confirms that you got up; it does not detect prayer.",
+  "paAlarmBlock2Heading": "Smart snooze",
+  "paAlarmBlock2Body": "As time runs short the snooze interval shortens; after three snoozes it rings only at one-minute intervals. In the last 10 minutes snooze is disabled entirely.",
+  "paAlarmBlock3Heading": "Emergency alert",
+  "paAlarmBlock3Body": "When the final minutes arrive and you are still in bed, the alarm escalates to its highest level and warns you in a way you cannot miss.",
+  "paAlarmBlock4Heading": "Fajr handover",
+  "paAlarmBlock4Body": "When Fajr begins the Tahajjud cycle closes and control passes to the morning alarm.",
+  "paRingTahajjudHeadline": "Tahajjud time",
+  "paRingSabahHeadline": "Morning prayer",
+  "paRingTimeToFajr": "Time to Fajr: {time}",
+  "@paRingTimeToFajr": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paRingTimeToSunrise": "Time to sunrise: {time}",
+  "@paRingTimeToSunrise": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paRingEmergency": "URGENT: time is running out and you are still in bed!",
+  "paRingWalkToStop": "Walk to dismiss the alarm",
+  "paRingStepCount": "{current} / {total} steps",
+  "@paRingStepCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "paRingNotShake": "A single shake or unlocking the screen is not enough.",
+  "paRingSnooze": "Snooze",
+  "paRingSnoozeShort": "Snooze (1 min)",
+  "paRingSnoozeOff": "Snooze off",
+  "paRingSnoozeDenied": "Time is short — snooze is off. Please get up and walk.",
+  "paNotifChannelDesc": "Tahajjud and morning prayer alarms",
+  "paNotifTahajjudBody": "Get up — there is time for the night prayer. Walk to dismiss.",
+  "paNotifSabahBody": "Sunrise is near. Get up for the morning prayer; walk to dismiss.",
+  "paMissedTahajjud": "You missed Tahajjud — you are up for Fajr.",
+  "paSettingsSubtitle": "An alarm that gets you out of bed for Tahajjud and Fajr",
+  "paSettingsHowItWorksSubtitle": "Night division, the walking task and the Fajr handover",
+  "paRepeat": "Repeat",
+  "paEveryDay": "Every day",
+  "paRequireWalk": "Walk to dismiss",
+  "paRequireWalkSubtitle": "Get out of bed by walking a few steps",
+  "paRingDismiss": "Dismiss",
+  "paDemoTitle": "Test the alarm",
+  "paDemoSubtitle": "Schedule a one-off alarm to check it works on this device",
+  "paDemoIn10s": "In 10s",
+  "paDemoIn1m": "In 1 min",
+  "paDemoScheduled": "Test alarm set. Lock your screen — it will ring shortly.",
+  "paAlarmSound": "Alarm sound",
+  "paGaitUnavailable": "Steps can't be detected — dismiss manually",
+  "premium": "Premium",
+  "premiumSubtitle": "Support the app — all features stay free for everyone.",
+  "premiumExplanation": "Digital Minaret is completely free: no ads, no locked features — and it will stay that way. Premium does not unlock anything. Your subscription helps cover server, maintenance and development costs, and you receive a Supporter badge as a thank you.",
+  "premiumPerYear": "{price} / year",
+  "premiumJoin": "Join Premium",
+  "premiumActiveTitle": "You are a Supporter",
+  "premiumActiveMessage": "Thank you for supporting Digital Minaret. Your contribution helps cover server and development costs and keeps the app free for everyone.",
+  "supporterBadge": "Supporter",
+  "restorePurchases": "Restore Purchases",
+  "restoreDone": "Your purchases have been restored.",
+  "restoreNone": "No previous purchase was found.",
+  "manageSubscription": "Manage Subscription",
+  "premiumUnavailable": "Premium is currently unavailable. Please try again later.",
+  "premiumLegal": "Renews yearly. You can cancel anytime from your store account settings.",
+  "termsOfUse": "Terms of Use (EULA)",
+  "privacyPolicy": "Privacy Policy",
+  "@premiumPerYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "satisfactionTitle": "How are we doing?",
+  "satisfactionMessage": "We hope Digital Minaret has been a good companion for your prayers. We'd love to hear how it's going.",
+  "satisfactionHappyButton": "I'm enjoying it",
+  "satisfactionFeedbackButton": "I have a suggestion",
+  "satisfactionThankYouTitle": "That means a lot",
+  "satisfactionThankYouMessage": "A short review helps other Muslims find the app. Would you like to share a few words on the Store?",
+  "satisfactionRateNow": "Leave a Review",
+  "premiumPromptBody": "Digital Minaret is, and will always be, completely free — Premium doesn't unlock anything new. If you'd like to help cover the servers, maintenance, and continued development of apps like this one, becoming a Premium supporter is a small, optional way to do that. No pressure at all — thank you for using the app either way.",
+  "premiumPromptCta": "See Premium"
 }

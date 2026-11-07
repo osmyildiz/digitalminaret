@@ -12,6 +12,8 @@ class PrayerTimesModel {
     this.longitude,
     this.calculationMethodName,
     this.madhabName,
+    this.highLatitudeRuleName,
+    this.adjustmentsKey,
   });
 
   final DateTime fajr;
@@ -26,6 +28,8 @@ class PrayerTimesModel {
   final double? longitude;
   final String? calculationMethodName;
   final String? madhabName;
+  final String? highLatitudeRuleName;
+  final String? adjustmentsKey;
 
   Map<String, dynamic> toJson() {
     return {
@@ -41,6 +45,8 @@ class PrayerTimesModel {
       'longitude': longitude,
       'calculationMethodName': calculationMethodName,
       'madhabName': madhabName,
+      'highLatitudeRuleName': highLatitudeRuleName,
+      'adjustmentsKey': adjustmentsKey,
     };
   }
 
@@ -58,6 +64,8 @@ class PrayerTimesModel {
       longitude: (json['longitude'] as num?)?.toDouble(),
       calculationMethodName: json['calculationMethodName'] as String?,
       madhabName: json['madhabName'] as String?,
+      highLatitudeRuleName: json['highLatitudeRuleName'] as String?,
+      adjustmentsKey: json['adjustmentsKey'] as String?,
     );
   }
 }

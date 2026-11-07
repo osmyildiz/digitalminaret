@@ -49,6 +49,8 @@
 	<string>We need your location and compass direction to show Qibla and calculate prayer times.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone access is required by audio components to support adhan playback features.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Adım sayacı, namaz alarmını kapatmak için gerçekten kalkıp yürüdüğünüzü doğrulamak amacıyla kullanılır.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -26,29 +26,13 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "isSupported" -> result.success(true)
                     "start", "update" -> {
-                        val args = call.arguments as? Map<*, *>
-                        if (args == null) {
-                            result.error("BAD_ARGS", "Missing arguments", null)
-                            return@setMethodCallHandler
-                        }
+                        // Flutter has already written the fresh prayer data to
+                        // HomeWidgetPreferences (WidgetService.sendDataToWidget
+                        // runs before this call). We render entirely from those
+                        // prefs via WidgetData so the notification self-heals
+                        // across day boundaries instead of trusting baked text.
                         try {
-                            val scheduleRaw = args["schedule"] as? List<*>
-                            val epochs = scheduleRaw?.mapNotNull { item ->
-                                ((item as? Map<*, *>)?.get("epochMs")
-                                    as? Number)?.toLong()
-                            } ?: emptyList()
-                            PrayerOngoingNotification.show(
-                                context = applicationContext,
-                                location = args["location"] as? String ?: "",
-                                activePrayer = args["activePrayer"] as? String ?: "",
-                                activePrayerArabic = args["activePrayerArabic"] as? String ?: "",
-                                activePrayerTime = args["activePrayerTimeText"] as? String ?: "",
-                                nextPrayer = args["nextPrayer"] as? String ?: "",
-                                nextPrayerTime = args["nextPrayerTimeText"] as? String ?: "",
-                                remaining = args["remainingText"] as? String ?: "",
-                                progressPercent = (args["progressPercent"] as? Number)?.toInt() ?: 0,
-                                prayerEpochs = epochs,
-                            )
+                            PrayerOngoingNotification.showFromPrefs(applicationContext)
                             result.success(true)
                         } catch (error: Throwable) {
                             result.error("NOTIF_FAILED", error.message, null)

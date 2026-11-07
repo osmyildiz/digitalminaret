@@ -49,14 +49,14 @@ class PrayerWidgetProvider : HomeWidgetProvider() {
             views.setProgressBar(R.id.widget_progress, 100, state.progress, false)
 
             for (item in state.prayers) {
-                if (WidgetData.isSunrise(item.localizedName)) continue
+                if (item.key == "sunrise") continue
                 val nameId = nameViewIds[item.key] ?: continue
                 val timeId = timeViewIds[item.key] ?: continue
 
                 views.setTextViewText(nameId, item.localizedName.uppercase())
                 views.setTextViewText(timeId, WidgetData.formatTime(item.time))
 
-                val active = item.localizedName.equals(state.activeName, ignoreCase = true)
+                val active = item.key == state.activeKey
                 views.setTextColor(nameId, if (active) goldActive else muted)
                 views.setTextColor(timeId, if (active) whiteActive else muted)
             }

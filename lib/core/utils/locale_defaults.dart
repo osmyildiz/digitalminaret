@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import '../enums/calculation_method.dart';
+import '../enums/madhab.dart';
 
 class LocaleDefaults {
   /// Returns the best matching app locale code for the given platform locale.
@@ -24,6 +25,27 @@ class LocaleDefaults {
     return 'en';
   }
 
+  /// Returns the most appropriate Asr madhab for the given locale.
+  ///
+  /// Only South Asia (and the Urdu-speaking diaspora) publishes the *Hanafi*
+  /// Asr (≈1h later) by convention. Turkey/Diyanet, the Arab world and Central
+  /// Asia are Hanafi in fiqh but their timetables use the *standard* (first
+  /// shadow) Asr — so everyone else defaults to non-Hanafi.
+  static Madhab resolveMadhab(Locale platformLocale) {
+    final country = platformLocale.countryCode?.toUpperCase() ?? '';
+    switch (country) {
+      case 'PK':
+      case 'IN':
+      case 'BD':
+      case 'AF':
+        return Madhab.hanafi;
+    }
+    if (platformLocale.languageCode == 'ur') {
+      return Madhab.hanafi;
+    }
+    return Madhab.nonHanafi;
+  }
+
   /// Returns the most appropriate calculation method for the given locale.
   static CalculationMethod resolveCalculationMethod(Locale platformLocale) {
     final lang = platformLocale.languageCode;
@@ -33,6 +55,39 @@ class LocaleDefaults {
     switch (country) {
       case 'TR':
         return CalculationMethod.turkeyDiyanet;
+      // France: UOIF (12°/12°) is the de-facto national standard (Mawaqit,
+      // UOIF paper calendars). adhan has no France preset; we synthesise it.
+      case 'FR':
+        return CalculationMethod.franceUoif;
+      // Germany / Austria / Switzerland: large Turkish-origin community follows
+      // DİTİB = Diyanet. The nearest-day freeze (auto high-lat rule) reproduces
+      // the official DİTİB European calendar in summer.
+      case 'DE':
+      case 'AT':
+      case 'CH':
+        return CalculationMethod.turkeyDiyanet;
+      // Rest of Europe (incl. high-latitude Nordics): Muslim World League is the
+      // dominant standard; auto high-lat rule applies the angle-based estimate.
+      case 'GB':
+      case 'IE':
+      case 'NL':
+      case 'BE':
+      case 'LU':
+      case 'SE':
+      case 'NO':
+      case 'DK':
+      case 'FI':
+      case 'IS':
+      case 'IT':
+      case 'ES':
+      case 'PT':
+      case 'PL':
+      case 'CZ':
+      case 'AL':
+      case 'XK':
+      case 'BA':
+      case 'MK':
+        return CalculationMethod.muslimWorldLeague;
       case 'SA':
       case 'QA':
       case 'BH':

@@ -428,6 +428,12 @@ abstract class AppLocalizations {
   /// **'Tehran (Iran)'**
   String get methodTehran;
 
+  /// No description provided for @methodFranceUoif.
+  ///
+  /// In en, this message translates to:
+  /// **'France (UOIF 12°)'**
+  String get methodFranceUoif;
+
   /// No description provided for @madhabNonHanafi.
   ///
   /// In en, this message translates to:
@@ -445,6 +451,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asr Madhab'**
   String get asrMadhab;
+
+  /// No description provided for @madhabNonHanafiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shafi\'i, Maliki, Hanbali'**
+  String get madhabNonHanafiHint;
+
+  /// No description provided for @asrMadhabNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanafi Asr begins later (when an object\'s shadow is twice its length); the other schools begin it earlier (shadow equals the object). Diyanet and most of the world use Non-Hanafi.'**
+  String get asrMadhabNote;
+
+  /// No description provided for @madhabHanafiConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanafi Asr'**
+  String get madhabHanafiConfirmTitle;
+
+  /// No description provided for @madhabHanafiConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Hanafi school, the Asr (afternoon) time begins about an hour later than in the other schools. Most official timetables — including Diyanet — use the standard (Non-Hanafi) Asr, so with Hanafi your Asr will look later than those calendars. Do you still want to use the Hanafi Asr?'**
+  String get madhabHanafiConfirmBody;
+
+  /// No description provided for @madhabHanafiConfirmAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Hanafi'**
+  String get madhabHanafiConfirmAccept;
+
+  /// No description provided for @highLatitudeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'High-Latitude Rule'**
+  String get highLatitudeRule;
+
+  /// No description provided for @highLatitudeRuleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only affects Fajr and Isha in summer at far-northern latitudes (e.g. northern Europe), where true twilight may not occur. Leave on Automatic unless your local mosque differs.'**
+  String get highLatitudeRuleNote;
+
+  /// No description provided for @hlrAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (recommended)'**
+  String get hlrAuto;
+
+  /// No description provided for @hlrAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Best rule for your method'**
+  String get hlrAutoHint;
+
+  /// No description provided for @hlrAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle-based'**
+  String get hlrAngle;
+
+  /// No description provided for @hlrAngleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Proportional to the short night'**
+  String get hlrAngleHint;
+
+  /// No description provided for @hlrSeventh.
+  ///
+  /// In en, this message translates to:
+  /// **'One-seventh of night'**
+  String get hlrSeventh;
+
+  /// No description provided for @hlrSeventhHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed 1/7 of the night'**
+  String get hlrSeventhHint;
+
+  /// No description provided for @hlrMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of night'**
+  String get hlrMidnight;
+
+  /// No description provided for @hlrMidnightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Midpoint between sunset and sunrise'**
+  String get hlrMidnightHint;
+
+  /// No description provided for @hlrNearestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Diyanet'**
+  String get hlrNearestDay;
+
+  /// No description provided for @hlrNearestDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Diyanet high-latitude estimate'**
+  String get hlrNearestDayHint;
+
+  /// No description provided for @timeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Format'**
+  String get timeFormat;
+
+  /// No description provided for @tfSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (device)'**
+  String get tfSystem;
+
+  /// No description provided for @tfH12.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour (AM/PM)'**
+  String get tfH12;
+
+  /// No description provided for @tfH24.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour'**
+  String get tfH24;
+
+  /// No description provided for @advancedSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advancedSettings;
+
+  /// No description provided for @fineTuneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine-tune times (min)'**
+  String get fineTuneTitle;
+
+  /// No description provided for @fineTuneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift any prayer by a few minutes to match your local mosque or calendar.'**
+  String get fineTuneNote;
+
+  /// No description provided for @scrollForAllTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'All prayer times below'**
+  String get scrollForAllTimes;
 
   /// No description provided for @location.
   ///
@@ -596,18 +752,6 @@ abstract class AppLocalizations {
   /// **'{packName} downloaded.'**
   String packDownloaded(String packName);
 
-  /// No description provided for @donate.
-  ///
-  /// In en, this message translates to:
-  /// **'Donate'**
-  String get donate;
-
-  /// No description provided for @donateSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Support development if you wish.'**
-  String get donateSubtitle;
-
   /// No description provided for @sendFeedback.
   ///
   /// In en, this message translates to:
@@ -644,6 +788,18 @@ abstract class AppLocalizations {
   /// **'Read how data is handled on-device.'**
   String get privacyNotesSubtitle;
 
+  /// No description provided for @qurbTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Qurb: Dhikr & Tasbih'**
+  String get qurbTileTitle;
+
+  /// No description provided for @qurbTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our other app for dhikr and tasbih counting'**
+  String get qurbTileSubtitle;
+
   /// No description provided for @thankYouForUsing.
   ///
   /// In en, this message translates to:
@@ -661,12 +817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate Digital Minaret'**
   String get rateDigitalMinaret;
-
-  /// No description provided for @ratePromptMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you enjoying the spiritual journey? Your feedback helps us illuminate the path.'**
-  String get ratePromptMessage;
 
   /// No description provided for @couldNotOpenLink.
   ///
@@ -728,18 +878,6 @@ abstract class AppLocalizations {
   /// **'O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous. (Al-Baqarah 2:183)'**
   String get verseBody;
 
-  /// No description provided for @supportTheApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Support the App'**
-  String get supportTheApp;
-
-  /// No description provided for @donateDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This app is free and ad-free. If you want, you can support development with a one-time tip.'**
-  String get donateDescription;
-
   /// No description provided for @purchaseDidNotComplete.
   ///
   /// In en, this message translates to:
@@ -751,42 +889,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank You'**
   String get thankYou;
-
-  /// No description provided for @thankYouDonateMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your support means a lot. This helps keep the app free and ad-free.'**
-  String get thankYouDonateMessage;
-
-  /// No description provided for @smallTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Small Tip'**
-  String get smallTip;
-
-  /// No description provided for @mediumTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Medium Tip'**
-  String get mediumTip;
-
-  /// No description provided for @largeTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Large Tip'**
-  String get largeTip;
-
-  /// No description provided for @donationOptionsUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Donation options are not available yet.'**
-  String get donationOptionsUnavailable;
-
-  /// No description provided for @donationOptionsSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Add RevenueCat keys and store products (tip_small, tip_medium, tip_large), then retry.'**
-  String get donationOptionsSetup;
 
   /// No description provided for @feedbackSubject.
   ///
@@ -1057,6 +1159,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location is required to determine Qibla direction.'**
   String get locationRequiredForQibla;
+
+  /// No description provided for @paTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Alarm'**
+  String get paTitle;
+
+  /// No description provided for @paHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How does the alarm work?'**
+  String get paHowItWorks;
+
+  /// No description provided for @paTahajjudAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud Alarm'**
+  String get paTahajjudAlarm;
+
+  /// No description provided for @paSabahAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Alarm'**
+  String get paSabahAlarm;
+
+  /// No description provided for @paPresetLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night'**
+  String get paPresetLastThird;
+
+  /// No description provided for @paPresetLastThirdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended wake time'**
+  String get paPresetLastThirdSubtitle;
+
+  /// No description provided for @paPresetLastSixth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sixth of the night'**
+  String get paPresetLastSixth;
+
+  /// No description provided for @paPresetLastSixthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short tahajjud / latest wake'**
+  String get paPresetLastSixthSubtitle;
+
+  /// No description provided for @paBadgeMostVirtuous.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST VIRTUOUS TIME'**
+  String get paBadgeMostVirtuous;
+
+  /// No description provided for @paCustomTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time'**
+  String get paCustomTime;
+
+  /// No description provided for @paRangeBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {start} and {end}'**
+  String paRangeBetween(String start, String end);
+
+  /// No description provided for @paSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get paSelect;
+
+  /// No description provided for @paSabahWindowInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {shuruq} · latest {latest}'**
+  String paSabahWindowInfo(String shuruq, String latest);
+
+  /// No description provided for @paMinutesBeforeSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before sunrise'**
+  String paMinutesBeforeSunrise(int minutes);
+
+  /// No description provided for @paSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm settings are saved.'**
+  String get paSaved;
+
+  /// No description provided for @paSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get paSave;
+
+  /// No description provided for @paClampedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your time was adjusted to the allowed range: {time}'**
+  String paClampedNotice(String time);
+
+  /// No description provided for @paTooShortTahajjud.
+  ///
+  /// In en, this message translates to:
+  /// **'This night is too short to set a custom Tahajjud time.'**
+  String get paTooShortTahajjud;
+
+  /// No description provided for @paTooShortSabah.
+  ///
+  /// In en, this message translates to:
+  /// **'The gap between Fajr and sunrise is too short for a custom time.'**
+  String get paTooShortSabah;
+
+  /// No description provided for @paNeedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location first, then you can set an alarm.'**
+  String get paNeedLocation;
+
+  /// No description provided for @paGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm Guide'**
+  String get paGuideTitle;
+
+  /// No description provided for @paGuideIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The night runs from the evening adhan to the dawn adhan and is divided into parts. The alarm wakes you in the right part.'**
+  String get paGuideIntro;
+
+  /// No description provided for @paNightJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'The Night\'s Journey'**
+  String get paNightJourney;
+
+  /// No description provided for @paMarkerEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get paMarkerEvening;
+
+  /// No description provided for @paMarkerFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get paMarkerFajr;
+
+  /// No description provided for @paGuideAlarmTeaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze, the walking task, emergency alert and the Fajr handover'**
+  String get paGuideAlarmTeaser;
+
+  /// No description provided for @paAlarmBlock1Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss by walking'**
+  String get paAlarmBlock1Heading;
+
+  /// No description provided for @paAlarmBlock1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'To stop the alarm you must actually get up and take a few steps. A single shake or unlocking the screen is not enough. This module only confirms that you got up; it does not detect prayer.'**
+  String get paAlarmBlock1Body;
+
+  /// No description provided for @paAlarmBlock2Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart snooze'**
+  String get paAlarmBlock2Heading;
+
+  /// No description provided for @paAlarmBlock2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'As time runs short the snooze interval shortens; after three snoozes it rings only at one-minute intervals. In the last 10 minutes snooze is disabled entirely.'**
+  String get paAlarmBlock2Body;
+
+  /// No description provided for @paAlarmBlock3Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alert'**
+  String get paAlarmBlock3Heading;
+
+  /// No description provided for @paAlarmBlock3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'When the final minutes arrive and you are still in bed, the alarm escalates to its highest level and warns you in a way you cannot miss.'**
+  String get paAlarmBlock3Body;
+
+  /// No description provided for @paAlarmBlock4Heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr handover'**
+  String get paAlarmBlock4Heading;
+
+  /// No description provided for @paAlarmBlock4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'When Fajr begins the Tahajjud cycle closes and control passes to the morning alarm.'**
+  String get paAlarmBlock4Body;
+
+  /// No description provided for @paRingTahajjudHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud time'**
+  String get paRingTahajjudHeadline;
+
+  /// No description provided for @paRingSabahHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning prayer'**
+  String get paRingSabahHeadline;
+
+  /// No description provided for @paRingTimeToFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to Fajr: {time}'**
+  String paRingTimeToFajr(String time);
+
+  /// No description provided for @paRingTimeToSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to sunrise: {time}'**
+  String paRingTimeToSunrise(String time);
+
+  /// No description provided for @paRingEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'URGENT: time is running out and you are still in bed!'**
+  String get paRingEmergency;
+
+  /// No description provided for @paRingWalkToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk to dismiss the alarm'**
+  String get paRingWalkToStop;
+
+  /// No description provided for @paRingStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total} steps'**
+  String paRingStepCount(int current, int total);
+
+  /// No description provided for @paRingNotShake.
+  ///
+  /// In en, this message translates to:
+  /// **'A single shake or unlocking the screen is not enough.'**
+  String get paRingNotShake;
+
+  /// No description provided for @paRingSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get paRingSnooze;
+
+  /// No description provided for @paRingSnoozeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze (1 min)'**
+  String get paRingSnoozeShort;
+
+  /// No description provided for @paRingSnoozeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze off'**
+  String get paRingSnoozeOff;
+
+  /// No description provided for @paRingSnoozeDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is short — snooze is off. Please get up and walk.'**
+  String get paRingSnoozeDenied;
+
+  /// No description provided for @paNotifChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud and morning prayer alarms'**
+  String get paNotifChannelDesc;
+
+  /// No description provided for @paNotifTahajjudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get up — there is time for the night prayer. Walk to dismiss.'**
+  String get paNotifTahajjudBody;
+
+  /// No description provided for @paNotifSabahBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise is near. Get up for the morning prayer; walk to dismiss.'**
+  String get paNotifSabahBody;
+
+  /// No description provided for @paMissedTahajjud.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed Tahajjud — you are up for Fajr.'**
+  String get paMissedTahajjud;
+
+  /// No description provided for @paSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An alarm that gets you out of bed for Tahajjud and Fajr'**
+  String get paSettingsSubtitle;
+
+  /// No description provided for @paSettingsHowItWorksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night division, the walking task and the Fajr handover'**
+  String get paSettingsHowItWorksSubtitle;
+
+  /// No description provided for @paRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get paRepeat;
+
+  /// No description provided for @paEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get paEveryDay;
+
+  /// No description provided for @paRequireWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk to dismiss'**
+  String get paRequireWalk;
+
+  /// No description provided for @paRequireWalkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get out of bed by walking a few steps'**
+  String get paRequireWalkSubtitle;
+
+  /// No description provided for @paRingDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get paRingDismiss;
+
+  /// No description provided for @paDemoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the alarm'**
+  String get paDemoTitle;
+
+  /// No description provided for @paDemoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a one-off alarm to check it works on this device'**
+  String get paDemoSubtitle;
+
+  /// No description provided for @paDemoIn10s.
+  ///
+  /// In en, this message translates to:
+  /// **'In 10s'**
+  String get paDemoIn10s;
+
+  /// No description provided for @paDemoIn1m.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 min'**
+  String get paDemoIn1m;
+
+  /// No description provided for @paDemoScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm set. Lock your screen — it will ring shortly.'**
+  String get paDemoScheduled;
+
+  /// No description provided for @paAlarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get paAlarmSound;
+
+  /// No description provided for @paGaitUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps can\'t be detected — dismiss manually'**
+  String get paGaitUnavailable;
+
+  /// No description provided for @premium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premium;
+
+  /// No description provided for @premiumSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the app — all features stay free for everyone.'**
+  String get premiumSubtitle;
+
+  /// No description provided for @premiumExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Minaret is completely free: no ads, no locked features — and it will stay that way. Premium does not unlock anything. Your subscription helps cover server, maintenance and development costs, and you receive a Supporter badge as a thank you.'**
+  String get premiumExplanation;
+
+  /// No description provided for @premiumPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String premiumPerYear(String price);
+
+  /// No description provided for @premiumJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Premium'**
+  String get premiumJoin;
+
+  /// No description provided for @premiumActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a Supporter'**
+  String get premiumActiveTitle;
+
+  /// No description provided for @premiumActiveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for supporting Digital Minaret. Your contribution helps cover server and development costs and keeps the app free for everyone.'**
+  String get premiumActiveMessage;
+
+  /// No description provided for @supporterBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporter'**
+  String get supporterBadge;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchases have been restored.'**
+  String get restoreDone;
+
+  /// No description provided for @restoreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous purchase was found.'**
+  String get restoreNone;
+
+  /// No description provided for @manageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription'**
+  String get manageSubscription;
+
+  /// No description provided for @premiumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is currently unavailable. Please try again later.'**
+  String get premiumUnavailable;
+
+  /// No description provided for @premiumLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews yearly. You can cancel anytime from your store account settings.'**
+  String get premiumLegal;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use (EULA)'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @satisfactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How are we doing?'**
+  String get satisfactionTitle;
+
+  /// No description provided for @satisfactionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We hope Digital Minaret has been a good companion for your prayers. We\'d love to hear how it\'s going.'**
+  String get satisfactionMessage;
+
+  /// No description provided for @satisfactionHappyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m enjoying it'**
+  String get satisfactionHappyButton;
+
+  /// No description provided for @satisfactionFeedbackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a suggestion'**
+  String get satisfactionFeedbackButton;
+
+  /// No description provided for @satisfactionThankYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That means a lot'**
+  String get satisfactionThankYouTitle;
+
+  /// No description provided for @satisfactionThankYouMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A short review helps other Muslims find the app. Would you like to share a few words on the Store?'**
+  String get satisfactionThankYouMessage;
+
+  /// No description provided for @satisfactionRateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a Review'**
+  String get satisfactionRateNow;
+
+  /// No description provided for @premiumPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Minaret is, and will always be, completely free — Premium doesn\'t unlock anything new. If you\'d like to help cover the servers, maintenance, and continued development of apps like this one, becoming a Premium supporter is a small, optional way to do that. No pressure at all — thank you for using the app either way.'**
+  String get premiumPromptBody;
+
+  /// No description provided for @premiumPromptCta.
+  ///
+  /// In en, this message translates to:
+  /// **'See Premium'**
+  String get premiumPromptCta;
 }
 
 class _AppLocalizationsDelegate

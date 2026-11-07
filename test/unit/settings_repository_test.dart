@@ -13,7 +13,9 @@ void main() {
   test('default settings are returned on first install', () async {
     final settings = await StorageService().getSettings();
     expect(settings.calculationMethod, CalculationMethod.isna);
-    expect(settings.notificationsEnabled, isTrue);
+    // Notifications default OFF until the user opts in (grants OS permission),
+    // so they never appear enabled while silently not firing.
+    expect(settings.notificationsEnabled, isFalse);
     expect(settings.selectedAdhanPackId.isNotEmpty, isTrue);
   });
 

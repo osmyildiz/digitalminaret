@@ -173,6 +173,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodTehran => 'Tehran (Iran)';
 
   @override
+  String get methodFranceUoif => 'France (UOIF 12°)';
+
+  @override
   String get madhabNonHanafi => 'Non-Hanafi';
 
   @override
@@ -180,6 +183,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get asrMadhab => 'Asr Madhab';
+
+  @override
+  String get madhabNonHanafiHint => 'Shafi\'i, Maliki, Hanbali';
+
+  @override
+  String get asrMadhabNote =>
+      'Hanafi Asr begins later (when an object\'s shadow is twice its length); the other schools begin it earlier (shadow equals the object). Diyanet and most of the world use Non-Hanafi.';
+
+  @override
+  String get madhabHanafiConfirmTitle => 'Hanafi Asr';
+
+  @override
+  String get madhabHanafiConfirmBody =>
+      'In the Hanafi school, the Asr (afternoon) time begins about an hour later than in the other schools. Most official timetables — including Diyanet — use the standard (Non-Hanafi) Asr, so with Hanafi your Asr will look later than those calendars. Do you still want to use the Hanafi Asr?';
+
+  @override
+  String get madhabHanafiConfirmAccept => 'Use Hanafi';
+
+  @override
+  String get highLatitudeRule => 'High-Latitude Rule';
+
+  @override
+  String get highLatitudeRuleNote =>
+      'Only affects Fajr and Isha in summer at far-northern latitudes (e.g. northern Europe), where true twilight may not occur. Leave on Automatic unless your local mosque differs.';
+
+  @override
+  String get hlrAuto => 'Automatic (recommended)';
+
+  @override
+  String get hlrAutoHint => 'Best rule for your method';
+
+  @override
+  String get hlrAngle => 'Angle-based';
+
+  @override
+  String get hlrAngleHint => 'Proportional to the short night';
+
+  @override
+  String get hlrSeventh => 'One-seventh of night';
+
+  @override
+  String get hlrSeventhHint => 'Fixed 1/7 of the night';
+
+  @override
+  String get hlrMidnight => 'Middle of night';
+
+  @override
+  String get hlrMidnightHint => 'Midpoint between sunset and sunrise';
+
+  @override
+  String get hlrNearestDay => 'Diyanet';
+
+  @override
+  String get hlrNearestDayHint => 'Diyanet high-latitude estimate';
+
+  @override
+  String get timeFormat => 'Time Format';
+
+  @override
+  String get tfSystem => 'Automatic (device)';
+
+  @override
+  String get tfH12 => '12-hour (AM/PM)';
+
+  @override
+  String get tfH24 => '24-hour';
+
+  @override
+  String get advancedSettings => 'Advanced';
+
+  @override
+  String get fineTuneTitle => 'Fine-tune times (min)';
+
+  @override
+  String get fineTuneNote =>
+      'Shift any prayer by a few minutes to match your local mosque or calendar.';
+
+  @override
+  String get scrollForAllTimes => 'All prayer times below';
 
   @override
   String get location => 'Location';
@@ -269,12 +351,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get donate => 'Donate';
-
-  @override
-  String get donateSubtitle => 'Support development if you wish.';
-
-  @override
   String get sendFeedback => 'Send Feedback';
 
   @override
@@ -294,6 +370,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyNotesSubtitle => 'Read how data is handled on-device.';
 
   @override
+  String get qurbTileTitle => 'Qurb: Dhikr & Tasbih';
+
+  @override
+  String get qurbTileSubtitle => 'Our other app for dhikr and tasbih counting';
+
+  @override
   String get thankYouForUsing => 'Thank you for using Digital Minaret.';
 
   @override
@@ -302,10 +384,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rateDigitalMinaret => 'Rate Digital Minaret';
-
-  @override
-  String get ratePromptMessage =>
-      'Are you enjoying the spiritual journey? Your feedback helps us illuminate the path.';
 
   @override
   String get couldNotOpenLink => 'Could not open link on this device.';
@@ -347,38 +425,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous. (Al-Baqarah 2:183)';
 
   @override
-  String get supportTheApp => 'Support the App';
-
-  @override
-  String get donateDescription =>
-      'This app is free and ad-free. If you want, you can support development with a one-time tip.';
-
-  @override
   String get purchaseDidNotComplete => 'Purchase did not complete.';
 
   @override
   String get thankYou => 'Thank You';
-
-  @override
-  String get thankYouDonateMessage =>
-      'Your support means a lot. This helps keep the app free and ad-free.';
-
-  @override
-  String get smallTip => 'Small Tip';
-
-  @override
-  String get mediumTip => 'Medium Tip';
-
-  @override
-  String get largeTip => 'Large Tip';
-
-  @override
-  String get donationOptionsUnavailable =>
-      'Donation options are not available yet.';
-
-  @override
-  String get donationOptionsSetup =>
-      'Add RevenueCat keys and store products (tip_small, tip_medium, tip_large), then retry.';
 
   @override
   String get feedbackSubject => 'Feedback for Digital Minaret';
@@ -528,4 +578,313 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationRequiredForQibla =>
       'Location is required to determine Qibla direction.';
+
+  @override
+  String get paTitle => 'Prayer Alarm';
+
+  @override
+  String get paHowItWorks => 'How does the alarm work?';
+
+  @override
+  String get paTahajjudAlarm => 'Tahajjud Alarm';
+
+  @override
+  String get paSabahAlarm => 'Morning Alarm';
+
+  @override
+  String get paPresetLastThird => 'Last third of the night';
+
+  @override
+  String get paPresetLastThirdSubtitle => 'Recommended wake time';
+
+  @override
+  String get paPresetLastSixth => 'Last sixth of the night';
+
+  @override
+  String get paPresetLastSixthSubtitle => 'Short tahajjud / latest wake';
+
+  @override
+  String get paBadgeMostVirtuous => 'MOST VIRTUOUS TIME';
+
+  @override
+  String get paCustomTime => 'Custom time';
+
+  @override
+  String paRangeBetween(String start, String end) {
+    return 'Between $start and $end';
+  }
+
+  @override
+  String get paSelect => 'Select';
+
+  @override
+  String paSabahWindowInfo(String shuruq, String latest) {
+    return 'Sunrise $shuruq · latest $latest';
+  }
+
+  @override
+  String paMinutesBeforeSunrise(int minutes) {
+    return '$minutes min before sunrise';
+  }
+
+  @override
+  String get paSaved => 'Your alarm settings are saved.';
+
+  @override
+  String get paSave => 'Save';
+
+  @override
+  String paClampedNotice(String time) {
+    return 'Your time was adjusted to the allowed range: $time';
+  }
+
+  @override
+  String get paTooShortTahajjud =>
+      'This night is too short to set a custom Tahajjud time.';
+
+  @override
+  String get paTooShortSabah =>
+      'The gap between Fajr and sunrise is too short for a custom time.';
+
+  @override
+  String get paNeedLocation =>
+      'Set your location first, then you can set an alarm.';
+
+  @override
+  String get paGuideTitle => 'Alarm Guide';
+
+  @override
+  String get paGuideIntro =>
+      'The night runs from the evening adhan to the dawn adhan and is divided into parts. The alarm wakes you in the right part.';
+
+  @override
+  String get paNightJourney => 'The Night\'s Journey';
+
+  @override
+  String get paMarkerEvening => 'Evening';
+
+  @override
+  String get paMarkerFajr => 'Fajr';
+
+  @override
+  String get paGuideAlarmTeaser =>
+      'Snooze, the walking task, emergency alert and the Fajr handover';
+
+  @override
+  String get paAlarmBlock1Heading => 'Dismiss by walking';
+
+  @override
+  String get paAlarmBlock1Body =>
+      'To stop the alarm you must actually get up and take a few steps. A single shake or unlocking the screen is not enough. This module only confirms that you got up; it does not detect prayer.';
+
+  @override
+  String get paAlarmBlock2Heading => 'Smart snooze';
+
+  @override
+  String get paAlarmBlock2Body =>
+      'As time runs short the snooze interval shortens; after three snoozes it rings only at one-minute intervals. In the last 10 minutes snooze is disabled entirely.';
+
+  @override
+  String get paAlarmBlock3Heading => 'Emergency alert';
+
+  @override
+  String get paAlarmBlock3Body =>
+      'When the final minutes arrive and you are still in bed, the alarm escalates to its highest level and warns you in a way you cannot miss.';
+
+  @override
+  String get paAlarmBlock4Heading => 'Fajr handover';
+
+  @override
+  String get paAlarmBlock4Body =>
+      'When Fajr begins the Tahajjud cycle closes and control passes to the morning alarm.';
+
+  @override
+  String get paRingTahajjudHeadline => 'Tahajjud time';
+
+  @override
+  String get paRingSabahHeadline => 'Morning prayer';
+
+  @override
+  String paRingTimeToFajr(String time) {
+    return 'Time to Fajr: $time';
+  }
+
+  @override
+  String paRingTimeToSunrise(String time) {
+    return 'Time to sunrise: $time';
+  }
+
+  @override
+  String get paRingEmergency =>
+      'URGENT: time is running out and you are still in bed!';
+
+  @override
+  String get paRingWalkToStop => 'Walk to dismiss the alarm';
+
+  @override
+  String paRingStepCount(int current, int total) {
+    return '$current / $total steps';
+  }
+
+  @override
+  String get paRingNotShake =>
+      'A single shake or unlocking the screen is not enough.';
+
+  @override
+  String get paRingSnooze => 'Snooze';
+
+  @override
+  String get paRingSnoozeShort => 'Snooze (1 min)';
+
+  @override
+  String get paRingSnoozeOff => 'Snooze off';
+
+  @override
+  String get paRingSnoozeDenied =>
+      'Time is short — snooze is off. Please get up and walk.';
+
+  @override
+  String get paNotifChannelDesc => 'Tahajjud and morning prayer alarms';
+
+  @override
+  String get paNotifTahajjudBody =>
+      'Get up — there is time for the night prayer. Walk to dismiss.';
+
+  @override
+  String get paNotifSabahBody =>
+      'Sunrise is near. Get up for the morning prayer; walk to dismiss.';
+
+  @override
+  String get paMissedTahajjud => 'You missed Tahajjud — you are up for Fajr.';
+
+  @override
+  String get paSettingsSubtitle =>
+      'An alarm that gets you out of bed for Tahajjud and Fajr';
+
+  @override
+  String get paSettingsHowItWorksSubtitle =>
+      'Night division, the walking task and the Fajr handover';
+
+  @override
+  String get paRepeat => 'Repeat';
+
+  @override
+  String get paEveryDay => 'Every day';
+
+  @override
+  String get paRequireWalk => 'Walk to dismiss';
+
+  @override
+  String get paRequireWalkSubtitle => 'Get out of bed by walking a few steps';
+
+  @override
+  String get paRingDismiss => 'Dismiss';
+
+  @override
+  String get paDemoTitle => 'Test the alarm';
+
+  @override
+  String get paDemoSubtitle =>
+      'Schedule a one-off alarm to check it works on this device';
+
+  @override
+  String get paDemoIn10s => 'In 10s';
+
+  @override
+  String get paDemoIn1m => 'In 1 min';
+
+  @override
+  String get paDemoScheduled =>
+      'Test alarm set. Lock your screen — it will ring shortly.';
+
+  @override
+  String get paAlarmSound => 'Alarm sound';
+
+  @override
+  String get paGaitUnavailable => 'Steps can\'t be detected — dismiss manually';
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Support the app — all features stay free for everyone.';
+
+  @override
+  String get premiumExplanation =>
+      'Digital Minaret is completely free: no ads, no locked features — and it will stay that way. Premium does not unlock anything. Your subscription helps cover server, maintenance and development costs, and you receive a Supporter badge as a thank you.';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / year';
+  }
+
+  @override
+  String get premiumJoin => 'Join Premium';
+
+  @override
+  String get premiumActiveTitle => 'You are a Supporter';
+
+  @override
+  String get premiumActiveMessage =>
+      'Thank you for supporting Digital Minaret. Your contribution helps cover server and development costs and keeps the app free for everyone.';
+
+  @override
+  String get supporterBadge => 'Supporter';
+
+  @override
+  String get restorePurchases => 'Restore Purchases';
+
+  @override
+  String get restoreDone => 'Your purchases have been restored.';
+
+  @override
+  String get restoreNone => 'No previous purchase was found.';
+
+  @override
+  String get manageSubscription => 'Manage Subscription';
+
+  @override
+  String get premiumUnavailable =>
+      'Premium is currently unavailable. Please try again later.';
+
+  @override
+  String get premiumLegal =>
+      'Renews yearly. You can cancel anytime from your store account settings.';
+
+  @override
+  String get termsOfUse => 'Terms of Use (EULA)';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get satisfactionTitle => 'How are we doing?';
+
+  @override
+  String get satisfactionMessage =>
+      'We hope Digital Minaret has been a good companion for your prayers. We\'d love to hear how it\'s going.';
+
+  @override
+  String get satisfactionHappyButton => 'I\'m enjoying it';
+
+  @override
+  String get satisfactionFeedbackButton => 'I have a suggestion';
+
+  @override
+  String get satisfactionThankYouTitle => 'That means a lot';
+
+  @override
+  String get satisfactionThankYouMessage =>
+      'A short review helps other Muslims find the app. Would you like to share a few words on the Store?';
+
+  @override
+  String get satisfactionRateNow => 'Leave a Review';
+
+  @override
+  String get premiumPromptBody =>
+      'Digital Minaret is, and will always be, completely free — Premium doesn\'t unlock anything new. If you\'d like to help cover the servers, maintenance, and continued development of apps like this one, becoming a Premium supporter is a small, optional way to do that. No pressure at all — thank you for using the app either way.';
+
+  @override
+  String get premiumPromptCta => 'See Premium';
 }

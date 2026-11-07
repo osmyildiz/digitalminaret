@@ -96,6 +96,16 @@ class StorageService {
     return prefs.getBool(AppConstants.hasRatedKey) ?? false;
   }
 
+  Future<void> setLastPremiumPromptOpenCount(int value) async {
+    final prefs = await _prefs;
+    await prefs.setInt(AppConstants.lastPremiumPromptOpenCountKey, value);
+  }
+
+  Future<int?> getLastPremiumPromptOpenCount() async {
+    final prefs = await _prefs;
+    return prefs.getInt(AppConstants.lastPremiumPromptOpenCountKey);
+  }
+
   Future<void> setLastTimezoneOffsetMinutes(int minutes) async {
     final prefs = await _prefs;
     await prefs.setInt(AppConstants.timezoneOffsetMinutesKey, minutes);

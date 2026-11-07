@@ -15,13 +15,25 @@ import '../../core/labels/prayer_label_resolver.dart';
 import '../../core/rules/season_rules_service.dart';
 import '../../core/time/date_time_provider.dart';
 import '../../data/models/prayer_times_model.dart';
+import '../../data/services/adhan_service.dart';
 import '../../data/services/audio_service.dart';
 import '../../data/services/storage_service.dart';
+import '../../features/prayer_alarm/application/alarm_times_resolver.dart';
+import '../../features/prayer_alarm/data/alarm_repository.dart';
+import '../../features/prayer_alarm/presentation/alarm_setup_screen.dart';
+import '../../data/services/premium_service.dart';
 import '../providers/location_provider.dart';
 import '../providers/prayer_provider.dart';
+import '../providers/settings_provider.dart';
 import '../widgets/mini_qibla_compass.dart';
+import '../widgets/premium_promo_dialog.dart';
+import '../widgets/satisfaction_prompt.dart';
+import 'feedback_screen.dart';
+import 'premium_screen.dart';
 import '../widgets/whats_new_tour.dart';
+import '../../core/enums/time_format.dart';
 import '../../core/utils/locale_string.dart';
+import '../../core/utils/time_format_x.dart';
 import '../../l10n/app_localizations.dart';
 import 'settings_screen.dart';
 
@@ -55,9 +67,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _particleController;
   late final List<_OrnamentConfig> _ramadanOrnaments;
   static const bool _showRamadanHangingDecor = true;
+  // Prayer-alarm entry is hidden for this release (feature kept in code).
+  // Flip to true to re-expose the home-screen alarm icon.
+  static const bool _showAlarmEntry = false;
   static const bool _debugForcePhase = false;
   static const _ThemePhase _debugForcedPhase = _ThemePhase.night;
   bool _ratePromptChecked = false;
+  // Hint that the full prayer list lives one screen below the full-height hero.
+  // The chevron fades out as soon as the user starts scrolling.
+  final ScrollController _homeScroll = ScrollController();
+  bool _atTop = true;
+  bool _isPremium = false;
 
   @override
   void initState() {
@@ -66,13 +86,72 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       vsync: this,
       duration: const Duration(seconds: 24),
     )..repeat();
+    _homeScroll.addListener(() {
+      final atTop = _homeScroll.offset < 40;
+      if (atTop != _atTop && mounted) {
+        setState(() => _atTop = atTop);
+      }
+    });
     _ramadanOrnaments = _buildRandomRamadanOrnaments();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybeShowRatePrompt();
-      if (widget.showWhatsNew) {
+    _refreshPremiumBadge();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Sequential, not parallel: showing both prompts at once would feel
+      // like being ambushed. The rate prompt is checked first since it's
+      // cheaper (no RevenueCat round-trip) and already gated on app-open
+      // count, so it naturally fires less often than the premium prompt.
+      await _maybeShowRatePrompt();
+      if (mounted) {
+        await maybeShowPremiumPromoDialog(
+          context,
+          storageService: _storageService,
+          premiumService: PremiumService(),
+        );
+      }
+      if (mounted && widget.showWhatsNew) {
         _showWhatsNewSheet();
       }
     });
+  }
+
+  Future<void> _refreshPremiumBadge() async {
+    final isPremium = await PremiumService().isPremium();
+    if (mounted && isPremium != _isPremium) {
+      setState(() => _isPremium = isPremium);
+    }
+  }
+
+  Future<void> _openPremiumScreen() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PremiumScreen()),
+    );
+    await _refreshPremiumBadge();
+  }
+
+  void _openPrayerAlarm() {
+    final location = context.read<LocationProvider>().location;
+    if (location == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.paNeedLocation)),
+      );
+      return;
+    }
+    final settings = context.read<SettingsProvider>().settings;
+    final resolver = AlarmTimesResolver(
+      adhanService: AdhanService(),
+      latitude: location.latitude,
+      longitude: location.longitude,
+      method: settings.calculationMethod,
+      madhab: settings.madhab,
+      highLatitudeRule: settings.highLatitudeRule,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AlarmSetupScreen(
+          nightWindow: resolver.upcomingNight(DateTime.now()),
+          repository: AlarmRepository(),
+        ),
+      ),
+    );
   }
 
   Future<void> _showWhatsNewSheet() async {
@@ -97,6 +176,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void dispose() {
     _particleController.dispose();
+    _homeScroll.dispose();
     super.dispose();
   }
 
@@ -104,6 +184,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final prayerProvider = context.watch<PrayerProvider>();
     final locationProvider = context.watch<LocationProvider>();
+    final timeFormat = context.watch<SettingsProvider>().settings.timeFormat;
     final prayerTimes = prayerProvider.prayerTimes;
 
     if (prayerTimes == null) {
@@ -165,10 +246,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       isRamadan,
     );
     final activePrayerArabic = _arabicByPrayer(model.activePrayer, now);
-    final activePrayerTime = DateFormat(
-      'h:mm a',
-    ).format(model.activePrayerTime);
-    final nextPrayerTime = DateFormat('h:mm a').format(model.nextPrayerTime);
+    final activePrayerTime =
+        formatClock(context, model.activePrayerTime, timeFormat);
+    final nextPrayerTime =
+        formatClock(context, model.nextPrayerTime, timeFormat);
     final nextPrayerName = _displayPrayerName(context, model.nextPrayer, now, isRamadan);
     final l = AppLocalizations.of(context)!;
     final nextLabel = isRamadan
@@ -182,9 +263,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         now.weekday == DateTime.friday &&
         model.activePrayer == PrayerType.dhuhr;
     final eidLabel = _localizedEidLabel(context, now);
-    final eidPrayerTime = DateFormat(
-      'h:mm a',
-    ).format(prayerTimes.sunrise.add(const Duration(minutes: 45)));
+    final eidPrayerTime = formatClock(
+      context,
+      prayerTimes.sunrise.add(const Duration(minutes: 45)),
+      timeFormat,
+    );
     final phaseProgress = _phaseProgress(
       start: model.activePrayerTime,
       end: model.nextPrayerTime,
@@ -289,6 +372,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           SafeArea(
             bottom: false,
             child: SingleChildScrollView(
+              controller: _homeScroll,
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
@@ -305,7 +389,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    DateFormat('d MMM y').format(now),
+                                    DateFormat('d MMM y',
+                                            Localizations.localeOf(context)
+                                                .languageCode)
+                                        .format(now),
                                     style: GoogleFonts.cinzel(
                                       color: palette.topMetaColor,
                                       fontSize: 13,
@@ -363,6 +450,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     const MiniQiblaCompass()
                                   else
                                     const SizedBox(width: 34),
+                                  if (_showAlarmEntry)
+                                    IconButton(
+                                      tooltip:
+                                          AppLocalizations.of(context)!.paTitle,
+                                      onPressed: _openPrayerAlarm,
+                                      icon: Icon(
+                                        Icons.alarm_on_rounded,
+                                        color: palette.topMetaColor,
+                                      ),
+                                    ),
                                   IconButton(
                                     onPressed: () {
                                       Navigator.of(context).push(
@@ -647,6 +744,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         palette,
                         isDayTime,
                         isRamadan,
+                        timeFormat,
                       ),
                     ),
                   ),
@@ -665,6 +763,48 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ornaments: _ramadanOrnaments,
               ),
             ),
+          PositionedDirectional(
+            start: 16,
+            bottom: 14,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: _openPremiumScreen,
+                child: PremiumMedallion(
+                  isSupporter: _isPremium,
+                  isDay: isDayTime,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 14,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 350),
+                opacity: _atTop ? 1 : 0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.scrollForAllTimes,
+                      style: TextStyle(
+                        color: palette.topMetaColor,
+                        fontSize: 11,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: palette.topMetaColor,
+                      size: 26,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -794,21 +934,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       return;
     }
 
-    final selectedStars = await _showPremiumRatingDialog(context);
+    final choice = await showSatisfactionPrompt(context);
 
-    if (selectedStars == null || !mounted) {
+    if (choice == null || !mounted) {
       return;
     }
     await _storageService.setHasRated(true);
+    if (!mounted) {
+      return;
+    }
 
-    if (selectedStars <= 3) {
-      final uri = Uri(
-        scheme: 'mailto',
-        path: AppConstants.feedbackEmail,
-        query:
-            'subject=Digital Minaret Feedback&body=I rated the app $selectedStars star(s).%0A',
+    if (choice == SatisfactionChoice.hasFeedback) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
       );
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
       return;
     }
     final storeUrl = switch (defaultTargetPlatform) {
@@ -819,215 +958,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     await launchUrl(
       Uri.parse(storeUrl),
       mode: LaunchMode.externalApplication,
-    );
-  }
-
-  Future<int?> _showPremiumRatingDialog(BuildContext context) {
-    int selectedStars = 0;
-    return showGeneralDialog<int>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Dismiss',
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      transitionDuration: const Duration(milliseconds: 400),
-      pageBuilder: (dialogContext, animation, secondaryAnimation) {
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: StatefulBuilder(
-              builder: (context, setState) {
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111623).withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFFFD98F).withValues(alpha: 0.5),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFD98F).withValues(alpha: 0.15),
-                        blurRadius: 30,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                      child: Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.star_border_purple500_outlined,
-                              color: Color(0xFFFFD98F),
-                              size: 40,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              AppLocalizations.of(context)!.rateDigitalMinaret,
-                              style: GoogleFonts.cinzel(
-                                color: const Color(0xFFFFE6A8),
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.2,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              AppLocalizations.of(context)!.ratePromptMessage,
-                              style: GoogleFonts.manrope(
-                                color: Colors.white70,
-                                fontSize: 14,
-                                height: 1.4,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(5, (index) {
-                                final starValue = index + 1;
-                                final isFilled = selectedStars >= starValue;
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(30),
-                                    onTap: () {
-                                      setState(() {
-                                        selectedStars = starValue;
-                                      });
-                                    },
-                                    child: Icon(
-                                      isFilled
-                                          ? Icons.star_rounded
-                                          : Icons.star_border_rounded,
-                                      color: isFilled
-                                          ? const Color(0xFFFFD98F)
-                                          : Colors.white.withValues(
-                                              alpha: 0.35,
-                                            ),
-                                      size: 36,
-                                      shadows: isFilled
-                                          ? [
-                                              Shadow(
-                                                color: const Color(
-                                                  0xFFFFD98F,
-                                                ).withValues(alpha: 0.5),
-                                                blurRadius: 10,
-                                              ),
-                                            ]
-                                          : null,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                            const SizedBox(height: 32),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(),
-                                    style: TextButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(context)!.notNow,
-                                      style: GoogleFonts.manrope(
-                                        color: Colors.white54,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFFFFD98F),
-                                          Color(0xFFD4AF37),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(
-                                            0xFFFFD98F,
-                                          ).withValues(alpha: 0.3),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(12),
-                                        onTap: () {
-                                          final result = selectedStars == 0
-                                              ? 5
-                                              : selectedStars;
-                                          Navigator.of(
-                                            dialogContext,
-                                          ).pop(result);
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 14,
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              AppLocalizations.of(context)!.submit,
-                                              style: GoogleFonts.manrope(
-                                                color: const Color(0xFF111623),
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
-      transitionBuilder: (context, anim1, anim2, child) {
-        return Transform.scale(
-          scale: Curves.easeOutBack.transform(anim1.value),
-          child: FadeTransition(opacity: anim1, child: child),
-        );
-      },
     );
   }
 
@@ -1129,6 +1059,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _PhasePalette palette,
     bool isDayTime,
     bool isRamadan,
+    TimeFormat timeFormat,
   ) {
     final entries = <_PrayerEntry>[
       _PrayerEntry(PrayerType.fajr, times.fajr),
@@ -1162,7 +1093,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         return _ActivePrayerCard(
           prayerName: _displayPrayerName(context, entry.type, now, isRamadan),
           prayerArabic: _arabicByPrayer(entry.type, now),
-          time: DateFormat('h:mm a').format(entry.time),
+          time: formatClock(context, entry.time, timeFormat),
           nextInfo: '$nextLabel in ${_durationText(model.timeUntilNext)}',
           icon: _iconByPrayer(entry.type),
           palette: palette,
@@ -1171,7 +1102,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
       return _InactivePrayerRow(
         prayerName: _displayPrayerName(context, entry.type, now, isRamadan),
-        time: DateFormat('h:mm a').format(entry.time),
+        time: formatClock(context, entry.time, timeFormat),
         icon: _iconByPrayer(entry.type),
         faded: isPassed,
         textColor: isDayTime
@@ -2115,6 +2046,98 @@ class _TimingModel {
 enum _ThemePhase { night, dawnFajr, dawnMaghrib, day }
 
 enum _ParticleStyle { starfield, dust }
+
+/// Bottom-corner Premium entry. A refined Cinzel "PREMIUM" wordmark with a
+/// small flourish (tinted to the day/night phase so it reads on both the gold
+/// and navy backgrounds); once the entitlement is active it switches to the
+/// "Supporter" shield artwork with a caption underneath.
+class PremiumMedallion extends StatelessWidget {
+  const PremiumMedallion({
+    super.key,
+    required this.isSupporter,
+    required this.isDay,
+  });
+
+  final bool isSupporter;
+  final bool isDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    if (isSupporter) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset('assets/images/supporter_shield.png', height: 46),
+          const SizedBox(height: 2),
+          Text(
+            l10n.supporterBadge.toLocaleUpperCase(context),
+            style: GoogleFonts.cinzel(
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: const Color(0xFFFFD98F),
+            ),
+          ),
+        ],
+      );
+    }
+    // Deep gold on the light daytime background, warm gold on the navy night.
+    final color = isDay ? const Color(0xFF6E4E17) : const Color(0xFFE7C67E);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.premium.toLocaleUpperCase(context),
+          style: GoogleFonts.cinzel(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 3,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 3),
+        CustomPaint(
+          size: const Size(58, 7),
+          painter: _PremiumFlourish(color),
+        ),
+      ],
+    );
+  }
+}
+
+class _PremiumFlourish extends CustomPainter {
+  const _PremiumFlourish(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(0, size.height * 0.3)
+      ..quadraticBezierTo(
+        size.width / 2,
+        size.height * 1.3,
+        size.width,
+        size.height * 0.3,
+      );
+    canvas.drawPath(path, stroke);
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height * 0.85),
+      1.5,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PremiumFlourish oldDelegate) =>
+      oldDelegate.color != color;
+}
 
 class _PhasePalette {
   const _PhasePalette({

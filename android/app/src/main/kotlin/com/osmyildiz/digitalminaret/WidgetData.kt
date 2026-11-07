@@ -98,16 +98,30 @@ object WidgetData {
             l == "terbit" || l == "chourouk" || l == "طلوع آفتاب" || l == "日の出"
     }
 
-    /// Returns "<day> <month-name>" for today in Umm al-Qura (mirrors iOS).
+    /// Returns "<day> <month-name>" for today in Umm al-Qura — using Android's
+    /// ICU Umm al-Qura calendar (the OS's official table, matching Diyanet /
+    /// Saudi / Google / Apple). Falls back to the old arithmetic conversion
+    /// only if ICU is unavailable. Fixes the ~1-day off-by-one of the tabular
+    /// algorithm (the Dart side uses the same UAQ source).
     fun hijriDateText(): String {
-        val now = Calendar.getInstance()
-        val hijri = gregorianToHijri(
-            now.get(Calendar.YEAR),
-            now.get(Calendar.MONTH) + 1,
-            now.get(Calendar.DAY_OF_MONTH),
-        )
-        val month = hijriMonthNames[(hijri.second - 1).coerceIn(0, 11)]
-        return "${hijri.third} $month"
+        try {
+            val cal = android.icu.util.IslamicCalendar()
+            cal.setCalculationType(
+                android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA,
+            )
+            cal.time = Date()
+            val day = cal.get(android.icu.util.Calendar.DAY_OF_MONTH)
+            val monthIdx = cal.get(android.icu.util.Calendar.MONTH) // 0-based
+            return "$day ${hijriMonthNames[monthIdx.coerceIn(0, 11)]}"
+        } catch (_: Throwable) {
+            val now = Calendar.getInstance()
+            val hijri = gregorianToHijri(
+                now.get(Calendar.YEAR),
+                now.get(Calendar.MONTH) + 1,
+                now.get(Calendar.DAY_OF_MONTH),
+            )
+            return "${hijri.third} ${hijriMonthNames[(hijri.second - 1).coerceIn(0, 11)]}"
+        }
     }
 
     private fun rebaseToToday(prayers: List<PrayerEntry>): List<PrayerEntry> {
@@ -140,11 +154,12 @@ object WidgetData {
 
     private fun resolveActiveAndNext(now: Date, prayers: List<PrayerEntry>): Resolved {
         if (prayers.isEmpty()) {
-            val next = Date(now.time + 3_600_000L)
+            // No real schedule yet (fresh install before first write). Show a
+            // neutral placeholder rather than fabricating an Isha→Fajr card.
             return Resolved(
-                activeKey = "isha", activeName = "Isha", activeTime = now,
-                nextKey = "fajr", nextName = "Fajr", nextTime = next,
-                periodStart = now, periodEnd = next,
+                activeKey = "", activeName = "—", activeTime = now,
+                nextKey = "", nextName = "—", nextTime = now,
+                periodStart = now, periodEnd = now,
             )
         }
 

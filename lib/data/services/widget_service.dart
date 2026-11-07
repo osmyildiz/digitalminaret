@@ -286,6 +286,10 @@ class WidgetService {
     // non-null, so we guard by platform.
     if (!kIsWeb && Platform.isAndroid) {
       await HomeWidget.updateWidget(
+        name: 'PrayerWidgetTinyProvider',
+        androidName: 'PrayerWidgetTinyProvider',
+      );
+      await HomeWidget.updateWidget(
         name: 'PrayerWidgetSmallProvider',
         androidName: 'PrayerWidgetSmallProvider',
       );

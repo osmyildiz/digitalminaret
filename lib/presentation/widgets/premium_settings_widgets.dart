@@ -110,12 +110,14 @@ class PremiumActionTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +161,7 @@ class PremiumActionTile extends StatelessWidget {
                 ],
               ),
             ),
+            if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
             const Icon(Icons.chevron_right_rounded, color: Colors.white30),
           ],
         ),

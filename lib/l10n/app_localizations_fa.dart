@@ -173,6 +173,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get methodTehran => 'تهران (ایران)';
 
   @override
+  String get methodFranceUoif => 'فرانسه (UOIF 12°)';
+
+  @override
   String get madhabNonHanafi => 'غیر حنفی';
 
   @override
@@ -180,6 +183,85 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get asrMadhab => 'مذهب عصر';
+
+  @override
+  String get madhabNonHanafiHint => 'شافعی، مالکی، حنبلی';
+
+  @override
+  String get asrMadhabNote =>
+      'در حنفی عصر دیرتر آغاز می‌شود (وقتی سایهٔ شیء دو برابر آن شود)؛ در سایر مذاهب زودتر (سایه برابر طول شیء). دیانت و بیشتر جهان از غیرحنفی استفاده می‌کنند.';
+
+  @override
+  String get madhabHanafiConfirmTitle => 'عصر حنفی';
+
+  @override
+  String get madhabHanafiConfirmBody =>
+      'در مذهب حنفی وقت عصر حدود یک ساعت دیرتر از سایر مذاهب آغاز می‌شود. بیشتر تقویم‌های رسمی — از جمله دیانت — عصر استاندارد (غیرحنفی) را به کار می‌برند؛ بنابراین اگر حنفی را انتخاب کنی عصر دیرتر از آن تقویم‌ها نمایش داده می‌شود. آیا می‌خواهی از عصر حنفی استفاده کنی؟';
+
+  @override
+  String get madhabHanafiConfirmAccept => 'استفاده از حنفی';
+
+  @override
+  String get highLatitudeRule => 'قاعدهٔ عرض‌های بالا';
+
+  @override
+  String get highLatitudeRuleNote =>
+      'فقط در تابستان و در عرض‌های شمالی (مثل شمال اروپا) که شفق واقعی رخ نمی‌دهد بر فجر و عشا اثر می‌گذارد. اگر مسجد محلی شما متفاوت نیست روی «خودکار» بگذارید.';
+
+  @override
+  String get hlrAuto => 'خودکار (پیشنهادی)';
+
+  @override
+  String get hlrAutoHint => 'بهترین قاعده برای روش شما';
+
+  @override
+  String get hlrAngle => 'بر اساس زاویه';
+
+  @override
+  String get hlrAngleHint => 'متناسب با شب کوتاه';
+
+  @override
+  String get hlrSeventh => 'یک‌هفتم شب';
+
+  @override
+  String get hlrSeventhHint => 'یک‌هفتم ثابت شب';
+
+  @override
+  String get hlrMidnight => 'نیمهٔ شب';
+
+  @override
+  String get hlrMidnightHint => 'میانهٔ غروب تا طلوع';
+
+  @override
+  String get hlrNearestDay => 'دیانت';
+
+  @override
+  String get hlrNearestDayHint => 'برآورد دیانت برای عرض‌های بالا';
+
+  @override
+  String get timeFormat => 'قالب زمان';
+
+  @override
+  String get tfSystem => 'خودکار (دستگاه)';
+
+  @override
+  String get tfH12 => '۱۲ ساعته (ق.ظ/ب.ظ)';
+
+  @override
+  String get tfH24 => '۲۴ ساعته';
+
+  @override
+  String get advancedSettings => 'پیشرفته';
+
+  @override
+  String get fineTuneTitle => 'تنظیم دقیق (دقیقه)';
+
+  @override
+  String get fineTuneNote =>
+      'هر وقت را چند دقیقه جابه‌جا کن تا با مسجد محلی یا تقویمت هماهنگ شود.';
+
+  @override
+  String get scrollForAllTimes => 'همهٔ اوقات در پایین';
 
   @override
   String get location => 'موقعیت مکانی';
@@ -269,12 +351,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get donate => 'حمایت مالی';
-
-  @override
-  String get donateSubtitle => 'در صورت تمایل از توسعه حمایت کنید.';
-
-  @override
   String get sendFeedback => 'ارسال بازخورد';
 
   @override
@@ -295,6 +371,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'نحوه مدیریت داده‌ها روی دستگاه را بخوانید.';
 
   @override
+  String get qurbTileTitle => 'قُرب: ذکر و تسبیح';
+
+  @override
+  String get qurbTileSubtitle => 'برنامه دیگر ما برای ذکر و تسبیح';
+
+  @override
   String get thankYouForUsing => 'از استفاده شما از مناره دیجیتال سپاسگزاریم.';
 
   @override
@@ -303,10 +385,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get rateDigitalMinaret => 'امتیاز به مناره دیجیتال';
-
-  @override
-  String get ratePromptMessage =>
-      'آیا از این سفر معنوی لذت می‌برید؟ بازخورد شما به ما کمک می‌کند تا راه را روشن‌تر کنیم.';
 
   @override
   String get couldNotOpenLink => 'باز کردن لینک روی این دستگاه ممکن نشد.';
@@ -348,38 +426,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'ای کسانی که ایمان آورده‌اید، روزه بر شما واجب شده، همان‌گونه که بر پیشینیان شما واجب شده بود، تا پرهیزگار شوید. (بقره ۱۸۳)';
 
   @override
-  String get supportTheApp => 'حمایت از برنامه';
-
-  @override
-  String get donateDescription =>
-      'این برنامه رایگان و بدون تبلیغ است. در صورت تمایل می‌توانید با یک کمک مالی از توسعه حمایت کنید.';
-
-  @override
   String get purchaseDidNotComplete => 'خرید تکمیل نشد.';
 
   @override
   String get thankYou => 'سپاسگزاریم';
-
-  @override
-  String get thankYouDonateMessage =>
-      'حمایت شما بسیار ارزشمند است. این کمک می‌کند برنامه رایگان و بدون تبلیغ بماند.';
-
-  @override
-  String get smallTip => 'کمک کوچک';
-
-  @override
-  String get mediumTip => 'کمک متوسط';
-
-  @override
-  String get largeTip => 'کمک بزرگ';
-
-  @override
-  String get donationOptionsUnavailable =>
-      'گزینه‌های حمایت مالی هنوز در دسترس نیست.';
-
-  @override
-  String get donationOptionsSetup =>
-      'کلیدهای RevenueCat و محصولات فروشگاه (tip_small, tip_medium, tip_large) را اضافه کنید، سپس دوباره تلاش کنید.';
 
   @override
   String get feedbackSubject => 'بازخورد برای مناره دیجیتال';
@@ -528,4 +578,313 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get locationRequiredForQibla =>
       'برای تعیین جهت قبله به موقعیت مکانی نیاز است.';
+
+  @override
+  String get paTitle => 'زنگ نماز';
+
+  @override
+  String get paHowItWorks => 'زنگ هشدار چگونه کار می‌کند؟';
+
+  @override
+  String get paTahajjudAlarm => 'زنگ تهجد';
+
+  @override
+  String get paSabahAlarm => 'زنگ صبح';
+
+  @override
+  String get paPresetLastThird => 'ثلث آخر شب';
+
+  @override
+  String get paPresetLastThirdSubtitle => 'زمان بیداری پیشنهادی';
+
+  @override
+  String get paPresetLastSixth => 'یک‌ششم پایانی شب';
+
+  @override
+  String get paPresetLastSixthSubtitle => 'تهجد کوتاه / دیرترین بیداری';
+
+  @override
+  String get paBadgeMostVirtuous => 'فضیلت‌مندترین زمان';
+
+  @override
+  String get paCustomTime => 'زمان دلخواه';
+
+  @override
+  String paRangeBetween(String start, String end) {
+    return 'بین $start تا $end';
+  }
+
+  @override
+  String get paSelect => 'انتخاب';
+
+  @override
+  String paSabahWindowInfo(String shuruq, String latest) {
+    return 'طلوع آفتاب $shuruq · دیرترین $latest';
+  }
+
+  @override
+  String paMinutesBeforeSunrise(int minutes) {
+    return '$minutes دقیقه پیش از طلوع آفتاب';
+  }
+
+  @override
+  String get paSaved => 'تنظیمات زنگ شما ذخیره شد.';
+
+  @override
+  String get paSave => 'ذخیره';
+
+  @override
+  String paClampedNotice(String time) {
+    return 'زمان شما به بازه مجاز تنظیم شد: $time';
+  }
+
+  @override
+  String get paTooShortTahajjud =>
+      'این شب برای تعیین زمان دلخواه تهجد کوتاه است.';
+
+  @override
+  String get paTooShortSabah =>
+      'فاصله بین فجر و طلوع آفتاب برای زمان دلخواه کوتاه است.';
+
+  @override
+  String get paNeedLocation =>
+      'ابتدا موقعیت مکانی خود را تعیین کنید تا بتوانید زنگ بگذارید.';
+
+  @override
+  String get paGuideTitle => 'راهنمای زنگ';
+
+  @override
+  String get paGuideIntro =>
+      'شب از اذان مغرب تا اذان صبح ادامه دارد و به بخش‌هایی تقسیم می‌شود. زنگ شما را در بخش مناسب بیدار می‌کند.';
+
+  @override
+  String get paNightJourney => 'سیر شبانه';
+
+  @override
+  String get paMarkerEvening => 'مغرب';
+
+  @override
+  String get paMarkerFajr => 'فجر';
+
+  @override
+  String get paGuideAlarmTeaser =>
+      'تعویق، وظیفه راه‌رفتن، هشدار اضطراری و واگذاری به اذان صبح';
+
+  @override
+  String get paAlarmBlock1Heading => 'خاموش‌کردن با راه‌رفتن';
+
+  @override
+  String get paAlarmBlock1Body =>
+      'برای قطع زنگ باید واقعاً از جا برخیزید و چند قدم بردارید. یک تکان دادن یا باز کردن قفل صفحه کافی نیست. این بخش فقط تأیید می‌کند که از جا برخاسته‌اید؛ نماز را تشخیص نمی‌دهد.';
+
+  @override
+  String get paAlarmBlock2Heading => 'تعویق هوشمند';
+
+  @override
+  String get paAlarmBlock2Body =>
+      'هرچه زمان کمتر می‌شود، فاصله تعویق کوتاه‌تر می‌شود؛ پس از سه بار تعویق، تنها با فاصله یک‌دقیقه‌ای زنگ می‌زند. در ۱۰ دقیقه پایانی، تعویق به‌کلی غیرفعال است.';
+
+  @override
+  String get paAlarmBlock3Heading => 'هشدار اضطراری';
+
+  @override
+  String get paAlarmBlock3Body =>
+      'هنگامی که دقایق پایانی فرا می‌رسد و هنوز در بستر هستید، زنگ به بالاترین سطح خود می‌رسد و به‌گونه‌ای هشدار می‌دهد که نتوانید آن را نادیده بگیرید.';
+
+  @override
+  String get paAlarmBlock4Heading => 'واگذاری به اذان صبح';
+
+  @override
+  String get paAlarmBlock4Body =>
+      'با فرا رسیدن فجر، دوره تهجد پایان می‌یابد و کنترل به زنگ صبح سپرده می‌شود.';
+
+  @override
+  String get paRingTahajjudHeadline => 'وقت تهجد';
+
+  @override
+  String get paRingSabahHeadline => 'نماز صبح';
+
+  @override
+  String paRingTimeToFajr(String time) {
+    return 'تا اذان فجر: $time';
+  }
+
+  @override
+  String paRingTimeToSunrise(String time) {
+    return 'تا طلوع آفتاب: $time';
+  }
+
+  @override
+  String get paRingEmergency =>
+      'فوری: زمان رو به پایان است و هنوز در بستر هستید!';
+
+  @override
+  String get paRingWalkToStop => 'برای خاموش‌کردن زنگ راه بروید';
+
+  @override
+  String paRingStepCount(int current, int total) {
+    return '$current / $total قدم';
+  }
+
+  @override
+  String get paRingNotShake => 'یک تکان دادن یا باز کردن قفل صفحه کافی نیست.';
+
+  @override
+  String get paRingSnooze => 'تعویق';
+
+  @override
+  String get paRingSnoozeShort => 'تعویق (۱ دقیقه)';
+
+  @override
+  String get paRingSnoozeOff => 'تعویق خاموش';
+
+  @override
+  String get paRingSnoozeDenied =>
+      'زمان کم است — تعویق خاموش است. لطفاً برخیزید و راه بروید.';
+
+  @override
+  String get paNotifChannelDesc => 'زنگ تهجد و نماز صبح';
+
+  @override
+  String get paNotifTahajjudBody =>
+      'برخیزید — برای نماز شب وقت هست. برای خاموش‌کردن راه بروید.';
+
+  @override
+  String get paNotifSabahBody =>
+      'طلوع آفتاب نزدیک است. برای نماز صبح برخیزید؛ برای خاموش‌کردن راه بروید.';
+
+  @override
+  String get paMissedTahajjud =>
+      'تهجد را از دست دادید — برای اذان صبح بیدار شدید.';
+
+  @override
+  String get paSettingsSubtitle =>
+      'زنگی که شما را برای تهجد و فجر از بستر بیرون می‌آورد';
+
+  @override
+  String get paSettingsHowItWorksSubtitle =>
+      'تقسیم شب، وظیفه راه‌رفتن و واگذاری به اذان صبح';
+
+  @override
+  String get paRepeat => 'تکرار';
+
+  @override
+  String get paEveryDay => 'هر روز';
+
+  @override
+  String get paRequireWalk => 'خاموش کردن با راه رفتن';
+
+  @override
+  String get paRequireWalkSubtitle => 'با چند قدم راه رفتن از رختخواب بلند شو';
+
+  @override
+  String get paRingDismiss => 'خاموش کردن';
+
+  @override
+  String get paDemoTitle => 'آزمایش هشدار';
+
+  @override
+  String get paDemoSubtitle =>
+      'برای اطمینان از کارکرد روی این دستگاه، یک هشدار یک‌بارمصرف تنظیم کنید';
+
+  @override
+  String get paDemoIn10s => '۱۰ ثانیه بعد';
+
+  @override
+  String get paDemoIn1m => '۱ دقیقه بعد';
+
+  @override
+  String get paDemoScheduled =>
+      'هشدار آزمایشی تنظیم شد. صفحه را قفل کنید — به‌زودی به صدا درمی‌آید.';
+
+  @override
+  String get paAlarmSound => 'صدای هشدار';
+
+  @override
+  String get paGaitUnavailable => 'گام‌ها شناسایی نمی‌شوند — دستی خاموش کنید';
+
+  @override
+  String get premium => 'پرمیوم';
+
+  @override
+  String get premiumSubtitle =>
+      'از برنامه حمایت کنید — همه امکانات برای همه رایگان می‌ماند.';
+
+  @override
+  String get premiumExplanation =>
+      'Digital Minaret کاملاً رایگان است: بدون تبلیغات و بدون امکانات قفل‌شده — و همین‌طور خواهد ماند. پرمیوم چیزی را باز نمی‌کند؛ اشتراک شما هزینه‌های سرور، نگهداری و توسعه را پوشش می‌دهد و به نشانه تشکر نشان حامی دریافت می‌کنید.';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / سال';
+  }
+
+  @override
+  String get premiumJoin => 'پیوستن به پرمیوم';
+
+  @override
+  String get premiumActiveTitle => 'شما حامی هستید';
+
+  @override
+  String get premiumActiveMessage =>
+      'از حمایت شما از Digital Minaret سپاسگزاریم. کمک شما هزینه‌های سرور و توسعه را پوشش می‌دهد و برنامه را برای همه رایگان نگه می‌دارد.';
+
+  @override
+  String get supporterBadge => 'حامی';
+
+  @override
+  String get restorePurchases => 'بازیابی خریدها';
+
+  @override
+  String get restoreDone => 'خریدهای شما بازیابی شد.';
+
+  @override
+  String get restoreNone => 'خرید قبلی یافت نشد.';
+
+  @override
+  String get manageSubscription => 'مدیریت اشتراک';
+
+  @override
+  String get premiumUnavailable =>
+      'پرمیوم در حال حاضر در دسترس نیست. بعداً دوباره امتحان کنید.';
+
+  @override
+  String get premiumLegal =>
+      'سالانه تمدید می‌شود. هر زمان می‌توانید از تنظیمات حساب فروشگاه لغو کنید.';
+
+  @override
+  String get termsOfUse => 'شرایط استفاده (EULA)';
+
+  @override
+  String get privacyPolicy => 'سیاست حفظ حریم خصوصی';
+
+  @override
+  String get satisfactionTitle => 'کارمان چطور بوده؟';
+
+  @override
+  String get satisfactionMessage =>
+      'امیدواریم Digital Minaret همراه خوبی برای نمازهایتان بوده باشد. دوست داریم نظرتان را بدانیم.';
+
+  @override
+  String get satisfactionHappyButton => 'راضی هستم';
+
+  @override
+  String get satisfactionFeedbackButton => 'پیشنهادی دارم';
+
+  @override
+  String get satisfactionThankYouTitle => 'این برای ما ارزشمند است';
+
+  @override
+  String get satisfactionThankYouMessage =>
+      'یک نظر کوتاه به مسلمانان دیگر کمک می‌کند برنامه را پیدا کنند. مایلید چند کلمه در فروشگاه بنویسید؟';
+
+  @override
+  String get satisfactionRateNow => 'ثبت نظر';
+
+  @override
+  String get premiumPromptBody =>
+      'Digital Minaret کاملاً رایگان است و همیشه همین‌طور خواهد ماند — پرمیوم هیچ امکان جدیدی را باز نمی‌کند. اگر مایلید در هزینه‌های سرور، نگهداری و توسعه برنامه‌های مفیدی مانند این کمک کنید، حامی پرمیوم شدن راهی کوچک و اختیاری برای این کار است. هیچ فشاری نیست — از استفاده شما از برنامه سپاسگزاریم.';
+
+  @override
+  String get premiumPromptCta => 'مشاهده پرمیوم';
 }

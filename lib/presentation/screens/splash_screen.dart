@@ -8,10 +8,12 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/locale_defaults.dart';
 import '../../core/utils/logger.dart';
 import '../../data/services/notification_service.dart';
+import '../../data/models/prayer_times_model.dart';
 import '../../data/services/storage_service.dart';
 import '../providers/location_provider.dart';
 import '../providers/prayer_provider.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/themed_upgrade_alert.dart';
 import 'home_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -55,10 +57,12 @@ class _SplashScreenState extends State<SplashScreen> {
         final platformLocale = ui.PlatformDispatcher.instance.locale;
         final appLocale = LocaleDefaults.resolveAppLocale(platformLocale);
         final method = LocaleDefaults.resolveCalculationMethod(platformLocale);
+        final madhab = LocaleDefaults.resolveMadhab(platformLocale);
         await settingsProvider.saveSettings(
           settingsProvider.settings.copyWith(
             locale: appLocale,
             calculationMethod: method,
+            madhab: madhab,
           ),
         );
       }
@@ -106,19 +110,42 @@ class _SplashScreenState extends State<SplashScreen> {
         // checks the App Store / Play Store on launch and shows an
         // "update available" dialog when a newer version is published.
         // First-run users (onboarding) already have the latest build.
-        builder: (_) => _showOnboarding
-            ? const OnboardingScreen()
-            : UpgradeAlert(
-                upgrader: Upgrader(
-                  durationUntilAlertAgain: const Duration(days: 1),
-                ),
-                dialogStyle: UpgradeDialogStyle.cupertino,
-                showReleaseNotes: false,
-                showIgnore: false,
-                child: HomeScreen(showWhatsNew: _showWhatsNew),
+        builder: (ctx) {
+          if (_showOnboarding) {
+            return const OnboardingScreen();
+          }
+          // The in-app "update available" dialog uses the same glassmorphic
+          // gold-accent card as the app's other popups (satisfaction prompt,
+          // premium promo), tinted for the current day/night prayer phase so
+          // it stays legible on both the gold daytime and navy night
+          // backgrounds. See ThemedUpgradeAlert for the presentation itself.
+          final isDay = _isDaytimeNow(prayerProvider.prayerTimes);
+          return ThemedUpgradeAlert(
+            isDay: isDay,
+            upgrader: Upgrader(
+              durationUntilAlertAgain: const Duration(days: 1),
+              // Dev-only: --dart-define=FORCE_UPGRADE_ALERT=true forces this
+              // dialog to appear regardless of the actual store version, for
+              // visually testing ThemedUpgradeAlert on a real device/simulator.
+              debugDisplayAlways: const bool.fromEnvironment(
+                'FORCE_UPGRADE_ALERT',
               ),
+            ),
+            showReleaseNotes: false,
+            showIgnore: false,
+            child: HomeScreen(showWhatsNew: _showWhatsNew),
+          );
+        },
       ),
     );
+  }
+
+  /// Day = between sunrise and sunset, matching the home screen's gold
+  /// daytime palette. Used to tint the update dialog so it stays readable.
+  bool _isDaytimeNow(PrayerTimesModel? times) {
+    if (times == null) return true;
+    final now = DateTime.now();
+    return now.isAfter(times.sunrise) && now.isBefore(times.maghrib);
   }
 
   void _refreshLocationInBackground(
