@@ -628,6 +628,16 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return '$minutes دقیقه پیش از فجر';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'فجر $fajr';
+  }
+
+  @override
   String get paSaved => 'تنظیمات زنگ شما ذخیره شد.';
 
   @override
@@ -801,6 +811,39 @@ class AppLocalizationsFa extends AppLocalizations {
   String get paAlarmSound => 'صدای هشدار';
 
   @override
+  String get paSoundClassic => 'کلاسیک';
+
+  @override
+  String get paSoundChime => 'زنگوله';
+
+  @override
+  String get paSoundPulse => 'ضربان';
+
+  @override
+  String get paSoundMarimba => 'ماریمبا';
+
+  @override
+  String get paSoundDigital => 'دیجیتال';
+
+  @override
+  String get paSoundKalimba => 'کالیمبا';
+
+  @override
+  String get paSoundHarp => 'چنگ';
+
+  @override
+  String get paSoundBirdsong => 'آواز پرندگان';
+
+  @override
+  String get paSoundGentle => 'بیداری آرام';
+
+  @override
+  String get paSoundRipple => 'موج';
+
+  @override
+  String get paSoundLoud => 'بلند';
+
+  @override
   String get paGaitUnavailable => 'گام‌ها شناسایی نمی‌شوند — دستی خاموش کنید';
 
   @override
@@ -919,4 +962,270 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'ذخیره شد. برای زنگ زدن در حالت بی‌صدا، در تنظیمات اجازهٔ هشدارها را به Digital Minaret بدهید.';
+
+  @override
+  String get paEdit => 'ویرایش';
+
+  @override
+  String get paAutoSave => 'تغییرات خودکار ذخیره می‌شوند';
+
+  @override
+  String get paNoPrayersPicked => 'نمازی انتخاب نشده';
+
+  @override
+  String get paRingDhikrToStop => 'برای خاموش کردن ذکر بگو';
+
+  @override
+  String get paDhikrTapHint => 'با هر بار گفتن ذکر، صفحه را لمس کن';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'بدون عجله · حداکثر $count بار در هر ۱۰ ثانیه';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'خیلی سریع بود؛ شمارش از صفر شروع شد. با هر لمس ذکر را بگو.';
+
+  @override
+  String get paDhikrDoneTitle => 'قبول باشد';
+
+  @override
+  String get paDhikrDoneBody => 'زنگ خاموش شد. نمازت مبارک.';
+
+  @override
+  String get paDhikrQurbTitle => 'این شمارنده از Qurb است';
+
+  @override
+  String get paDhikrQurbBody =>
+      'برای اذکار و اهداف روزانه‌ات Qurb را امتحان کن.';
+
+  @override
+  String get paDhikrQurbButton => 'دریافت';
+
+  @override
+  String get paDhikrClose => 'بستن';
+
+  @override
+  String get paMissionTitle => 'زنگ چطور خاموش شود؟';
+
+  @override
+  String get paMissionNone => 'عادی';
+
+  @override
+  String get paMissionNoneSub => 'لمس برای خاموش کردن، با چرت';
+
+  @override
+  String get paMissionWalk => 'راه رفتن';
+
+  @override
+  String get paMissionDhikr => 'ذکر';
+
+  @override
+  String get paMissionDhikrSub => 'هر بار یک ذکر تصادفی را بشمار (۳۳ تا ۱۲۹)';
+
+  @override
+  String get paMissionSink => 'روشویی';
+
+  @override
+  String get paMissionSinkSub => 'عکس روشویی‌ات با آب روان';
+
+  @override
+  String get paMissionSoon => 'به‌زودی';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'خدا را با ستایشش تسبیح می‌گویم؛ پاک و منزه است خدای بزرگ.';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'معبودی جز تو نیست، پاک و منزهی؛ به‌راستی من از ستمکاران بودم. (انبیاء ۸۷)';
+
+  @override
+  String get paDhikrMeaning3 => 'معبودی جز خدا نیست.';
+
+  @override
+  String get paDhikrMeaning4 => 'خدایا، بر سرور ما محمد درود فرست.';
+
+  @override
+  String get paDhikrMeaning5 => 'از خدا آمرزش می‌خواهم.';
+
+  @override
+  String get paDhikrMeaning6 => 'خدا از هر عیبی پاک و منزه است.';
+
+  @override
+  String get paDhikrMeaning7 => 'ستایش از آنِ خداست.';
+
+  @override
+  String get paDhikrMeaning8 => 'خدا بزرگ‌تر است.';
+
+  @override
+  String get paDhikrMeaning9 => 'ای خدای لطیف و مهربان.';
+
+  @override
+  String get paDhikrMeaning10 => 'نماز از خواب بهتر است.';
+
+  @override
+  String get paSuggestCardTitle => 'روشی برای بیدار شدن برای نماز داری؟';
+
+  @override
+  String get paSuggestCardBody =>
+      'پیشنهادش کن؛ بهترین ایده‌ها ممکن است راه‌های تازه‌ای برای خاموش کردن زنگ شوند.';
+
+  @override
+  String get paSuggestTitle => 'پیشنهاد روش';
+
+  @override
+  String get paSuggestIntro =>
+      'چه چیزی کمکت می‌کند برای نماز بلند شوی؟ با ما در میان بگذار. ایده‌هایی که برای خیلی‌ها کار می‌کنند ممکن است راه‌های تازه‌ای برای خاموش کردن زنگ شوند.';
+
+  @override
+  String get paSuggestKindLabel => 'چه نوع روشی؟';
+
+  @override
+  String get paSuggestKindTask => 'یک کار';
+
+  @override
+  String get paSuggestKindSound => 'یک صدا';
+
+  @override
+  String get paSuggestKindHabit => 'یک عادت';
+
+  @override
+  String get paSuggestKindOther => 'دیگر';
+
+  @override
+  String get paSuggestMethodLabel => 'روشت در یک جمله';
+
+  @override
+  String get paSuggestMethodHint => 'مثلاً: وضو گرفتن پیش از خاموش کردن زنگ';
+
+  @override
+  String get paSuggestDetailsLabel => 'چطور کار می‌کند؟ (اختیاری)';
+
+  @override
+  String get paSuggestNameLabel => 'نامت (اختیاری)';
+
+  @override
+  String get paSuggestSend => 'باز کردن ایمیل برای ارسال';
+
+  @override
+  String get paSuggestNote =>
+      'برنامهٔ ایمیلت با همه‌چیز پرشده باز می‌شود؛ فقط ارسال را بزن.';
+
+  @override
+  String get paRingSinkToStop => 'برای خاموش کردن به روشویی برو';
+
+  @override
+  String get paSinkSetupTitle => 'روشویی تو';
+
+  @override
+  String get paSinkSetupIntro =>
+      'از روشویی‌ای که کنارش وضو می‌گیری ۳ عکس بگیر. وقتی زنگ به صدا درآمد، دوباره از آن عکس می‌گیری و آب را باز می‌کنی.';
+
+  @override
+  String get paSinkShot1 => 'چراغ روشن، از روبه‌رو';
+
+  @override
+  String get paSinkShot2 => 'یک قدم آن‌طرف‌تر';
+
+  @override
+  String get paSinkShot3 => 'نور کم، مثل شب';
+
+  @override
+  String get paSinkTapToShoot => 'برای عکس گرفتن بزن';
+
+  @override
+  String get paSinkPrivacy =>
+      'شیر آب و کاسهٔ روشویی در کادر باشند. عکس‌ها از گوشی‌ات بیرون نمی‌روند.';
+
+  @override
+  String get paSinkSave => 'ذخیره';
+
+  @override
+  String get paSinkChange => 'عکس‌های روشویی · تغییر';
+
+  @override
+  String get paSinkTryTitle => 'پیش از زنگ امتحان کن';
+
+  @override
+  String get paSinkTryPhoto => 'امتحان عکس';
+
+  @override
+  String get paSinkTryWater => 'امتحان صدای آب';
+
+  @override
+  String get paSinkTryMatch => 'این روشویی توست';
+
+  @override
+  String get paSinkTryNoMatch => 'این شبیه روشویی تو نیست';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'تفاوت $score · حد $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'صدای آب: $percent٪';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'دسترسی به دوربین خاموش است. از تنظیمات › Digital Minaret روشنش کن.';
+
+  @override
+  String get paSinkMicDenied =>
+      'دسترسی به میکروفون خاموش است و صدای آب شنیده نمی‌شود. از تنظیمات › Digital Minaret روشنش کن.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'عکس‌های روشویی نیست؛ این زنگ با یک لمس خاموش می‌شود.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'مرحلهٔ $n از ۲';
+  }
+
+  @override
+  String get paSinkGoTitle => 'به روشویی برو و آب را باز کن';
+
+  @override
+  String get paSinkGoBody =>
+      'بعد از روشویی از زاویهٔ عکس‌های ذخیره‌شده عکس بگیر.';
+
+  @override
+  String get paSinkOpenCamera => 'باز کردن دوربین';
+
+  @override
+  String get paSinkChecking => 'در حال بررسی…';
+
+  @override
+  String get paSinkNoMatch =>
+      'این شبیه روشویی تو نیست. از زاویهٔ عکس‌های ذخیره‌شده دوباره امتحان کن.';
+
+  @override
+  String get paSinkSkipPhoto => 'عکس جواب نمی‌دهد؟ برو به مرحلهٔ آب';
+
+  @override
+  String get paSinkRecognized => 'روشویی شناخته شد';
+
+  @override
+  String get paSinkListening => 'در حال گوش دادن به آب روان…';
+
+  @override
+  String get paSinkListeningBody =>
+      'گوشی را نزدیک شیر آب نگه دار. هنگام گوش دادن زنگ ساکت است.';
+
+  @override
+  String get paSinkNoWater => 'صدای آب را نشنیدم. شیر را کمی بیشتر باز کن.';
+
+  @override
+  String get paSinkListenAgain => 'دوباره گوش بده';
+
+  @override
+  String get paSinkDoneTitle => 'آب جاری است';
+
+  @override
+  String get paSinkDoneBody => 'زنگ خاموش شد. وضو بگیر؛ نماز منتظر توست.';
 }

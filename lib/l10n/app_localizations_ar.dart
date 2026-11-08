@@ -625,6 +625,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return '$minutes دقيقة قبل الفجر';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'الفجر $fajr';
+  }
+
+  @override
   String get paSaved => 'تم حفظ إعدادات المنبه.';
 
   @override
@@ -794,6 +804,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paAlarmSound => 'صوت المنبه';
 
   @override
+  String get paSoundClassic => 'كلاسيكي';
+
+  @override
+  String get paSoundChime => 'جرس';
+
+  @override
+  String get paSoundPulse => 'نبض';
+
+  @override
+  String get paSoundMarimba => 'ماريمبا';
+
+  @override
+  String get paSoundDigital => 'رقمي';
+
+  @override
+  String get paSoundKalimba => 'كاليمبا';
+
+  @override
+  String get paSoundHarp => 'قيثارة';
+
+  @override
+  String get paSoundBirdsong => 'تغريد الطيور';
+
+  @override
+  String get paSoundGentle => 'استيقاظ هادئ';
+
+  @override
+  String get paSoundRipple => 'تموّج';
+
+  @override
+  String get paSoundLoud => 'قوي';
+
+  @override
   String get paGaitUnavailable => 'تعذّر اكتشاف الخطوات — أوقف يدويًا';
 
   @override
@@ -912,4 +955,266 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'تم الحفظ. ليرنّ في الوضع الصامت، اسمح بالمنبهات لـ Digital Minaret من الإعدادات.';
+
+  @override
+  String get paEdit => 'تعديل';
+
+  @override
+  String get paAutoSave => 'تُحفظ التغييرات تلقائيًا';
+
+  @override
+  String get paNoPrayersPicked => 'لم تُختر أي صلاة';
+
+  @override
+  String get paRingDhikrToStop => 'اذكر لإيقاف المنبه';
+
+  @override
+  String get paDhikrTapHint => 'المس الشاشة مع كل ذكر';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'بلا عجلة · $count مرات كحد أقصى كل 10 ثوانٍ';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'سريع جدًا، أُعيد العدّ من الصفر. اذكر مع كل لمسة.';
+
+  @override
+  String get paDhikrDoneTitle => 'تقبّل الله';
+
+  @override
+  String get paDhikrDoneBody => 'توقف المنبه. صلاة مباركة.';
+
+  @override
+  String get paDhikrQurbTitle => 'هذا العدّاد من تطبيق Qurb';
+
+  @override
+  String get paDhikrQurbBody => 'جرّب Qurb لأذكارك وأهدافك اليومية.';
+
+  @override
+  String get paDhikrQurbButton => 'تنزيل';
+
+  @override
+  String get paDhikrClose => 'إغلاق';
+
+  @override
+  String get paMissionTitle => 'كيف يتوقف المنبه؟';
+
+  @override
+  String get paMissionNone => 'عادي';
+
+  @override
+  String get paMissionNoneSub => 'المس للإيقاف، مع الغفوة';
+
+  @override
+  String get paMissionWalk => 'المشي';
+
+  @override
+  String get paMissionDhikr => 'الذكر';
+
+  @override
+  String get paMissionDhikrSub => 'عدّ ذكرًا عشوائيًا في كل مرة (33–129)';
+
+  @override
+  String get paMissionSink => 'المغسلة';
+
+  @override
+  String get paMissionSinkSub => 'صورة مغسلتك والماء يجري';
+
+  @override
+  String get paMissionSoon => 'قريبًا';
+
+  @override
+  String get paDhikrMeaning1 => '';
+
+  @override
+  String get paDhikrMeaning2 => '(الأنبياء: 87)';
+
+  @override
+  String get paDhikrMeaning3 => '';
+
+  @override
+  String get paDhikrMeaning4 => '';
+
+  @override
+  String get paDhikrMeaning5 => '';
+
+  @override
+  String get paDhikrMeaning6 => '';
+
+  @override
+  String get paDhikrMeaning7 => '';
+
+  @override
+  String get paDhikrMeaning8 => '';
+
+  @override
+  String get paDhikrMeaning9 => '';
+
+  @override
+  String get paDhikrMeaning10 => '';
+
+  @override
+  String get paSuggestCardTitle => 'هل لديك طريقة للاستيقاظ للصلاة؟';
+
+  @override
+  String get paSuggestCardBody =>
+      'اقترحها؛ قد تصبح أفضل الأفكار طرقًا جديدة لإيقاف المنبّه.';
+
+  @override
+  String get paSuggestTitle => 'اقترح طريقة';
+
+  @override
+  String get paSuggestIntro =>
+      'ما الذي يساعدك على القيام للصلاة؟ شاركنا به. الأفكار التي تنفع كثيرين قد تصبح طرقًا جديدة لإيقاف المنبّه.';
+
+  @override
+  String get paSuggestKindLabel => 'ما نوع الطريقة؟';
+
+  @override
+  String get paSuggestKindTask => 'مهمة';
+
+  @override
+  String get paSuggestKindSound => 'صوت';
+
+  @override
+  String get paSuggestKindHabit => 'عادة';
+
+  @override
+  String get paSuggestKindOther => 'أخرى';
+
+  @override
+  String get paSuggestMethodLabel => 'طريقتك في سطر واحد';
+
+  @override
+  String get paSuggestMethodHint => 'مثال: الوضوء قبل إيقاف المنبّه';
+
+  @override
+  String get paSuggestDetailsLabel => 'كيف تعمل؟ (اختياري)';
+
+  @override
+  String get paSuggestNameLabel => 'اسمك (اختياري)';
+
+  @override
+  String get paSuggestSend => 'افتح البريد للإرسال';
+
+  @override
+  String get paSuggestNote =>
+      'سيُفتح تطبيق البريد وكل شيء معبّأ؛ فقط اضغط إرسال.';
+
+  @override
+  String get paRingSinkToStop => 'اذهب إلى المغسلة لإيقافه';
+
+  @override
+  String get paSinkSetupTitle => 'مغسلتك';
+
+  @override
+  String get paSinkSetupIntro =>
+      'التقط 3 صور للمغسلة التي تتوضأ عندها. عندما يرن المنبّه ستصوّرها مرة أخرى وتفتح الماء.';
+
+  @override
+  String get paSinkShot1 => 'الضوء مضاء، من الأمام';
+
+  @override
+  String get paSinkShot2 => 'خطوة إلى الجانب';
+
+  @override
+  String get paSinkShot3 => 'ضوء خافت، كما في الليل';
+
+  @override
+  String get paSinkTapToShoot => 'اضغط للتصوير';
+
+  @override
+  String get paSinkPrivacy =>
+      'اجعل الصنبور والحوض في الصورة. الصور لا تغادر هاتفك.';
+
+  @override
+  String get paSinkSave => 'حفظ';
+
+  @override
+  String get paSinkChange => 'صور المغسلة · تغيير';
+
+  @override
+  String get paSinkTryTitle => 'جرّب قبل المنبّه';
+
+  @override
+  String get paSinkTryPhoto => 'جرّب صورة';
+
+  @override
+  String get paSinkTryWater => 'جرّب صوت الماء';
+
+  @override
+  String get paSinkTryMatch => 'هذه مغسلتك';
+
+  @override
+  String get paSinkTryNoMatch => 'لا تبدو هذه مغسلتك';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'الفرق $score · الحد $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'صوت الماء: $percent%';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'الوصول إلى الكاميرا مغلق. فعّله من الإعدادات › Digital Minaret.';
+
+  @override
+  String get paSinkMicDenied =>
+      'الوصول إلى الميكروفون مغلق، فلا يمكن سماع الماء. فعّله من الإعدادات › Digital Minaret.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'صور المغسلة غير موجودة، لذا يتوقف هذا المنبّه بلمسة.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'الخطوة $n من 2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'اذهب إلى المغسلة وافتح الماء';
+
+  @override
+  String get paSinkGoBody => 'ثم صوّر المغسلة من زاوية صورك المحفوظة.';
+
+  @override
+  String get paSinkOpenCamera => 'افتح الكاميرا';
+
+  @override
+  String get paSinkChecking => 'جارٍ التحقق…';
+
+  @override
+  String get paSinkNoMatch =>
+      'لا تبدو هذه مغسلتك. حاول مجددًا من زاوية صورك المحفوظة.';
+
+  @override
+  String get paSinkSkipPhoto => 'الصورة لا تنجح؟ انتقل إلى خطوة الماء';
+
+  @override
+  String get paSinkRecognized => 'تم التعرف على المغسلة';
+
+  @override
+  String get paSinkListening => 'جارٍ الاستماع إلى الماء الجاري…';
+
+  @override
+  String get paSinkListeningBody =>
+      'قرّب الهاتف من الصنبور. يصمت المنبّه أثناء الاستماع.';
+
+  @override
+  String get paSinkNoWater => 'لم أسمع الماء. افتح الصنبور أكثر قليلًا.';
+
+  @override
+  String get paSinkListenAgain => 'استمع مجددًا';
+
+  @override
+  String get paSinkDoneTitle => 'الماء يجري';
+
+  @override
+  String get paSinkDoneBody => 'توقف المنبّه. توضأ؛ الصلاة تنتظرك.';
 }

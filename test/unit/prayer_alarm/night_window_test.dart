@@ -1,3 +1,4 @@
+import 'package:digitalminaret/features/prayer_alarm/domain/alarm_config.dart';
 import 'package:digitalminaret/features/prayer_alarm/domain/night_window.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +29,25 @@ void main() {
       expect(n.lastHalfStart.isBefore(n.lastThirdStart), isTrue);
       expect(n.lastThirdStart.isBefore(n.lastSixthStart), isTrue);
       expect(n.lastSixthStart.isBefore(n.fajrNext), isTrue);
+    });
+  });
+
+  group('tahajjud before-Fajr presets', () {
+    test('ring 40 and 20 minutes before Fajr', () {
+      final n = normalNight();
+      expect(tahajjudPresetTime(TahajjudPreset.beforeFajr40, n),
+          DateTime(2026, 1, 11, 5, 20));
+      expect(tahajjudPresetTime(TahajjudPreset.beforeFajr20, n),
+          DateTime(2026, 1, 11, 5, 40));
+    });
+
+    test('a saved config resolves to the same instant', () {
+      const config = AlarmConfig(
+        kind: AlarmKind.tahajjud,
+        tahajjudPreset: TahajjudPreset.beforeFajr20,
+      );
+      expect(config.resolveFireTime(normalNight()),
+          DateTime(2026, 1, 11, 5, 40));
     });
   });
 

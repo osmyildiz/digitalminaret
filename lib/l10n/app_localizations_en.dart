@@ -628,6 +628,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return '$minutes min before Fajr';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'Fajr $fajr';
+  }
+
+  @override
   String get paSaved => 'Your alarm settings are saved.';
 
   @override
@@ -801,6 +811,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paAlarmSound => 'Alarm sound';
 
   @override
+  String get paSoundClassic => 'Classic';
+
+  @override
+  String get paSoundChime => 'Chime';
+
+  @override
+  String get paSoundPulse => 'Pulse';
+
+  @override
+  String get paSoundMarimba => 'Marimba';
+
+  @override
+  String get paSoundDigital => 'Digital';
+
+  @override
+  String get paSoundKalimba => 'Kalimba';
+
+  @override
+  String get paSoundHarp => 'Harp';
+
+  @override
+  String get paSoundBirdsong => 'Birdsong';
+
+  @override
+  String get paSoundGentle => 'Gentle rise';
+
+  @override
+  String get paSoundRipple => 'Ripple';
+
+  @override
+  String get paSoundLoud => 'Loud';
+
+  @override
   String get paGaitUnavailable => 'Steps can\'t be detected — dismiss manually';
 
   @override
@@ -919,4 +962,273 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings.';
+
+  @override
+  String get paEdit => 'Edit';
+
+  @override
+  String get paAutoSave => 'Changes are saved automatically';
+
+  @override
+  String get paNoPrayersPicked => 'No prayers picked';
+
+  @override
+  String get paRingDhikrToStop => 'Count dhikr to stop';
+
+  @override
+  String get paDhikrTapHint => 'Tap the screen each time you say it';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'No rushing · at most $count every 10 seconds';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'Too fast, so the count was reset. Say the dhikr with each tap.';
+
+  @override
+  String get paDhikrDoneTitle => 'May Allah accept it';
+
+  @override
+  String get paDhikrDoneBody => 'The alarm is off. Have a blessed prayer.';
+
+  @override
+  String get paDhikrQurbTitle => 'This counter comes from Qurb';
+
+  @override
+  String get paDhikrQurbBody => 'Try Qurb for your daily dhikr and goals.';
+
+  @override
+  String get paDhikrQurbButton => 'Get';
+
+  @override
+  String get paDhikrClose => 'Close';
+
+  @override
+  String get paMissionTitle => 'How should it stop?';
+
+  @override
+  String get paMissionNone => 'Normal';
+
+  @override
+  String get paMissionNoneSub => 'Tap to stop, snooze on';
+
+  @override
+  String get paMissionWalk => 'Walk';
+
+  @override
+  String get paMissionDhikr => 'Dhikr';
+
+  @override
+  String get paMissionDhikrSub => 'Count a random dhikr each time (33–129)';
+
+  @override
+  String get paMissionSink => 'Sink';
+
+  @override
+  String get paMissionSinkSub => 'A photo of your sink with the water running';
+
+  @override
+  String get paMissionSoon => 'Soon';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'Glory be to Allah and praise be to Him; glory be to Allah, the Most Great.';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'There is no god but You, glory be to You; truly I have been among the wrongdoers. (Al-Anbiya 87)';
+
+  @override
+  String get paDhikrMeaning3 => 'There is no god but Allah.';
+
+  @override
+  String get paDhikrMeaning4 =>
+      'O Allah, send blessings upon our master Muhammad.';
+
+  @override
+  String get paDhikrMeaning5 => 'I seek Allah\'s forgiveness.';
+
+  @override
+  String get paDhikrMeaning6 =>
+      'Glory be to Allah, free of every imperfection.';
+
+  @override
+  String get paDhikrMeaning7 => 'All praise belongs to Allah.';
+
+  @override
+  String get paDhikrMeaning8 => 'Allah is the Greatest.';
+
+  @override
+  String get paDhikrMeaning9 => 'O Allah, the Most Subtle and Kind.';
+
+  @override
+  String get paDhikrMeaning10 => 'Prayer is better than sleep.';
+
+  @override
+  String get paSuggestCardTitle => 'Have a way to wake up for prayer?';
+
+  @override
+  String get paSuggestCardBody =>
+      'Suggest it. The best ideas may become new ways to stop the alarm.';
+
+  @override
+  String get paSuggestTitle => 'Suggest a method';
+
+  @override
+  String get paSuggestIntro =>
+      'What helps you get up for prayer? Share it with us. Ideas that work for many people may become new ways to stop the alarm.';
+
+  @override
+  String get paSuggestKindLabel => 'What kind of method?';
+
+  @override
+  String get paSuggestKindTask => 'A task';
+
+  @override
+  String get paSuggestKindSound => 'A sound';
+
+  @override
+  String get paSuggestKindHabit => 'A habit';
+
+  @override
+  String get paSuggestKindOther => 'Other';
+
+  @override
+  String get paSuggestMethodLabel => 'Your method in one line';
+
+  @override
+  String get paSuggestMethodHint => 'e.g. Make wudu before stopping the alarm';
+
+  @override
+  String get paSuggestDetailsLabel => 'How does it work? (optional)';
+
+  @override
+  String get paSuggestNameLabel => 'Your name (optional)';
+
+  @override
+  String get paSuggestSend => 'Open mail to send';
+
+  @override
+  String get paSuggestNote =>
+      'Your mail app opens with everything filled in; just tap Send.';
+
+  @override
+  String get paRingSinkToStop => 'Go to the sink to stop';
+
+  @override
+  String get paSinkSetupTitle => 'Your sink';
+
+  @override
+  String get paSinkSetupIntro =>
+      'Take 3 photos of the sink where you make wudu. When the alarm rings, you\'ll photograph it again and let the water run.';
+
+  @override
+  String get paSinkShot1 => 'Light on, from the front';
+
+  @override
+  String get paSinkShot2 => 'One step to the side';
+
+  @override
+  String get paSinkShot3 => 'Dim light, as at night';
+
+  @override
+  String get paSinkTapToShoot => 'Tap to take';
+
+  @override
+  String get paSinkPrivacy =>
+      'Keep the faucet and basin in view. The photos never leave your phone.';
+
+  @override
+  String get paSinkSave => 'Save';
+
+  @override
+  String get paSinkChange => 'Sink photos · Change';
+
+  @override
+  String get paSinkTryTitle => 'Try it before the alarm';
+
+  @override
+  String get paSinkTryPhoto => 'Try a photo';
+
+  @override
+  String get paSinkTryWater => 'Try the water';
+
+  @override
+  String get paSinkTryMatch => 'That\'s your sink';
+
+  @override
+  String get paSinkTryNoMatch => 'That doesn\'t look like your sink';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'Difference $score · limit $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'Water sound: $percent%';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'Camera access is off. Turn it on in Settings › Digital Minaret.';
+
+  @override
+  String get paSinkMicDenied =>
+      'Microphone access is off, so the water can\'t be heard. Turn it on in Settings › Digital Minaret.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'Sink photos are missing, so this alarm stops with a tap.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'Step $n of 2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'Go to the sink and turn on the water';
+
+  @override
+  String get paSinkGoBody =>
+      'Then photograph the sink from the angle of your saved photos.';
+
+  @override
+  String get paSinkOpenCamera => 'Open camera';
+
+  @override
+  String get paSinkChecking => 'Checking…';
+
+  @override
+  String get paSinkNoMatch =>
+      'This doesn\'t look like your sink. Try again from the angle of your saved photos.';
+
+  @override
+  String get paSinkSkipPhoto => 'Photo not working? Go to the water step';
+
+  @override
+  String get paSinkRecognized => 'Sink recognized';
+
+  @override
+  String get paSinkListening => 'Listening for running water…';
+
+  @override
+  String get paSinkListeningBody =>
+      'Hold the phone near the faucet. The alarm is quiet while it listens.';
+
+  @override
+  String get paSinkNoWater =>
+      'I couldn\'t hear water. Open the faucet a little more.';
+
+  @override
+  String get paSinkListenAgain => 'Listen again';
+
+  @override
+  String get paSinkDoneTitle => 'The water is running';
+
+  @override
+  String get paSinkDoneBody =>
+      'The alarm is off. Make your wudu; the prayer is waiting.';
 }

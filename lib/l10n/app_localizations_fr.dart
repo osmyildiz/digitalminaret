@@ -636,6 +636,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return '$minutes min avant le Fajr';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'Fajr $fajr';
+  }
+
+  @override
   String get paSaved => 'Vos réglages d\'alarme sont enregistrés.';
 
   @override
@@ -811,6 +821,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paAlarmSound => 'Son de l\'alarme';
 
   @override
+  String get paSoundClassic => 'Classique';
+
+  @override
+  String get paSoundChime => 'Carillon';
+
+  @override
+  String get paSoundPulse => 'Pulsation';
+
+  @override
+  String get paSoundMarimba => 'Marimba';
+
+  @override
+  String get paSoundDigital => 'Numérique';
+
+  @override
+  String get paSoundKalimba => 'Kalimba';
+
+  @override
+  String get paSoundHarp => 'Harpe';
+
+  @override
+  String get paSoundBirdsong => 'Chant d\'oiseaux';
+
+  @override
+  String get paSoundGentle => 'Réveil doux';
+
+  @override
+  String get paSoundRipple => 'Ondulation';
+
+  @override
+  String get paSoundLoud => 'Puissant';
+
+  @override
   String get paGaitUnavailable => 'Pas non détectés — arrêter manuellement';
 
   @override
@@ -929,4 +972,276 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'Enregistré. Pour sonner en mode silencieux, autorisez les Alarmes pour Digital Minaret dans Réglages.';
+
+  @override
+  String get paEdit => 'Modifier';
+
+  @override
+  String get paAutoSave =>
+      'Les modifications sont enregistrées automatiquement';
+
+  @override
+  String get paNoPrayersPicked => 'Aucune prière choisie';
+
+  @override
+  String get paRingDhikrToStop => 'Dhikr pour arrêter';
+
+  @override
+  String get paDhikrTapHint => 'Touchez l\'écran à chaque récitation';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'Sans hâte · $count au plus toutes les 10 secondes';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'Trop rapide : le compteur repart de zéro. Récitez le dhikr à chaque toucher.';
+
+  @override
+  String get paDhikrDoneTitle => 'Qu\'Allah l\'accepte';
+
+  @override
+  String get paDhikrDoneBody => 'L\'alarme est coupée. Bonne prière.';
+
+  @override
+  String get paDhikrQurbTitle => 'Ce compteur vient de Qurb';
+
+  @override
+  String get paDhikrQurbBody =>
+      'Essayez Qurb pour vos dhikr et objectifs quotidiens.';
+
+  @override
+  String get paDhikrQurbButton => 'Obtenir';
+
+  @override
+  String get paDhikrClose => 'Fermer';
+
+  @override
+  String get paMissionTitle => 'Comment l\'arrêter ?';
+
+  @override
+  String get paMissionNone => 'Normal';
+
+  @override
+  String get paMissionNoneSub => 'Touchez pour arrêter, report possible';
+
+  @override
+  String get paMissionWalk => 'Marche';
+
+  @override
+  String get paMissionDhikr => 'Dhikr';
+
+  @override
+  String get paMissionDhikrSub => 'Comptez un dhikr tiré au hasard (33–129)';
+
+  @override
+  String get paMissionSink => 'Lavabo';
+
+  @override
+  String get paMissionSinkSub => 'Photo de votre lavabo, robinet ouvert';
+
+  @override
+  String get paMissionSoon => 'Bientôt';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'Gloire et louange à Allah ; gloire à Allah, l\'Immense.';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'Pas de divinité à part Toi, gloire à Toi ; j\'ai été parmi les injustes. (Al-Anbiya 87)';
+
+  @override
+  String get paDhikrMeaning3 => 'Il n\'y a de divinité qu\'Allah.';
+
+  @override
+  String get paDhikrMeaning4 => 'Ô Allah, prie sur notre maître Muhammad.';
+
+  @override
+  String get paDhikrMeaning5 => 'Je demande pardon à Allah.';
+
+  @override
+  String get paDhikrMeaning6 => 'Gloire à Allah, exempt de toute imperfection.';
+
+  @override
+  String get paDhikrMeaning7 => 'Louange à Allah.';
+
+  @override
+  String get paDhikrMeaning8 => 'Allah est le plus Grand.';
+
+  @override
+  String get paDhikrMeaning9 => 'Ô Allah, le Bienveillant, le Subtil.';
+
+  @override
+  String get paDhikrMeaning10 => 'La prière est meilleure que le sommeil.';
+
+  @override
+  String get paSuggestCardTitle =>
+      'Une méthode pour vous lever pour la prière ?';
+
+  @override
+  String get paSuggestCardBody =>
+      'Proposez-la : les meilleures idées pourront devenir de nouvelles façons d\'arrêter l\'alarme.';
+
+  @override
+  String get paSuggestTitle => 'Proposer une méthode';
+
+  @override
+  String get paSuggestIntro =>
+      'Qu\'est-ce qui vous aide à vous lever pour la prière ? Partagez-le avec nous. Les idées qui marchent pour beaucoup pourront devenir de nouvelles façons d\'arrêter l\'alarme.';
+
+  @override
+  String get paSuggestKindLabel => 'Quel type de méthode ?';
+
+  @override
+  String get paSuggestKindTask => 'Une tâche';
+
+  @override
+  String get paSuggestKindSound => 'Un son';
+
+  @override
+  String get paSuggestKindHabit => 'Une habitude';
+
+  @override
+  String get paSuggestKindOther => 'Autre';
+
+  @override
+  String get paSuggestMethodLabel => 'Votre méthode en une phrase';
+
+  @override
+  String get paSuggestMethodHint =>
+      'ex. Faire les ablutions avant d\'arrêter l\'alarme';
+
+  @override
+  String get paSuggestDetailsLabel => 'Comment ça marche ? (facultatif)';
+
+  @override
+  String get paSuggestNameLabel => 'Votre nom (facultatif)';
+
+  @override
+  String get paSuggestSend => 'Ouvrir le mail pour envoyer';
+
+  @override
+  String get paSuggestNote =>
+      'Votre application mail s\'ouvre avec tout prérempli ; il suffit d\'appuyer sur Envoyer.';
+
+  @override
+  String get paRingSinkToStop => 'Allez au lavabo pour l\'arrêter';
+
+  @override
+  String get paSinkSetupTitle => 'Votre lavabo';
+
+  @override
+  String get paSinkSetupIntro =>
+      'Prenez 3 photos du lavabo où vous faites vos ablutions. Quand l\'alarme sonnera, vous le photographierez à nouveau et ferez couler l\'eau.';
+
+  @override
+  String get paSinkShot1 => 'Lumière allumée, de face';
+
+  @override
+  String get paSinkShot2 => 'Un pas sur le côté';
+
+  @override
+  String get paSinkShot3 => 'Lumière faible, comme la nuit';
+
+  @override
+  String get paSinkTapToShoot => 'Touchez pour prendre';
+
+  @override
+  String get paSinkPrivacy =>
+      'Gardez le robinet et la vasque dans le cadre. Les photos ne quittent jamais votre téléphone.';
+
+  @override
+  String get paSinkSave => 'Enregistrer';
+
+  @override
+  String get paSinkChange => 'Photos du lavabo · Modifier';
+
+  @override
+  String get paSinkTryTitle => 'Essayez avant l\'alarme';
+
+  @override
+  String get paSinkTryPhoto => 'Essayer une photo';
+
+  @override
+  String get paSinkTryWater => 'Essayer l\'eau';
+
+  @override
+  String get paSinkTryMatch => 'C\'est votre lavabo';
+
+  @override
+  String get paSinkTryNoMatch => 'Cela ne ressemble pas à votre lavabo';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'Écart $score · limite $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'Bruit d\'eau : $percent %';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'L\'accès à l\'appareil photo est désactivé. Activez-le dans Réglages › Digital Minaret.';
+
+  @override
+  String get paSinkMicDenied =>
+      'L\'accès au micro est désactivé, l\'eau ne peut pas être entendue. Activez-le dans Réglages › Digital Minaret.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'Les photos du lavabo manquent : cette alarme s\'arrête d\'un toucher.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'Étape $n sur 2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'Allez au lavabo et ouvrez l\'eau';
+
+  @override
+  String get paSinkGoBody =>
+      'Puis photographiez le lavabo sous l\'angle de vos photos enregistrées.';
+
+  @override
+  String get paSinkOpenCamera => 'Ouvrir l\'appareil photo';
+
+  @override
+  String get paSinkChecking => 'Vérification…';
+
+  @override
+  String get paSinkNoMatch =>
+      'Cela ne ressemble pas à votre lavabo. Réessayez sous l\'angle de vos photos enregistrées.';
+
+  @override
+  String get paSinkSkipPhoto =>
+      'La photo ne marche pas ? Passez à l\'étape de l\'eau';
+
+  @override
+  String get paSinkRecognized => 'Lavabo reconnu';
+
+  @override
+  String get paSinkListening => 'Écoute de l\'eau qui coule…';
+
+  @override
+  String get paSinkListeningBody =>
+      'Tenez le téléphone près du robinet. L\'alarme se tait pendant l\'écoute.';
+
+  @override
+  String get paSinkNoWater =>
+      'Je n\'ai pas entendu l\'eau. Ouvrez un peu plus le robinet.';
+
+  @override
+  String get paSinkListenAgain => 'Écouter à nouveau';
+
+  @override
+  String get paSinkDoneTitle => 'L\'eau coule';
+
+  @override
+  String get paSinkDoneBody =>
+      'L\'alarme est arrêtée. Faites vos ablutions ; la prière vous attend.';
 }

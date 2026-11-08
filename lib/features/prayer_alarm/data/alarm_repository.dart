@@ -106,8 +106,25 @@ class AlarmRepository {
         'sabahBeforeShuruqMinutes': c.sabahBeforeShuruq?.inMinutes,
         'requiredSteps': c.requiredSteps,
         'days': c.days.toList()..sort(),
-        'requireWalk': c.requireWalk,
+        'dismissMission': c.mission.name,
       };
+
+  /// Missions are opt-in. Configs saved before missions existed carry a
+  /// 'walkToDismiss' flag; configs saved while walking was on by default used
+  /// the 'requireWalk' key, which is ignored on purpose so every alarm starts
+  /// as a normal one (snooze + stop).
+  static DismissMission _missionFromJson(Map<String, dynamic> json) {
+    final name = json['dismissMission'] as String?;
+    if (name != null) {
+      return DismissMission.values
+              .where((m) => m.name == name)
+              .firstOrNull ??
+          DismissMission.none;
+    }
+    return (json['walkToDismiss'] as bool? ?? false)
+        ? DismissMission.walk
+        : DismissMission.none;
+  }
 
   AlarmConfig _fromJson(Map<String, dynamic> json, AlarmKind kind) {
     final presetName = json['tahajjudPreset'] as String?;
@@ -131,8 +148,7 @@ class AlarmRepository {
       days: daysRaw == null
           ? kEveryDay
           : daysRaw.map((e) => e as int).toSet(),
-      // Older configs predate the walk toggle → keep walking required.
-      requireWalk: json['requireWalk'] as bool? ?? true,
+      mission: _missionFromJson(json),
     );
   }
 }

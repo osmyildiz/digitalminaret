@@ -61,7 +61,7 @@ class PlannedAlarm {
     required this.fireTime,
     required this.deadline,
     required this.requiredSteps,
-    required this.requireWalk,
+    required this.mission,
   });
 
   final int id;
@@ -72,14 +72,16 @@ class PlannedAlarm {
   final DateTime deadline;
   final int requiredSteps;
 
-  /// Whether dismissing needs the walking task (vs. plain tap-to-dismiss).
-  final bool requireWalk;
+  /// What the ring screen asks for before the alarm stops.
+  final DismissMission mission;
 
   /// Routed to the ring screen on launch:
-  /// prefix:kind:deadlineMs:steps:id:walk.
+  /// prefix:kind:deadlineMs:steps:id:mission. The last field used to be a
+  /// 0/1 walk flag; [DismissMission.walk] has index 1, so old payloads still
+  /// parse to the same thing.
   String get payload =>
       '$payloadPrefix:${kind.name}:${deadline.millisecondsSinceEpoch}:'
-      '$requiredSteps:$id:${requireWalk ? 1 : 0}';
+      '$requiredSteps:$id:${mission.index}';
 
   static const String payloadPrefix = 'prayer_alarm';
 }
@@ -91,7 +93,7 @@ class AlarmLaunch {
     required this.deadline,
     required this.requiredSteps,
     required this.id,
-    required this.requireWalk,
+    required this.mission,
   });
 
   final AlarmKind kind;
@@ -101,8 +103,8 @@ class AlarmLaunch {
   /// The notification ID that fired, so the ring screen can clear exactly it.
   final int id;
 
-  /// Whether dismissing needs the walking task.
-  final bool requireWalk;
+  /// What the ring screen asks for before the alarm stops.
+  final DismissMission mission;
 
   static AlarmLaunch? tryParse(String? payload) {
     if (payload == null || !payload.startsWith(PlannedAlarm.payloadPrefix)) {
@@ -114,9 +116,9 @@ class AlarmLaunch {
     final ms = int.tryParse(parts[2]);
     final steps = int.tryParse(parts[3]);
     final id = int.tryParse(parts[4]);
-    final walk = int.tryParse(parts[5]);
+    final mission = int.tryParse(parts[5]);
     if (kind == null || ms == null || steps == null || id == null ||
-        walk == null) {
+        mission == null) {
       return null;
     }
     return AlarmLaunch(
@@ -124,7 +126,7 @@ class AlarmLaunch {
       deadline: DateTime.fromMillisecondsSinceEpoch(ms),
       requiredSteps: steps,
       id: id,
-      requireWalk: walk != 0,
+      mission: DismissMission.fromIndex(mission),
     );
   }
 }
@@ -257,7 +259,7 @@ class AlarmScheduler {
             fireTime: tTime,
             deadline: window.fajrNext,
             requiredSteps: tahajjud.effectiveRequiredSteps,
-            requireWalk: tahajjud.requireWalk,
+            mission: tahajjud.mission,
           ));
           tCount++;
         }
@@ -274,7 +276,7 @@ class AlarmScheduler {
             fireTime: sTime,
             deadline: window.shuruq,
             requiredSteps: sabah.effectiveRequiredSteps,
-            requireWalk: sabah.requireWalk,
+            mission: sabah.mission,
           ));
           sCount++;
         }
@@ -434,7 +436,7 @@ class AlarmScheduler {
   Future<void> scheduleTest({
     required Duration after,
     required AlarmKind kind,
-    required bool requireWalk,
+    required DismissMission mission,
     required int requiredSteps,
     required AlarmSound sound,
     required AppLocalizations l10n,
@@ -447,7 +449,7 @@ class AlarmScheduler {
         fireTime: fire,
         deadline: fire.add(const Duration(minutes: 20)),
         requiredSteps: requiredSteps,
-        requireWalk: requireWalk,
+        mission: mission,
       ),
       sound,
       l10n,
@@ -471,7 +473,7 @@ class AlarmScheduler {
     required DateTime fireTime,
     required DateTime deadline,
     required int requiredSteps,
-    required bool requireWalk,
+    required DismissMission mission,
     required AlarmSound sound,
     required AppLocalizations l10n,
   }) async {
@@ -482,7 +484,7 @@ class AlarmScheduler {
         fireTime: fireTime,
         deadline: deadline,
         requiredSteps: requiredSteps,
-        requireWalk: requireWalk,
+        mission: mission,
       ),
       sound,
       l10n,
@@ -514,9 +516,9 @@ class AlarmScheduler {
     await _scheduleChain(alarm, sound, l10n);
   }
 
-  /// Walk-to-dismiss alarms open the ring screen when stopped (the system
-  /// snooze would skip the walk, so they snooze from the ring screen
-  /// instead). Plain alarms keep the system snooze button.
+  /// Mission alarms (walk, dhikr, …) open the ring screen when stopped (the
+  /// system snooze would skip the mission, so they snooze from the ring
+  /// screen instead). Plain alarms keep the system snooze button.
   AlarmKitAlarm _kitAlarm(
     PlannedAlarm a,
     AlarmSound sound,
@@ -529,9 +531,10 @@ class AlarmScheduler {
         title: _alarmTitle(a.kind, l10n),
         payload: a.payload,
         sound: sound.iosFileName,
-        openOnStop: a.requireWalk,
-        snooze: a.requireWalk ? null : SnoozeEngine.kFreeSnoozeInterval,
-        stopLabel: a.requireWalk ? l10n.paRingWalkToStop : l10n.paRingDismiss,
+        openOnStop: a.mission.opensApp,
+        stopIcon: _stopIcon(a.mission),
+        snooze: a.mission.opensApp ? null : SnoozeEngine.kFreeSnoozeInterval,
+        stopLabel: _stopLabel(a.mission, l10n),
         snoozeLabel: l10n.paRingSnooze,
       );
 
@@ -552,6 +555,21 @@ class AlarmScheduler {
         stopLabel: l10n.paRingDismiss,
         snoozeLabel: l10n.paRingSnooze,
       );
+
+  static String _stopLabel(DismissMission m, AppLocalizations l10n) =>
+      switch (m) {
+        DismissMission.none => l10n.paRingDismiss,
+        DismissMission.walk => l10n.paRingWalkToStop,
+        DismissMission.dhikr => l10n.paRingDhikrToStop,
+        DismissMission.sink => l10n.paRingSinkToStop,
+      };
+
+  static String? _stopIcon(DismissMission m) => switch (m) {
+        DismissMission.none => null,
+        DismissMission.walk => 'figure.walk',
+        DismissMission.dhikr => 'hand.tap.fill',
+        DismissMission.sink => 'drop.fill',
+      };
 
   static String _alarmTitle(AlarmKind kind, AppLocalizations l10n) =>
       kind == AlarmKind.tahajjud

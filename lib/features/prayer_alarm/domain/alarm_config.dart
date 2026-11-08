@@ -6,14 +6,27 @@ import 'night_window.dart';
 ///   - [sabah]    → deadline is Shuruq
 enum AlarmKind { tahajjud, sabah }
 
-/// Tahajjud presets, expressed as fractions of the Shariah night plus a free
-/// [custom] slot. See [NightWindow] for the underlying math.
+/// Tahajjud presets: fractions of the Shariah night, or a fixed lead before
+/// Fajr ([beforeFajr40], [beforeFajr20]). See [NightWindow] for the math.
 ///
-/// [lastHalf] (midnight) is retained for resolution/back-compat but is no
-/// longer offered as a preset — for most people midnight is before they sleep
-/// (SPEC revision). The custom slot still reaches back to the half-night
-/// boundary for advanced users.
-enum TahajjudPreset { lastHalf, lastThird, lastSixth, custom }
+/// [lastHalf] (midnight) and [custom] are retained for resolution/back-compat
+/// of saved configs but are no longer offered — midnight is before most
+/// people sleep, and the fixed before-Fajr slots replaced the custom picker.
+enum TahajjudPreset {
+  lastHalf,
+  lastThird,
+  lastSixth,
+  custom,
+  beforeFajr40,
+  beforeFajr20,
+}
+
+/// How long before Fajr a fixed-lead preset rings; null for the others.
+Duration? tahajjudLeadBeforeFajr(TahajjudPreset preset) => switch (preset) {
+      TahajjudPreset.beforeFajr40 => const Duration(minutes: 40),
+      TahajjudPreset.beforeFajr20 => const Duration(minutes: 20),
+      _ => null,
+    };
 
 /// Resolve a Tahajjud [preset] to a concrete instant in [window], independent
 /// of which presets are *displayed*. Returns null for [TahajjudPreset.custom].
@@ -27,6 +40,9 @@ DateTime? tahajjudPresetTime(TahajjudPreset preset, NightWindow window) {
       return window.lastSixthStart;
     case TahajjudPreset.custom:
       return null;
+    case TahajjudPreset.beforeFajr40:
+    case TahajjudPreset.beforeFajr20:
+      return window.fajrNext.subtract(tahajjudLeadBeforeFajr(preset)!);
   }
 }
 
@@ -62,6 +78,12 @@ const List<TahajjudPresetInfo> kTahajjudPresets = [
   ),
 ];
 
+/// The fixed before-Fajr presets, shown side by side under [kTahajjudPresets].
+const List<TahajjudPreset> kTahajjudBeforeFajrPresets = [
+  TahajjudPreset.beforeFajr40,
+  TahajjudPreset.beforeFajr20,
+];
+
 /// Sabah (Fajr) alarm presets, as minutes before Shuruq. 20 min is also the
 /// hard latest boundary ([NightWindow.sabahLatest]).
 const List<Duration> kSabahPresets = [
@@ -75,6 +97,33 @@ const List<Duration> kSabahPresets = [
 /// (SPEC §5). Configurable via [AlarmConfig.requiredSteps].
 const int kDefaultTahajjudSteps = 25;
 const int kDefaultSabahSteps = 35;
+
+/// What the user must do on the ring screen before the alarm stops.
+///
+/// The index is part of the alarm payload (see `PlannedAlarm.payload`), so
+/// the order is fixed: append new missions at the end, never reorder. Index 1
+/// is [walk] because older payloads stored a plain 0/1 walk flag there.
+enum DismissMission {
+  /// Plain tap-to-dismiss.
+  none,
+
+  /// Walk a number of continuous steps (SPEC §5).
+  walk,
+
+  /// Count a randomly chosen dhikr to its target (see `kDhikrMissions`).
+  dhikr,
+
+  /// Photograph your own sink, then let the water run (iOS 17+ only; see
+  /// `SinkService.isSupported`).
+  sink;
+
+  /// Missions that need the in-app ring screen (no system snooze, the stop
+  /// button opens the app).
+  bool get opensApp => this != DismissMission.none;
+
+  static DismissMission fromIndex(int? i) =>
+      (i != null && i >= 0 && i < values.length) ? values[i] : none;
+}
 
 /// All weekdays (Mon=1 … Sun=7), i.e. "every day" — the default recurrence.
 const Set<int> kEveryDay = {1, 2, 3, 4, 5, 6, 7};
@@ -91,17 +140,19 @@ class AlarmConfig {
     this.sabahBeforeShuruq,
     this.requiredSteps,
     this.days = kEveryDay,
-    this.requireWalk = true,
+    this.mission = DismissMission.none,
   });
 
   final AlarmKind kind;
   final bool enabled;
 
-  /// Whether dismissing this alarm requires walking [effectiveRequiredSteps]
-  /// continuous steps (SPEC §5). When false the ring screen offers a plain
-  /// tap-to-dismiss button — for people who get up reliably and just want a
-  /// normal alarm. Escalation/snooze still apply.
-  final bool requireWalk;
+  /// What stops this alarm. [DismissMission.none] is a plain tap-to-dismiss
+  /// button — for people who get up reliably and just want a normal alarm.
+  /// Escalation/snooze still apply to every mission.
+  final DismissMission mission;
+
+  /// Whether dismissing requires walking [effectiveRequiredSteps] steps.
+  bool get requireWalk => mission == DismissMission.walk;
 
   /// Weekdays this alarm repeats on (Mon=1 … Sun=7), keyed off the day the
   /// alarm *fires* (the morning you wake). [kEveryDay] means every day. An
@@ -162,7 +213,7 @@ class AlarmConfig {
     Duration? sabahBeforeShuruq,
     int? requiredSteps,
     Set<int>? days,
-    bool? requireWalk,
+    DismissMission? mission,
   }) {
     return AlarmConfig(
       kind: kind,
@@ -172,7 +223,7 @@ class AlarmConfig {
       sabahBeforeShuruq: sabahBeforeShuruq ?? this.sabahBeforeShuruq,
       requiredSteps: requiredSteps ?? this.requiredSteps,
       days: days ?? this.days,
-      requireWalk: requireWalk ?? this.requireWalk,
+      mission: mission ?? this.mission,
     );
   }
 }

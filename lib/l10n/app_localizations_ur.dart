@@ -627,6 +627,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return 'فجر سے $minutes منٹ پہلے';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'فجر $fajr';
+  }
+
+  @override
   String get paSaved => 'آپ کی الارم کی ترتیبات محفوظ ہو گئیں۔';
 
   @override
@@ -800,6 +810,39 @@ class AppLocalizationsUr extends AppLocalizations {
   String get paAlarmSound => 'الارم کی آواز';
 
   @override
+  String get paSoundClassic => 'کلاسک';
+
+  @override
+  String get paSoundChime => 'گھنٹی';
+
+  @override
+  String get paSoundPulse => 'نبض';
+
+  @override
+  String get paSoundMarimba => 'ماریمبا';
+
+  @override
+  String get paSoundDigital => 'ڈیجیٹل';
+
+  @override
+  String get paSoundKalimba => 'کالمبا';
+
+  @override
+  String get paSoundHarp => 'ہارپ';
+
+  @override
+  String get paSoundBirdsong => 'پرندوں کی چہچہاہٹ';
+
+  @override
+  String get paSoundGentle => 'نرم بیداری';
+
+  @override
+  String get paSoundRipple => 'لہر';
+
+  @override
+  String get paSoundLoud => 'تیز';
+
+  @override
   String get paGaitUnavailable => 'قدم معلوم نہیں ہو رہے — دستی بند کریں';
 
   @override
@@ -918,4 +961,271 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'محفوظ ہو گیا۔ خاموش موڈ میں بجنے کے لیے سیٹنگز میں Digital Minaret کو الارم کی اجازت دیں۔';
+
+  @override
+  String get paEdit => 'ترمیم';
+
+  @override
+  String get paAutoSave => 'تبدیلیاں خود بخود محفوظ ہو جاتی ہیں';
+
+  @override
+  String get paNoPrayersPicked => 'کوئی نماز منتخب نہیں';
+
+  @override
+  String get paRingDhikrToStop => 'بند کرنے کے لیے ذکر کریں';
+
+  @override
+  String get paDhikrTapHint => 'ہر بار ذکر کہتے ہوئے اسکرین چھوئیں';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'جلدی نہیں · ہر 10 سیکنڈ میں زیادہ سے زیادہ $count';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'بہت تیز، گنتی صفر سے شروع ہو گئی۔ ہر بار چھوتے ہوئے ذکر کہیں۔';
+
+  @override
+  String get paDhikrDoneTitle => 'اللہ قبول فرمائے';
+
+  @override
+  String get paDhikrDoneBody => 'الارم بند ہو گیا۔ نماز مبارک ہو۔';
+
+  @override
+  String get paDhikrQurbTitle => 'یہ کاؤنٹر Qurb سے ہے';
+
+  @override
+  String get paDhikrQurbBody => 'روزانہ اذکار اور اہداف کے لیے Qurb آزمائیں۔';
+
+  @override
+  String get paDhikrQurbButton => 'حاصل کریں';
+
+  @override
+  String get paDhikrClose => 'بند کریں';
+
+  @override
+  String get paMissionTitle => 'الارم کیسے بند ہو؟';
+
+  @override
+  String get paMissionNone => 'عام';
+
+  @override
+  String get paMissionNoneSub => 'چھو کر بند کریں، اسنوز کے ساتھ';
+
+  @override
+  String get paMissionWalk => 'چلنا';
+
+  @override
+  String get paMissionDhikr => 'ذکر';
+
+  @override
+  String get paMissionDhikrSub => 'ہر بار ایک بے ترتیب ذکر گنیں (33 تا 129)';
+
+  @override
+  String get paMissionSink => 'سنک';
+
+  @override
+  String get paMissionSinkSub => 'بہتے پانی کے ساتھ اپنے سنک کی تصویر';
+
+  @override
+  String get paMissionSoon => 'جلد آ رہا ہے';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'اللہ پاک ہے اپنی حمد کے ساتھ، اللہ پاک ہے جو عظمت والا ہے۔';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'تیرے سوا کوئی معبود نہیں، تو پاک ہے؛ بے شک میں ظالموں میں سے تھا۔ (الانبیاء 87)';
+
+  @override
+  String get paDhikrMeaning3 => 'اللہ کے سوا کوئی معبود نہیں۔';
+
+  @override
+  String get paDhikrMeaning4 => 'اے اللہ، ہمارے سردار محمد پر درود بھیج۔';
+
+  @override
+  String get paDhikrMeaning5 => 'میں اللہ سے مغفرت مانگتا ہوں۔';
+
+  @override
+  String get paDhikrMeaning6 => 'اللہ ہر عیب سے پاک ہے۔';
+
+  @override
+  String get paDhikrMeaning7 => 'تمام تعریفیں اللہ کے لیے ہیں۔';
+
+  @override
+  String get paDhikrMeaning8 => 'اللہ سب سے بڑا ہے۔';
+
+  @override
+  String get paDhikrMeaning9 => 'اے لطف و کرم والے اللہ۔';
+
+  @override
+  String get paDhikrMeaning10 => 'نماز نیند سے بہتر ہے۔';
+
+  @override
+  String get paSuggestCardTitle =>
+      'کیا نماز کے لیے اٹھنے کا آپ کے پاس کوئی طریقہ ہے؟';
+
+  @override
+  String get paSuggestCardBody =>
+      'تجویز کریں؛ بہترین خیالات الارم بند کرنے کے نئے طریقے بن سکتے ہیں۔';
+
+  @override
+  String get paSuggestTitle => 'طریقہ تجویز کریں';
+
+  @override
+  String get paSuggestIntro =>
+      'نماز کے لیے اٹھنے میں آپ کی کیا چیز مدد کرتی ہے؟ ہمیں بتائیں۔ جو خیالات بہت سے لوگوں کے کام آئیں وہ الارم بند کرنے کے نئے طریقے بن سکتے ہیں۔';
+
+  @override
+  String get paSuggestKindLabel => 'کس قسم کا طریقہ؟';
+
+  @override
+  String get paSuggestKindTask => 'کوئی کام';
+
+  @override
+  String get paSuggestKindSound => 'کوئی آواز';
+
+  @override
+  String get paSuggestKindHabit => 'کوئی عادت';
+
+  @override
+  String get paSuggestKindOther => 'دیگر';
+
+  @override
+  String get paSuggestMethodLabel => 'آپ کا طریقہ ایک جملے میں';
+
+  @override
+  String get paSuggestMethodHint => 'مثلاً: الارم بند کرنے سے پہلے وضو کرنا';
+
+  @override
+  String get paSuggestDetailsLabel => 'یہ کیسے کام کرتا ہے؟ (اختیاری)';
+
+  @override
+  String get paSuggestNameLabel => 'آپ کا نام (اختیاری)';
+
+  @override
+  String get paSuggestSend => 'بھیجنے کے لیے ای میل کھولیں';
+
+  @override
+  String get paSuggestNote =>
+      'آپ کی ای میل ایپ سب کچھ بھرا ہوا کھلے گی؛ بس بھیجیں دبائیں۔';
+
+  @override
+  String get paRingSinkToStop => 'بند کرنے کے لیے سنک پر جائیں';
+
+  @override
+  String get paSinkSetupTitle => 'آپ کا سنک';
+
+  @override
+  String get paSinkSetupIntro =>
+      'جس سنک پر آپ وضو کرتے ہیں اس کی 3 تصویریں لیں۔ الارم بجنے پر آپ اسے دوبارہ تصویر میں لیں گے اور پانی کھولیں گے۔';
+
+  @override
+  String get paSinkShot1 => 'روشنی جلتی ہوئی، سامنے سے';
+
+  @override
+  String get paSinkShot2 => 'ایک قدم ایک طرف سے';
+
+  @override
+  String get paSinkShot3 => 'مدھم روشنی میں، رات کی طرح';
+
+  @override
+  String get paSinkTapToShoot => 'تصویر کے لیے تھپتھپائیں';
+
+  @override
+  String get paSinkPrivacy =>
+      'نل اور بیسن تصویر میں رہیں۔ تصویریں آپ کے فون سے باہر نہیں جاتیں۔';
+
+  @override
+  String get paSinkSave => 'محفوظ کریں';
+
+  @override
+  String get paSinkChange => 'سنک کی تصویریں · تبدیل کریں';
+
+  @override
+  String get paSinkTryTitle => 'الارم سے پہلے آزمائیں';
+
+  @override
+  String get paSinkTryPhoto => 'تصویر آزمائیں';
+
+  @override
+  String get paSinkTryWater => 'پانی کی آواز آزمائیں';
+
+  @override
+  String get paSinkTryMatch => 'یہ آپ کا سنک ہے';
+
+  @override
+  String get paSinkTryNoMatch => 'یہ آپ کے سنک جیسا نہیں لگتا';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'فرق $score · حد $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'پانی کی آواز: $percent%';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'کیمرے کی اجازت بند ہے۔ اسے ترتیبات › Digital Minaret میں کھولیں۔';
+
+  @override
+  String get paSinkMicDenied =>
+      'مائیکروفون کی اجازت بند ہے، اس لیے پانی سنائی نہیں دے سکتا۔ اسے ترتیبات › Digital Minaret میں کھولیں۔';
+
+  @override
+  String get paSinkNotSetUp =>
+      'سنک کی تصویریں نہیں ہیں، اس لیے یہ الارم چھونے سے بند ہوگا۔';
+
+  @override
+  String paSinkStep(int n) {
+    return 'مرحلہ $n از 2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'سنک پر جائیں اور پانی کھولیں';
+
+  @override
+  String get paSinkGoBody => 'پھر محفوظ تصویروں کے زاویے سے سنک کی تصویر لیں۔';
+
+  @override
+  String get paSinkOpenCamera => 'کیمرا کھولیں';
+
+  @override
+  String get paSinkChecking => 'جانچ ہو رہی ہے…';
+
+  @override
+  String get paSinkNoMatch =>
+      'یہ آپ کے سنک جیسا نہیں لگتا۔ محفوظ تصویروں کے زاویے سے دوبارہ کوشش کریں۔';
+
+  @override
+  String get paSinkSkipPhoto =>
+      'تصویر کام نہیں کر رہی؟ پانی والے مرحلے پر جائیں';
+
+  @override
+  String get paSinkRecognized => 'سنک پہچان لیا گیا';
+
+  @override
+  String get paSinkListening => 'بہتے پانی کی آواز سنی جا رہی ہے…';
+
+  @override
+  String get paSinkListeningBody =>
+      'فون کو نل کے قریب رکھیں۔ سنتے وقت الارم خاموش رہتا ہے۔';
+
+  @override
+  String get paSinkNoWater => 'پانی کی آواز نہیں سنی۔ نل تھوڑا اور کھولیں۔';
+
+  @override
+  String get paSinkListenAgain => 'دوبارہ سنیں';
+
+  @override
+  String get paSinkDoneTitle => 'پانی بہہ رہا ہے';
+
+  @override
+  String get paSinkDoneBody =>
+      'الارم بند ہو گیا۔ وضو کریں؛ نماز آپ کی منتظر ہے۔';
 }

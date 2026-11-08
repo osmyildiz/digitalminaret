@@ -1244,6 +1244,18 @@ abstract class AppLocalizations {
   /// **'{minutes} min before sunrise'**
   String paMinutesBeforeSunrise(int minutes);
 
+  /// No description provided for @paMinutesBeforeFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before Fajr'**
+  String paMinutesBeforeFajr(int minutes);
+
+  /// No description provided for @paTahajjudFajrInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr {fajr}'**
+  String paTahajjudFajrInfo(String fajr);
+
   /// No description provided for @paSaved.
   ///
   /// In en, this message translates to:
@@ -1538,6 +1550,72 @@ abstract class AppLocalizations {
   /// **'Alarm sound'**
   String get paAlarmSound;
 
+  /// No description provided for @paSoundClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get paSoundClassic;
+
+  /// No description provided for @paSoundChime.
+  ///
+  /// In en, this message translates to:
+  /// **'Chime'**
+  String get paSoundChime;
+
+  /// No description provided for @paSoundPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse'**
+  String get paSoundPulse;
+
+  /// No description provided for @paSoundMarimba.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba'**
+  String get paSoundMarimba;
+
+  /// No description provided for @paSoundDigital.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital'**
+  String get paSoundDigital;
+
+  /// No description provided for @paSoundKalimba.
+  ///
+  /// In en, this message translates to:
+  /// **'Kalimba'**
+  String get paSoundKalimba;
+
+  /// No description provided for @paSoundHarp.
+  ///
+  /// In en, this message translates to:
+  /// **'Harp'**
+  String get paSoundHarp;
+
+  /// No description provided for @paSoundBirdsong.
+  ///
+  /// In en, this message translates to:
+  /// **'Birdsong'**
+  String get paSoundBirdsong;
+
+  /// No description provided for @paSoundGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle rise'**
+  String get paSoundGentle;
+
+  /// No description provided for @paSoundRipple.
+  ///
+  /// In en, this message translates to:
+  /// **'Ripple'**
+  String get paSoundRipple;
+
+  /// No description provided for @paSoundLoud.
+  ///
+  /// In en, this message translates to:
+  /// **'Loud'**
+  String get paSoundLoud;
+
   /// No description provided for @paGaitUnavailable.
   ///
   /// In en, this message translates to:
@@ -1741,6 +1819,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings.'**
   String get paAlarmKitDenied;
+
+  /// No description provided for @paEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get paEdit;
+
+  /// No description provided for @paAutoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are saved automatically'**
+  String get paAutoSave;
+
+  /// No description provided for @paNoPrayersPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'No prayers picked'**
+  String get paNoPrayersPicked;
+
+  /// No description provided for @paRingDhikrToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Count dhikr to stop'**
+  String get paRingDhikrToStop;
+
+  /// No description provided for @paDhikrTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the screen each time you say it'**
+  String get paDhikrTapHint;
+
+  /// No description provided for @paDhikrPace.
+  ///
+  /// In en, this message translates to:
+  /// **'No rushing · at most {count} every 10 seconds'**
+  String paDhikrPace(int count);
+
+  /// No description provided for @paDhikrTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Too fast, so the count was reset. Say the dhikr with each tap.'**
+  String get paDhikrTooFast;
+
+  /// No description provided for @paDhikrDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept it'**
+  String get paDhikrDoneTitle;
+
+  /// No description provided for @paDhikrDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm is off. Have a blessed prayer.'**
+  String get paDhikrDoneBody;
+
+  /// No description provided for @paDhikrQurbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This counter comes from Qurb'**
+  String get paDhikrQurbTitle;
+
+  /// No description provided for @paDhikrQurbBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Qurb for your daily dhikr and goals.'**
+  String get paDhikrQurbBody;
+
+  /// No description provided for @paDhikrQurbButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get'**
+  String get paDhikrQurbButton;
+
+  /// No description provided for @paDhikrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get paDhikrClose;
+
+  /// No description provided for @paMissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should it stop?'**
+  String get paMissionTitle;
+
+  /// No description provided for @paMissionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get paMissionNone;
+
+  /// No description provided for @paMissionNoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to stop, snooze on'**
+  String get paMissionNoneSub;
+
+  /// No description provided for @paMissionWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get paMissionWalk;
+
+  /// No description provided for @paMissionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get paMissionDhikr;
+
+  /// No description provided for @paMissionDhikrSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Count a random dhikr each time (33–129)'**
+  String get paMissionDhikrSub;
+
+  /// No description provided for @paMissionSink.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink'**
+  String get paMissionSink;
+
+  /// No description provided for @paMissionSinkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo of your sink with the water running'**
+  String get paMissionSinkSub;
+
+  /// No description provided for @paMissionSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get paMissionSoon;
+
+  /// No description provided for @paDhikrMeaning1.
+  ///
+  /// In en, this message translates to:
+  /// **'Glory be to Allah and praise be to Him; glory be to Allah, the Most Great.'**
+  String get paDhikrMeaning1;
+
+  /// No description provided for @paDhikrMeaning2.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no god but You, glory be to You; truly I have been among the wrongdoers. (Al-Anbiya 87)'**
+  String get paDhikrMeaning2;
+
+  /// No description provided for @paDhikrMeaning3.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no god but Allah.'**
+  String get paDhikrMeaning3;
+
+  /// No description provided for @paDhikrMeaning4.
+  ///
+  /// In en, this message translates to:
+  /// **'O Allah, send blessings upon our master Muhammad.'**
+  String get paDhikrMeaning4;
+
+  /// No description provided for @paDhikrMeaning5.
+  ///
+  /// In en, this message translates to:
+  /// **'I seek Allah\'s forgiveness.'**
+  String get paDhikrMeaning5;
+
+  /// No description provided for @paDhikrMeaning6.
+  ///
+  /// In en, this message translates to:
+  /// **'Glory be to Allah, free of every imperfection.'**
+  String get paDhikrMeaning6;
+
+  /// No description provided for @paDhikrMeaning7.
+  ///
+  /// In en, this message translates to:
+  /// **'All praise belongs to Allah.'**
+  String get paDhikrMeaning7;
+
+  /// No description provided for @paDhikrMeaning8.
+  ///
+  /// In en, this message translates to:
+  /// **'Allah is the Greatest.'**
+  String get paDhikrMeaning8;
+
+  /// No description provided for @paDhikrMeaning9.
+  ///
+  /// In en, this message translates to:
+  /// **'O Allah, the Most Subtle and Kind.'**
+  String get paDhikrMeaning9;
+
+  /// No description provided for @paDhikrMeaning10.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer is better than sleep.'**
+  String get paDhikrMeaning10;
+
+  /// No description provided for @paSuggestCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a way to wake up for prayer?'**
+  String get paSuggestCardTitle;
+
+  /// No description provided for @paSuggestCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest it. The best ideas may become new ways to stop the alarm.'**
+  String get paSuggestCardBody;
+
+  /// No description provided for @paSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a method'**
+  String get paSuggestTitle;
+
+  /// No description provided for @paSuggestIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What helps you get up for prayer? Share it with us. Ideas that work for many people may become new ways to stop the alarm.'**
+  String get paSuggestIntro;
+
+  /// No description provided for @paSuggestKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of method?'**
+  String get paSuggestKindLabel;
+
+  /// No description provided for @paSuggestKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'A task'**
+  String get paSuggestKindTask;
+
+  /// No description provided for @paSuggestKindSound.
+  ///
+  /// In en, this message translates to:
+  /// **'A sound'**
+  String get paSuggestKindSound;
+
+  /// No description provided for @paSuggestKindHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'A habit'**
+  String get paSuggestKindHabit;
+
+  /// No description provided for @paSuggestKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get paSuggestKindOther;
+
+  /// No description provided for @paSuggestMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your method in one line'**
+  String get paSuggestMethodLabel;
+
+  /// No description provided for @paSuggestMethodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Make wudu before stopping the alarm'**
+  String get paSuggestMethodHint;
+
+  /// No description provided for @paSuggestDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How does it work? (optional)'**
+  String get paSuggestDetailsLabel;
+
+  /// No description provided for @paSuggestNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name (optional)'**
+  String get paSuggestNameLabel;
+
+  /// No description provided for @paSuggestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Open mail to send'**
+  String get paSuggestSend;
+
+  /// No description provided for @paSuggestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mail app opens with everything filled in; just tap Send.'**
+  String get paSuggestNote;
+
+  /// No description provided for @paRingSinkToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the sink to stop'**
+  String get paRingSinkToStop;
+
+  /// No description provided for @paSinkSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sink'**
+  String get paSinkSetupTitle;
+
+  /// No description provided for @paSinkSetupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Take 3 photos of the sink where you make wudu. When the alarm rings, you\'ll photograph it again and let the water run.'**
+  String get paSinkSetupIntro;
+
+  /// No description provided for @paSinkShot1.
+  ///
+  /// In en, this message translates to:
+  /// **'Light on, from the front'**
+  String get paSinkShot1;
+
+  /// No description provided for @paSinkShot2.
+  ///
+  /// In en, this message translates to:
+  /// **'One step to the side'**
+  String get paSinkShot2;
+
+  /// No description provided for @paSinkShot3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dim light, as at night'**
+  String get paSinkShot3;
+
+  /// No description provided for @paSinkTapToShoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to take'**
+  String get paSinkTapToShoot;
+
+  /// No description provided for @paSinkPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the faucet and basin in view. The photos never leave your phone.'**
+  String get paSinkPrivacy;
+
+  /// No description provided for @paSinkSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get paSinkSave;
+
+  /// No description provided for @paSinkChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink photos · Change'**
+  String get paSinkChange;
+
+  /// No description provided for @paSinkTryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it before the alarm'**
+  String get paSinkTryTitle;
+
+  /// No description provided for @paSinkTryPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a photo'**
+  String get paSinkTryPhoto;
+
+  /// No description provided for @paSinkTryWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the water'**
+  String get paSinkTryWater;
+
+  /// No description provided for @paSinkTryMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your sink'**
+  String get paSinkTryMatch;
+
+  /// No description provided for @paSinkTryNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like your sink'**
+  String get paSinkTryNoMatch;
+
+  /// No description provided for @paSinkScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference {score} · limit {limit}'**
+  String paSinkScore(String score, String limit);
+
+  /// No description provided for @paSinkWaterLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Water sound: {percent}%'**
+  String paSinkWaterLevel(int percent);
+
+  /// No description provided for @paSinkCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Turn it on in Settings › Digital Minaret.'**
+  String get paSinkCameraDenied;
+
+  /// No description provided for @paSinkMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is off, so the water can\'t be heard. Turn it on in Settings › Digital Minaret.'**
+  String get paSinkMicDenied;
+
+  /// No description provided for @paSinkNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink photos are missing, so this alarm stops with a tap.'**
+  String get paSinkNotSetUp;
+
+  /// No description provided for @paSinkStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of 2'**
+  String paSinkStep(int n);
+
+  /// No description provided for @paSinkGoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the sink and turn on the water'**
+  String get paSinkGoTitle;
+
+  /// No description provided for @paSinkGoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Then photograph the sink from the angle of your saved photos.'**
+  String get paSinkGoBody;
+
+  /// No description provided for @paSinkOpenCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open camera'**
+  String get paSinkOpenCamera;
+
+  /// No description provided for @paSinkChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get paSinkChecking;
+
+  /// No description provided for @paSinkNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like your sink. Try again from the angle of your saved photos.'**
+  String get paSinkNoMatch;
+
+  /// No description provided for @paSinkSkipPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not working? Go to the water step'**
+  String get paSinkSkipPhoto;
+
+  /// No description provided for @paSinkRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink recognized'**
+  String get paSinkRecognized;
+
+  /// No description provided for @paSinkListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening for running water…'**
+  String get paSinkListening;
+
+  /// No description provided for @paSinkListeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone near the faucet. The alarm is quiet while it listens.'**
+  String get paSinkListeningBody;
+
+  /// No description provided for @paSinkNoWater.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t hear water. Open the faucet a little more.'**
+  String get paSinkNoWater;
+
+  /// No description provided for @paSinkListenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen again'**
+  String get paSinkListenAgain;
+
+  /// No description provided for @paSinkDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The water is running'**
+  String get paSinkDoneTitle;
+
+  /// No description provided for @paSinkDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm is off. Make your wudu; the prayer is waiting.'**
+  String get paSinkDoneBody;
 }
 
 class _AppLocalizationsDelegate

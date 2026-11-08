@@ -254,7 +254,7 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
           kind: launch.kind,
           deadline: launch.deadline,
           requiredSteps: launch.requiredSteps,
-          requireWalk: launch.requireWalk,
+          mission: launch.mission,
           soundAsset: sound.assetPath,
           gaitSource: GravityDeviationGaitSource(),
           snoozeEngine:
@@ -263,6 +263,9 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
             await _alarmScheduler.cancelRinging(launch.id);
             navigator.maybePop();
           },
+          // Dhikr finished: silence the system alarm but keep the screen up
+          // for the completion card.
+          onSilenced: () => _alarmScheduler.cancelRinging(launch.id),
           onSnoozed: (next) async {
             final l10n = _alarmL10n;
             await _alarmScheduler.cancelRinging(launch.id);
@@ -272,7 +275,7 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
                 fireTime: next,
                 deadline: launch.deadline,
                 requiredSteps: launch.requiredSteps,
-                requireWalk: launch.requireWalk,
+                mission: launch.mission,
                 sound: sound,
                 l10n: l10n,
               );

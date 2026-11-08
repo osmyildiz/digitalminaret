@@ -285,6 +285,22 @@
       }
     }
   },
+  "paMinutesBeforeFajr": "{minutes} min before Fajr",
+  "@paMinutesBeforeFajr": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "paTahajjudFajrInfo": "Fajr {fajr}",
+  "@paTahajjudFajrInfo": {
+    "placeholders": {
+      "fajr": {
+        "type": "String"
+      }
+    }
+  },
   "paSaved": "Your alarm settings are saved.",
   "paSave": "Save",
   "paClampedNotice": "Your time was adjusted to the allowed range: {time}",
@@ -365,6 +381,17 @@
   "paDemoIn1m": "In 1 min",
   "paDemoScheduled": "Test alarm set. Lock your screen — it will ring shortly.",
   "paAlarmSound": "Alarm sound",
+  "paSoundClassic": "Classic",
+  "paSoundChime": "Chime",
+  "paSoundPulse": "Pulse",
+  "paSoundMarimba": "Marimba",
+  "paSoundDigital": "Digital",
+  "paSoundKalimba": "Kalimba",
+  "paSoundHarp": "Harp",
+  "paSoundBirdsong": "Birdsong",
+  "paSoundGentle": "Gentle rise",
+  "paSoundRipple": "Ripple",
+  "paSoundLoud": "Loud",
   "paGaitUnavailable": "Steps can't be detected — dismiss manually",
   "premium": "Premium",
   "premiumSubtitle": "Support the app — all features stay free for everyone.",
@@ -429,5 +456,117 @@
       }
     }
   },
-  "paAlarmKitDenied": "Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings."
+  "paAlarmKitDenied": "Saved. To ring in Silent mode, allow Alarms for Digital Minaret in Settings.",
+  "paEdit": "Edit",
+  "paAutoSave": "Changes are saved automatically",
+  "paNoPrayersPicked": "No prayers picked",
+  "paRingDhikrToStop": "Count dhikr to stop",
+  "paDhikrTapHint": "Tap the screen each time you say it",
+  "paDhikrPace": "No rushing · at most {count} every 10 seconds",
+  "@paDhikrPace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paDhikrTooFast": "Too fast, so the count was reset. Say the dhikr with each tap.",
+  "paDhikrDoneTitle": "May Allah accept it",
+  "paDhikrDoneBody": "The alarm is off. Have a blessed prayer.",
+  "paDhikrQurbTitle": "This counter comes from Qurb",
+  "paDhikrQurbBody": "Try Qurb for your daily dhikr and goals.",
+  "paDhikrQurbButton": "Get",
+  "paDhikrClose": "Close",
+  "paMissionTitle": "How should it stop?",
+  "paMissionNone": "Normal",
+  "paMissionNoneSub": "Tap to stop, snooze on",
+  "paMissionWalk": "Walk",
+  "paMissionDhikr": "Dhikr",
+  "paMissionDhikrSub": "Count a random dhikr each time (33–129)",
+  "paMissionSink": "Sink",
+  "paMissionSinkSub": "A photo of your sink with the water running",
+  "paMissionSoon": "Soon",
+  "paDhikrMeaning1": "Glory be to Allah and praise be to Him; glory be to Allah, the Most Great.",
+  "paDhikrMeaning2": "There is no god but You, glory be to You; truly I have been among the wrongdoers. (Al-Anbiya 87)",
+  "paDhikrMeaning3": "There is no god but Allah.",
+  "paDhikrMeaning4": "O Allah, send blessings upon our master Muhammad.",
+  "paDhikrMeaning5": "I seek Allah's forgiveness.",
+  "paDhikrMeaning6": "Glory be to Allah, free of every imperfection.",
+  "paDhikrMeaning7": "All praise belongs to Allah.",
+  "paDhikrMeaning8": "Allah is the Greatest.",
+  "paDhikrMeaning9": "O Allah, the Most Subtle and Kind.",
+  "paDhikrMeaning10": "Prayer is better than sleep.",
+  "paSuggestCardTitle": "Have a way to wake up for prayer?",
+  "paSuggestCardBody": "Suggest it. The best ideas may become new ways to stop the alarm.",
+  "paSuggestTitle": "Suggest a method",
+  "paSuggestIntro": "What helps you get up for prayer? Share it with us. Ideas that work for many people may become new ways to stop the alarm.",
+  "paSuggestKindLabel": "What kind of method?",
+  "paSuggestKindTask": "A task",
+  "paSuggestKindSound": "A sound",
+  "paSuggestKindHabit": "A habit",
+  "paSuggestKindOther": "Other",
+  "paSuggestMethodLabel": "Your method in one line",
+  "paSuggestMethodHint": "e.g. Make wudu before stopping the alarm",
+  "paSuggestDetailsLabel": "How does it work? (optional)",
+  "paSuggestNameLabel": "Your name (optional)",
+  "paSuggestSend": "Open mail to send",
+  "paSuggestNote": "Your mail app opens with everything filled in; just tap Send.",
+  "paRingSinkToStop": "Go to the sink to stop",
+  "paSinkSetupTitle": "Your sink",
+  "paSinkSetupIntro": "Take 3 photos of the sink where you make wudu. When the alarm rings, you'll photograph it again and let the water run.",
+  "paSinkShot1": "Light on, from the front",
+  "paSinkShot2": "One step to the side",
+  "paSinkShot3": "Dim light, as at night",
+  "paSinkTapToShoot": "Tap to take",
+  "paSinkPrivacy": "Keep the faucet and basin in view. The photos never leave your phone.",
+  "paSinkSave": "Save",
+  "paSinkChange": "Sink photos · Change",
+  "paSinkTryTitle": "Try it before the alarm",
+  "paSinkTryPhoto": "Try a photo",
+  "paSinkTryWater": "Try the water",
+  "paSinkTryMatch": "That's your sink",
+  "paSinkTryNoMatch": "That doesn't look like your sink",
+  "paSinkScore": "Difference {score} · limit {limit}",
+  "@paSinkScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "paSinkWaterLevel": "Water sound: {percent}%",
+  "@paSinkWaterLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "paSinkCameraDenied": "Camera access is off. Turn it on in Settings › Digital Minaret.",
+  "paSinkMicDenied": "Microphone access is off, so the water can't be heard. Turn it on in Settings › Digital Minaret.",
+  "paSinkNotSetUp": "Sink photos are missing, so this alarm stops with a tap.",
+  "paSinkStep": "Step {n} of 2",
+  "@paSinkStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "paSinkGoTitle": "Go to the sink and turn on the water",
+  "paSinkGoBody": "Then photograph the sink from the angle of your saved photos.",
+  "paSinkOpenCamera": "Open camera",
+  "paSinkChecking": "Checking…",
+  "paSinkNoMatch": "This doesn't look like your sink. Try again from the angle of your saved photos.",
+  "paSinkSkipPhoto": "Photo not working? Go to the water step",
+  "paSinkRecognized": "Sink recognized",
+  "paSinkListening": "Listening for running water…",
+  "paSinkListeningBody": "Hold the phone near the faucet. The alarm is quiet while it listens.",
+  "paSinkNoWater": "I couldn't hear water. Open the faucet a little more.",
+  "paSinkListenAgain": "Listen again",
+  "paSinkDoneTitle": "The water is running",
+  "paSinkDoneBody": "The alarm is off. Make your wudu; the prayer is waiting."
 }

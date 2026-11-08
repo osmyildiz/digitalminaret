@@ -14,6 +14,7 @@ class AlarmKitAlarm {
     required this.stopLabel,
     this.sound,
     this.openOnStop = false,
+    this.stopIcon,
     this.snooze,
     this.snoozeLabel = '',
   });
@@ -33,8 +34,11 @@ class AlarmKitAlarm {
   /// the system alarm tone.
   final String? sound;
 
-  /// Stopping the alarm opens the app's ring screen (walk-to-dismiss alarms).
+  /// Stopping the alarm opens the app's ring screen (mission alarms).
   final bool openOnStop;
+
+  /// SF Symbol for the system stop button; null = the platform default.
+  final String? stopIcon;
 
   /// System snooze length; null = no snooze button on the system alarm.
   final Duration? snooze;
@@ -49,6 +53,7 @@ class AlarmKitAlarm {
         'payload': payload,
         'sound': sound,
         'openOnStop': openOnStop,
+        'stopIcon': stopIcon,
         'snoozeSeconds': snooze?.inSeconds ?? 0,
         'stopLabel': stopLabel,
         'snoozeLabel': snoozeLabel,

@@ -613,6 +613,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return 'ファジュルの$minutes分前';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'ファジュル $fajr';
+  }
+
+  @override
   String get paSaved => 'アラーム設定を保存しました。';
 
   @override
@@ -772,6 +782,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paAlarmSound => 'アラーム音';
 
   @override
+  String get paSoundClassic => 'クラシック';
+
+  @override
+  String get paSoundChime => 'チャイム';
+
+  @override
+  String get paSoundPulse => 'パルス';
+
+  @override
+  String get paSoundMarimba => 'マリンバ';
+
+  @override
+  String get paSoundDigital => 'デジタル';
+
+  @override
+  String get paSoundKalimba => 'カリンバ';
+
+  @override
+  String get paSoundHarp => 'ハープ';
+
+  @override
+  String get paSoundBirdsong => '鳥のさえずり';
+
+  @override
+  String get paSoundGentle => 'やさしい目覚め';
+
+  @override
+  String get paSoundRipple => 'さざなみ';
+
+  @override
+  String get paSoundLoud => '大音量';
+
+  @override
   String get paGaitUnavailable => '歩数を検出できません — 手動で停止';
 
   @override
@@ -886,4 +929,259 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       '保存しました。消音モードでも鳴らすには、設定でDigital Minaretのアラームを許可してください。';
+
+  @override
+  String get paEdit => '編集';
+
+  @override
+  String get paAutoSave => '変更は自動で保存されます';
+
+  @override
+  String get paNoPrayersPicked => '礼拝が選ばれていません';
+
+  @override
+  String get paRingDhikrToStop => 'ズィクルで停止';
+
+  @override
+  String get paDhikrTapHint => '唱えるたびに画面をタップ';
+
+  @override
+  String paDhikrPace(int count) {
+    return '急がずに · 10秒に最大$count回';
+  }
+
+  @override
+  String get paDhikrTooFast => '速すぎます。カウントをリセットしました。タップごとにズィクルを唱えてください。';
+
+  @override
+  String get paDhikrDoneTitle => 'アッラーが受け入れてくださいますように';
+
+  @override
+  String get paDhikrDoneBody => 'アラームを止めました。良い礼拝を。';
+
+  @override
+  String get paDhikrQurbTitle => 'このカウンターはQurbから';
+
+  @override
+  String get paDhikrQurbBody => '毎日のズィクルと目標にはQurbをお試しください。';
+
+  @override
+  String get paDhikrQurbButton => '入手';
+
+  @override
+  String get paDhikrClose => '閉じる';
+
+  @override
+  String get paMissionTitle => '止め方';
+
+  @override
+  String get paMissionNone => '通常';
+
+  @override
+  String get paMissionNoneSub => 'タップで停止・スヌーズあり';
+
+  @override
+  String get paMissionWalk => '歩く';
+
+  @override
+  String get paMissionDhikr => 'ズィクル';
+
+  @override
+  String get paMissionDhikrSub => '毎回ランダムなズィクルを数える（33〜129回）';
+
+  @override
+  String get paMissionSink => '洗面台';
+
+  @override
+  String get paMissionSinkSub => '水を出した洗面台の写真で停止';
+
+  @override
+  String get paMissionSoon => '近日公開';
+
+  @override
+  String get paDhikrMeaning1 => 'アッラーに讃美と称賛あれ。偉大なるアッラーに讃美あれ。';
+
+  @override
+  String get paDhikrMeaning2 => 'あなたのほかに神はなく、あなたに讃美あれ。まことに私は不義の者でした。（預言者章87節）';
+
+  @override
+  String get paDhikrMeaning3 => 'アッラーのほかに神はなし。';
+
+  @override
+  String get paDhikrMeaning4 => 'アッラーよ、我らの主ムハンマドに祝福を。';
+
+  @override
+  String get paDhikrMeaning5 => 'アッラーに赦しを請います。';
+
+  @override
+  String get paDhikrMeaning6 => 'アッラーはあらゆる欠点から清らかなり。';
+
+  @override
+  String get paDhikrMeaning7 => 'アッラーに称賛あれ。';
+
+  @override
+  String get paDhikrMeaning8 => 'アッラーは偉大なり。';
+
+  @override
+  String get paDhikrMeaning9 => 'おお、慈しみ深きアッラーよ。';
+
+  @override
+  String get paDhikrMeaning10 => '礼拝は睡眠に勝る。';
+
+  @override
+  String get paSuggestCardTitle => '礼拝のために起きる方法はありますか？';
+
+  @override
+  String get paSuggestCardBody => 'ぜひ提案してください。良いアイデアはアラームを止める新しい方法になるかもしれません。';
+
+  @override
+  String get paSuggestTitle => '方法を提案';
+
+  @override
+  String get paSuggestIntro =>
+      '礼拝のために起きるのに何が役立っていますか？ぜひ教えてください。多くの人に役立つアイデアは、アラームを止める新しい方法になるかもしれません。';
+
+  @override
+  String get paSuggestKindLabel => 'どんな種類の方法？';
+
+  @override
+  String get paSuggestKindTask => 'タスク';
+
+  @override
+  String get paSuggestKindSound => '音';
+
+  @override
+  String get paSuggestKindHabit => '習慣';
+
+  @override
+  String get paSuggestKindOther => 'その他';
+
+  @override
+  String get paSuggestMethodLabel => 'あなたの方法（一文で）';
+
+  @override
+  String get paSuggestMethodHint => '例：アラームを止める前にウドゥ（清め）をする';
+
+  @override
+  String get paSuggestDetailsLabel => 'どのように機能しますか？（任意）';
+
+  @override
+  String get paSuggestNameLabel => 'お名前（任意）';
+
+  @override
+  String get paSuggestSend => 'メールを開いて送信';
+
+  @override
+  String get paSuggestNote => 'すべて入力済みでメールアプリが開きます。送信をタップするだけです。';
+
+  @override
+  String get paRingSinkToStop => '止めるには洗面台へ';
+
+  @override
+  String get paSinkSetupTitle => 'あなたの洗面台';
+
+  @override
+  String get paSinkSetupIntro =>
+      'ウドゥ（清め）をする洗面台の写真を3枚撮ってください。アラームが鳴ったら、もう一度撮影して水を流します。';
+
+  @override
+  String get paSinkShot1 => '明かりをつけて正面から';
+
+  @override
+  String get paSinkShot2 => '一歩横から';
+
+  @override
+  String get paSinkShot3 => '夜のような薄暗い明かりで';
+
+  @override
+  String get paSinkTapToShoot => 'タップして撮影';
+
+  @override
+  String get paSinkPrivacy => '蛇口と洗面ボウルが写るようにしてください。写真がスマートフォンの外に出ることはありません。';
+
+  @override
+  String get paSinkSave => '保存';
+
+  @override
+  String get paSinkChange => '洗面台の写真 · 変更';
+
+  @override
+  String get paSinkTryTitle => 'アラームの前に試す';
+
+  @override
+  String get paSinkTryPhoto => '写真を試す';
+
+  @override
+  String get paSinkTryWater => '水の音を試す';
+
+  @override
+  String get paSinkTryMatch => 'あなたの洗面台です';
+
+  @override
+  String get paSinkTryNoMatch => 'あなたの洗面台ではないようです';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return '差 $score · 上限 $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return '水の音: $percent%';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'カメラへのアクセスがオフです。設定 › Digital Minaret でオンにしてください。';
+
+  @override
+  String get paSinkMicDenied =>
+      'マイクへのアクセスがオフのため水の音を聞き取れません。設定 › Digital Minaret でオンにしてください。';
+
+  @override
+  String get paSinkNotSetUp => '洗面台の写真がないため、このアラームはタップで止まります。';
+
+  @override
+  String paSinkStep(int n) {
+    return 'ステップ $n/2';
+  }
+
+  @override
+  String get paSinkGoTitle => '洗面台へ行き、水を出してください';
+
+  @override
+  String get paSinkGoBody => '保存した写真と同じ角度で洗面台を撮影してください。';
+
+  @override
+  String get paSinkOpenCamera => 'カメラを開く';
+
+  @override
+  String get paSinkChecking => '確認中…';
+
+  @override
+  String get paSinkNoMatch => 'あなたの洗面台ではないようです。保存した写真の角度でもう一度試してください。';
+
+  @override
+  String get paSinkSkipPhoto => '写真がうまくいかない？水のステップへ';
+
+  @override
+  String get paSinkRecognized => '洗面台を確認しました';
+
+  @override
+  String get paSinkListening => '流れる水の音を聞いています…';
+
+  @override
+  String get paSinkListeningBody => 'スマートフォンを蛇口に近づけてください。聞いている間アラームは止まります。';
+
+  @override
+  String get paSinkNoWater => '水の音が聞こえませんでした。蛇口をもう少し開けてください。';
+
+  @override
+  String get paSinkListenAgain => 'もう一度聞く';
+
+  @override
+  String get paSinkDoneTitle => '水が流れています';
+
+  @override
+  String get paSinkDoneBody => 'アラームを止めました。ウドゥをして、礼拝へ。';
 }

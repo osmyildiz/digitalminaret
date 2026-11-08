@@ -629,6 +629,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return 'Fecirden $minutes dk önce';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'Fecir $fajr';
+  }
+
+  @override
   String get paSaved => 'Alarm ayarların kaydedildi.';
 
   @override
@@ -799,6 +809,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paAlarmSound => 'Alarm sesi';
 
   @override
+  String get paSoundClassic => 'Klasik';
+
+  @override
+  String get paSoundChime => 'Çan';
+
+  @override
+  String get paSoundPulse => 'Nabız';
+
+  @override
+  String get paSoundMarimba => 'Marimba';
+
+  @override
+  String get paSoundDigital => 'Dijital';
+
+  @override
+  String get paSoundKalimba => 'Kalimba';
+
+  @override
+  String get paSoundHarp => 'Arp';
+
+  @override
+  String get paSoundBirdsong => 'Kuş sesi';
+
+  @override
+  String get paSoundGentle => 'Yumuşak uyanış';
+
+  @override
+  String get paSoundRipple => 'Dalga';
+
+  @override
+  String get paSoundLoud => 'Güçlü';
+
+  @override
   String get paGaitUnavailable => 'Adım algılanamıyor — elle kapat';
 
   @override
@@ -917,4 +960,272 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'Kaydedildi. Sessiz modda da çalması için Ayarlar\'dan Digital Minaret\'e Alarmlar izni ver.';
+
+  @override
+  String get paEdit => 'Düzenle';
+
+  @override
+  String get paAutoSave => 'Değişiklikler otomatik kaydedilir';
+
+  @override
+  String get paNoPrayersPicked => 'Vakit seçilmedi';
+
+  @override
+  String get paRingDhikrToStop => 'Kapatmak için zikir çek';
+
+  @override
+  String get paDhikrTapHint => 'Her söyleyişte ekrana dokun';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'Acele yok · 10 saniyede en fazla $count';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'Çok hızlı dokundun, sayaç sıfırlandı. Her dokunuşta zikri söyle.';
+
+  @override
+  String get paDhikrDoneTitle => 'Allah kabul etsin';
+
+  @override
+  String get paDhikrDoneBody => 'Alarm sustu. Namazın hayırlı olsun.';
+
+  @override
+  String get paDhikrQurbTitle => 'Bu sayaç Qurb\'dan';
+
+  @override
+  String get paDhikrQurbBody =>
+      'Gün boyu zikirlerin ve hedeflerin için Qurb\'u dene.';
+
+  @override
+  String get paDhikrQurbButton => 'İndir';
+
+  @override
+  String get paDhikrClose => 'Kapat';
+
+  @override
+  String get paMissionTitle => 'Alarm nasıl kapansın?';
+
+  @override
+  String get paMissionNone => 'Normal';
+
+  @override
+  String get paMissionNoneSub => 'Dokun ve kapat, erteleme açık';
+
+  @override
+  String get paMissionWalk => 'Yürüyerek';
+
+  @override
+  String get paMissionDhikr => 'Zikirle';
+
+  @override
+  String get paMissionDhikrSub =>
+      'Her seferinde rastgele bir zikri say (33–129)';
+
+  @override
+  String get paMissionSink => 'Lavabo';
+
+  @override
+  String get paMissionSinkSub => 'Lavabonun fotoğrafı ve su sesiyle';
+
+  @override
+  String get paMissionSoon => 'Yakında';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'Allah\'ı hamd ile tesbih ederim; yüce Allah\'ı tesbih ederim.';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'Senden başka ilah yoktur, seni tenzih ederim; ben gerçekten zalimlerden oldum. (Enbiyâ 87)';
+
+  @override
+  String get paDhikrMeaning3 => 'Allah\'tan başka ilah yoktur.';
+
+  @override
+  String get paDhikrMeaning4 => 'Allah\'ım, efendimiz Muhammed\'e salât eyle.';
+
+  @override
+  String get paDhikrMeaning5 => 'Allah\'tan bağışlanma dilerim.';
+
+  @override
+  String get paDhikrMeaning6 => 'Allah\'ı her türlü eksiklikten tenzih ederim.';
+
+  @override
+  String get paDhikrMeaning7 => 'Hamd Allah\'a mahsustur.';
+
+  @override
+  String get paDhikrMeaning8 => 'Allah en büyüktür.';
+
+  @override
+  String get paDhikrMeaning9 => 'Ey lütfu sonsuz olan Allah.';
+
+  @override
+  String get paDhikrMeaning10 => 'Namaz uykudan hayırlıdır.';
+
+  @override
+  String get paSuggestCardTitle => 'Namaza kalkmak için bir yöntemin mi var?';
+
+  @override
+  String get paSuggestCardBody =>
+      'Öner; beğenilen fikirler alarmı kapatmanın yeni yolları olabilir.';
+
+  @override
+  String get paSuggestTitle => 'Yöntem öner';
+
+  @override
+  String get paSuggestIntro =>
+      'Namaza kalkmana ne yardım ediyor? Bizimle paylaş. Birçok kişiye işe yarayan fikirler alarmı kapatmanın yeni yolları olabilir.';
+
+  @override
+  String get paSuggestKindLabel => 'Ne tür bir yöntem?';
+
+  @override
+  String get paSuggestKindTask => 'Görev';
+
+  @override
+  String get paSuggestKindSound => 'Ses';
+
+  @override
+  String get paSuggestKindHabit => 'Alışkanlık';
+
+  @override
+  String get paSuggestKindOther => 'Diğer';
+
+  @override
+  String get paSuggestMethodLabel => 'Yöntemin (tek cümle)';
+
+  @override
+  String get paSuggestMethodHint => 'ör. Alarmı kapatmadan önce abdest almak';
+
+  @override
+  String get paSuggestDetailsLabel => 'Nasıl işliyor? (isteğe bağlı)';
+
+  @override
+  String get paSuggestNameLabel => 'Adın (isteğe bağlı)';
+
+  @override
+  String get paSuggestSend => 'Göndermek için e-postayı aç';
+
+  @override
+  String get paSuggestNote =>
+      'E-posta uygulaman her şey doldurulmuş olarak açılır; orada Gönder\'e dokunman yeterli.';
+
+  @override
+  String get paRingSinkToStop => 'Durdurmak için lavaboya git';
+
+  @override
+  String get paSinkSetupTitle => 'Lavabon';
+
+  @override
+  String get paSinkSetupIntro =>
+      'Abdest aldığın lavabonun 3 fotoğrafını çek. Alarm çalınca onu yeniden çekip suyu akıtacaksın.';
+
+  @override
+  String get paSinkShot1 => 'Işık açık, karşıdan';
+
+  @override
+  String get paSinkShot2 => 'Bir adım yandan';
+
+  @override
+  String get paSinkShot3 => 'Loş ışıkta, gece gibi';
+
+  @override
+  String get paSinkTapToShoot => 'Çekmek için dokun';
+
+  @override
+  String get paSinkPrivacy =>
+      'Musluk ve lavabo kadrajda olsun. Fotoğraflar telefonundan çıkmaz.';
+
+  @override
+  String get paSinkSave => 'Kaydet';
+
+  @override
+  String get paSinkChange => 'Lavabo fotoğrafları · Değiştir';
+
+  @override
+  String get paSinkTryTitle => 'Alarmdan önce dene';
+
+  @override
+  String get paSinkTryPhoto => 'Fotoğrafı dene';
+
+  @override
+  String get paSinkTryWater => 'Su sesini dene';
+
+  @override
+  String get paSinkTryMatch => 'Bu senin lavabon';
+
+  @override
+  String get paSinkTryNoMatch => 'Bu, lavabona benzemiyor';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'Fark $score · sınır $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'Su sesi: %$percent';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'Kamera izni kapalı. Ayarlar › Digital Minaret\'ten aç.';
+
+  @override
+  String get paSinkMicDenied =>
+      'Mikrofon izni kapalı, su sesi duyulamıyor. Ayarlar › Digital Minaret\'ten aç.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'Lavabo fotoğrafları yok; bu alarm dokunarak kapanır.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'Adım $n/2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'Lavaboya git, suyu aç';
+
+  @override
+  String get paSinkGoBody =>
+      'Sonra lavaboyu kayıtlı fotoğraflardaki açıdan çek.';
+
+  @override
+  String get paSinkOpenCamera => 'Kamerayı aç';
+
+  @override
+  String get paSinkChecking => 'Bakılıyor…';
+
+  @override
+  String get paSinkNoMatch =>
+      'Bu, lavabona benzemiyor. Kayıtlı fotoğraflardaki açıdan yeniden dene.';
+
+  @override
+  String get paSinkSkipPhoto => 'Fotoğraf olmuyor mu? Su adımına geç';
+
+  @override
+  String get paSinkRecognized => 'Lavabo tanındı';
+
+  @override
+  String get paSinkListening => 'Akan su dinleniyor…';
+
+  @override
+  String get paSinkListeningBody =>
+      'Telefonu musluğa yakın tut. Dinlerken alarm susar.';
+
+  @override
+  String get paSinkNoWater => 'Su sesini duyamadım. Musluğu biraz daha aç.';
+
+  @override
+  String get paSinkListenAgain => 'Yeniden dinle';
+
+  @override
+  String get paSinkDoneTitle => 'Su akıyor';
+
+  @override
+  String get paSinkDoneBody =>
+      'Alarm kapandı. Abdestini al; namaz seni bekliyor.';
 }

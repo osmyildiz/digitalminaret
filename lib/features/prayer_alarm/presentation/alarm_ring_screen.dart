@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/time/date_time_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/gait_verifier.dart';
 import '../application/snooze_engine.dart';
 import '../domain/alarm_config.dart';
+import '../domain/dhikr_missions.dart';
+import 'dhikr_mission_view.dart';
+import 'sink_mission_view.dart';
 
 /// The full-screen ring UI (SPEC §4, §5, §6).
 ///
@@ -31,12 +36,14 @@ class AlarmRingScreen extends StatefulWidget {
     required this.requiredSteps,
     required this.gaitSource,
     required this.snoozeEngine,
-    this.requireWalk = true,
+    this.mission = DismissMission.none,
+    this.dhikr,
     this.soundAsset = 'assets/audio/alarm_classic.wav',
     this.dateTimeProvider = const SystemDateTimeProvider(),
     required this.onDismissed,
     required this.onSnoozed,
     required this.onHandoff,
+    this.onSilenced,
   });
 
   /// Tahajjud (deadline = Fajr) or Sabah (deadline = Shuruq).
@@ -44,9 +51,12 @@ class AlarmRingScreen extends StatefulWidget {
   final DateTime deadline;
   final int requiredSteps;
 
-  /// When true, dismissing requires the gait (walking) task; when false a
-  /// plain tap-to-dismiss button is shown and the pedometer is never started.
-  final bool requireWalk;
+  /// What stops the alarm: the gait (walking) task, a dhikr count, or a
+  /// plain tap-to-dismiss button. The pedometer only starts for walking.
+  final DismissMission mission;
+
+  /// The dhikr to ask for; null = pick a random one (not the last one).
+  final DhikrMission? dhikr;
 
   /// The chosen alarm tone asset to loop while ringing.
   final String soundAsset;
@@ -62,6 +72,10 @@ class AlarmRingScreen extends StatefulWidget {
 
   /// Tahajjud night ended; hand control to the Sabah alarm.
   final VoidCallback onHandoff;
+
+  /// The dhikr mission is done: silence the system alarm while the screen
+  /// stays up for the completion card ([onDismissed] follows on close).
+  final VoidCallback? onSilenced;
 
   @override
   State<AlarmRingScreen> createState() => _AlarmRingScreenState();
@@ -87,14 +101,33 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   // hardware) — we then offer a manual dismiss so the user is never trapped.
   bool _gaitUnavailable = false;
 
-  bool get _userStanding => _gait.steps > 0;
+  bool get _userStanding =>
+      _gait.steps > 0 || _dhikrStarted || _sinkStarted;
 
   Timer? _gaitFallback;
+
+  // Dhikr mission state.
+  static const String _lastDhikrKey = 'prayer_alarm.last_dhikr_id';
+  DhikrMission? _dhikr;
+  bool _dhikrStarted = false;
+  bool _dhikrDone = false;
+  bool _ducked = false;
+  Timer? _idleTimer;
+
+  // Sink mission state.
+  bool _sinkStarted = false;
+  bool _sinkQuiet = false;
+  bool _sinkDone = false;
+
+  bool get _walkMission => widget.mission == DismissMission.walk;
+  bool get _dhikrMission => widget.mission == DismissMission.dhikr;
+  bool get _sinkMission => widget.mission == DismissMission.sink;
 
   @override
   void initState() {
     super.initState();
-    if (widget.requireWalk) {
+    if (_dhikrMission) _loadDhikr();
+    if (_walkMission) {
       // Gravity-deviation accelerometer source: real-time, needs no permission,
       // so a single subscription is enough.
       _stepSub = widget.gaitSource.steps().listen(
@@ -147,8 +180,73 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     }
   }
 
+  /// Pick a random dhikr that differs from the one asked last time.
+  Future<void> _loadDhikr() async {
+    if (widget.dhikr != null) {
+      _dhikr = widget.dhikr;
+      return;
+    }
+    int? lastId;
+    SharedPreferences? prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      lastId = prefs.getInt(_lastDhikrKey);
+    } catch (_) {}
+    final picked = pickDhikr(Random(), lastId: lastId);
+    try {
+      await prefs?.setInt(_lastDhikrKey, picked.id);
+    } catch (_) {}
+    if (mounted) setState(() => _dhikr = picked);
+  }
+
+  /// While the user is counting, the alarm drops to a murmur so they can
+  /// hear themselves; it comes back to full volume after 20 s without a tap
+  /// (fell asleep again).
+  void _onDhikrTap() {
+    _dhikrStarted = true;
+    if (!_ducked) {
+      _ducked = true;
+      _alarmPlayer.setVolume(0.12);
+    }
+    _idleTimer?.cancel();
+    _idleTimer = Timer(const Duration(seconds: 20), () {
+      _ducked = false;
+      if (!_dhikrDone) _alarmPlayer.setVolume(1);
+    });
+  }
+
+  void _onDhikrCompleted() {
+    _dhikrDone = true;
+    _tick?.cancel();
+    _idleTimer?.cancel();
+    _alarmPlayer.stop();
+    widget.onSilenced?.call();
+  }
+
+  /// The microphone can't hear the faucet over the alarm, so the alarm
+  /// pauses while the sink view listens and comes back when a round ends
+  /// without water (the listener has switched the audio session, hence the
+  /// full restart).
+  void _onSinkQuiet(bool quiet) {
+    _sinkQuiet = quiet;
+    if (_sinkDone) return;
+    if (quiet) {
+      _alarmPlayer.pause();
+    } else {
+      _startAlarmSound();
+    }
+  }
+
+  void _onSinkCompleted() {
+    _sinkDone = true;
+    _tick?.cancel();
+    _alarmPlayer.stop();
+    widget.onSilenced?.call();
+  }
+
   @override
   void dispose() {
+    _idleTimer?.cancel();
     _stepSub?.cancel();
     _gaitFallback?.cancel();
     _tick?.cancel();
@@ -181,6 +279,11 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
       _tick?.cancel();
       widget.onHandoff();
       return;
+    }
+    // The camera sheet may interrupt playback; bring the alarm back once it
+    // closes (unless the sink view is listening for water).
+    if (_sinkMission && !_sinkQuiet && !_sinkDone && !_alarmPlayer.playing) {
+      _alarmPlayer.play();
     }
     setState(() => _level = level);
   }
@@ -230,6 +333,49 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     final snoozeAllowed = _level != EscalationLevel.emergency &&
         remaining > SnoozeEngine.kLockdown;
     final emergency = _level == EscalationLevel.emergency;
+
+    if (_dhikrMission) {
+      final dhikr = _dhikr;
+      if (dhikr == null) return Scaffold(backgroundColor: _bg);
+      return DhikrMissionView(
+        dhikr: dhikr,
+        headline: _headline,
+        clock: _hm.format(now),
+        subline: widget.kind == AlarmKind.tahajjud
+            ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
+            : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+        emergency: emergency && !_dhikrDone,
+        snoozeLabel: snoozeAllowed
+            ? (_snoozeCount >= 3 ? _l10n.paRingSnoozeShort : _l10n.paRingSnooze)
+            : _l10n.paRingSnoozeOff,
+        onSnooze: snoozeAllowed ? _onSnoozePressed : null,
+        flash: _flash,
+        now: widget.dateTimeProvider.now,
+        onTap: _onDhikrTap,
+        onCompleted: _onDhikrCompleted,
+        onClose: () => widget.onDismissed(widget.kind),
+      );
+    }
+
+    if (_sinkMission) {
+      return SinkMissionView(
+        headline: _headline,
+        clock: _hm.format(now),
+        subline: widget.kind == AlarmKind.tahajjud
+            ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
+            : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+        emergency: emergency && !_sinkDone,
+        snoozeLabel: snoozeAllowed
+            ? (_snoozeCount >= 3 ? _l10n.paRingSnoozeShort : _l10n.paRingSnooze)
+            : _l10n.paRingSnoozeOff,
+        onSnooze: snoozeAllowed && !_sinkDone ? _onSnoozePressed : null,
+        flash: _flash,
+        onStarted: () => _sinkStarted = true,
+        onQuiet: _onSinkQuiet,
+        onCompleted: _onSinkCompleted,
+        onClose: () => widget.onDismissed(widget.kind),
+      );
+    }
 
     return Scaffold(
       backgroundColor: _bg,
@@ -284,7 +430,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                   ],
                 ],
               ),
-              widget.requireWalk ? _gaitPanel() : _tapDismissPanel(),
+              _walkMission ? _gaitPanel() : _tapDismissPanel(),
               Column(
                 children: [
                   if (_flash != null)

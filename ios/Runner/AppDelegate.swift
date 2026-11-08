@@ -25,6 +25,7 @@ import SwiftUI
   private static var retainedLiveActivityChannel: FlutterMethodChannel?
   private static let alarmKitChannelName = "com.osmyildiz.digitalminaret/alarmkit"
   private static var retainedAlarmKitChannel: FlutterMethodChannel?
+  private static var retainedSinkBridge: SinkMissionBridge?
 
   override func application(
     _ application: UIApplication,
@@ -78,6 +79,9 @@ import SwiftUI
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DigitalMinaretAlarmKit") {
       registerAlarmKitChannel(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DigitalMinaretSink") {
+      Self.retainedSinkBridge = SinkMissionBridge(messenger: registrar.messenger())
     }
   }
 
@@ -375,6 +379,7 @@ import SwiftUI
           let uuid = Self.alarmUUID(id.intValue)
           try? AlarmManager.shared.stop(id: uuid)
           try? AlarmManager.shared.cancel(id: uuid)
+          Self.forgetWalkAlarm(uuid)
         }
         result(true)
       case "cancelAll":
@@ -432,7 +437,11 @@ import SwiftUI
     // the sound, so silence the system alert.
     for alarm in alarms where alarm.state == .alerting {
       let key = alarm.id.uuidString
-      guard let payload = walks[key]?["payload"] as? String, !payload.isEmpty else { continue }
+      guard
+        let entry = walks[key],
+        let payload = entry["payload"] as? String, !payload.isEmpty,
+        Self.entry(entry, matches: alarm)
+      else { continue }
       try? AlarmManager.shared.stop(id: alarm.id)
       markHandled(key)
       return payload
@@ -458,6 +467,24 @@ import SwiftUI
       return recent.1
     }
     return nil
+  }
+
+  /// Ids are reused (the test alarm is always 9400), so a walk entry only
+  /// counts for the alarm it was recorded with: same fixed fire time.
+  @available(iOS 26.0, *)
+  private static func entry(_ entry: [String: Any], matches alarm: Alarm) -> Bool {
+    guard
+      let fireMs = (entry["fireMs"] as? NSNumber)?.doubleValue,
+      case .fixed(let date)? = alarm.schedule
+    else { return false }
+    return abs(date.timeIntervalSince1970 * 1000 - fireMs) < 1000
+  }
+
+  private static func forgetWalkAlarm(_ uuid: UUID) {
+    let defaults = UserDefaults.standard
+    guard var walks = defaults.dictionary(forKey: walkAlarmsKey) else { return }
+    walks.removeValue(forKey: uuid.uuidString)
+    defaults.set(walks, forKey: walkAlarmsKey)
   }
 
   /// Dart ids are small positive ints (9100…9999); a fixed UUID prefix keeps
@@ -512,11 +539,12 @@ import SwiftUI
         let snoozeSeconds = (item["snoozeSeconds"] as? NSNumber)?.doubleValue ?? 0
         let stopLabel = item["stopLabel"] as? String ?? "Stop"
         let snoozeLabel = item["snoozeLabel"] as? String ?? "Snooze"
+        let stopIcon = (item["stopIcon"] as? String).flatMap { $0.isEmpty ? nil : $0 }
 
         let stopButton = AlarmButton(
           text: LocalizedStringResource(stringLiteral: stopLabel),
           textColor: .white,
-          systemImageName: openOnStop ? "figure.walk" : "stop.circle"
+          systemImageName: stopIcon ?? (openOnStop ? "figure.walk" : "stop.circle")
         )
         let snoozeButton: AlarmButton? = snoozeSeconds > 0
           ? AlarmButton(
@@ -574,6 +602,9 @@ import SwiftUI
         )
         let uuid = Self.alarmUUID(id)
         try? AlarmManager.shared.cancel(id: uuid)
+        // The id may have belonged to an earlier walk alarm; a normal alarm
+        // reusing it must not inherit that walk screen.
+        walks.removeValue(forKey: uuid.uuidString)
         do {
           _ = try await AlarmManager.shared.schedule(id: uuid, configuration: configuration)
           scheduled += 1

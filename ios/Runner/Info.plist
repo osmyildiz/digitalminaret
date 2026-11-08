@@ -54,8 +54,10 @@
 	<string>We need your location to keep Qibla direction and prayer times accurate.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>We need your location and compass direction to show Qibla and calculate prayer times.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used only for the sink alarm, to recognize your own sink. Photos stay on your phone.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Microphone access is required by audio components to support adhan playback features.</string>
+	<string>The microphone listens for running water when you stop a sink alarm. Sound is analyzed on your phone and is never recorded or sent.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Adım sayacı, namaz alarmını kapatmak için gerçekten kalkıp yürüdüğünüzü doğrulamak amacıyla kullanılır.</string>
 	<key>NSSupportsLiveActivities</key>

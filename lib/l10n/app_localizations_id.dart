@@ -634,6 +634,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String paMinutesBeforeFajr(int minutes) {
+    return '$minutes mnt sebelum Subuh';
+  }
+
+  @override
+  String paTahajjudFajrInfo(String fajr) {
+    return 'Subuh $fajr';
+  }
+
+  @override
   String get paSaved => 'Pengaturan alarm Anda tersimpan.';
 
   @override
@@ -809,6 +819,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get paAlarmSound => 'Suara alarm';
 
   @override
+  String get paSoundClassic => 'Klasik';
+
+  @override
+  String get paSoundChime => 'Lonceng';
+
+  @override
+  String get paSoundPulse => 'Denyut';
+
+  @override
+  String get paSoundMarimba => 'Marimba';
+
+  @override
+  String get paSoundDigital => 'Digital';
+
+  @override
+  String get paSoundKalimba => 'Kalimba';
+
+  @override
+  String get paSoundHarp => 'Harpa';
+
+  @override
+  String get paSoundBirdsong => 'Kicau burung';
+
+  @override
+  String get paSoundGentle => 'Bangun lembut';
+
+  @override
+  String get paSoundRipple => 'Riak';
+
+  @override
+  String get paSoundLoud => 'Keras';
+
+  @override
   String get paGaitUnavailable => 'Langkah tak terdeteksi — matikan manual';
 
   @override
@@ -927,4 +970,271 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get paAlarmKitDenied =>
       'Tersimpan. Agar berbunyi dalam mode senyap, izinkan Alarm untuk Digital Minaret di Pengaturan.';
+
+  @override
+  String get paEdit => 'Ubah';
+
+  @override
+  String get paAutoSave => 'Perubahan disimpan otomatis';
+
+  @override
+  String get paNoPrayersPicked => 'Belum ada salat dipilih';
+
+  @override
+  String get paRingDhikrToStop => 'Berzikir untuk mematikan';
+
+  @override
+  String get paDhikrTapHint => 'Ketuk layar setiap kali mengucapkannya';
+
+  @override
+  String paDhikrPace(int count) {
+    return 'Jangan terburu-buru · maks. $count tiap 10 detik';
+  }
+
+  @override
+  String get paDhikrTooFast =>
+      'Terlalu cepat, hitungan diulang dari nol. Ucapkan zikir setiap ketukan.';
+
+  @override
+  String get paDhikrDoneTitle => 'Semoga Allah menerimanya';
+
+  @override
+  String get paDhikrDoneBody => 'Alarm sudah mati. Selamat menunaikan salat.';
+
+  @override
+  String get paDhikrQurbTitle => 'Penghitung ini dari Qurb';
+
+  @override
+  String get paDhikrQurbBody => 'Coba Qurb untuk zikir dan target harianmu.';
+
+  @override
+  String get paDhikrQurbButton => 'Unduh';
+
+  @override
+  String get paDhikrClose => 'Tutup';
+
+  @override
+  String get paMissionTitle => 'Bagaimana cara mematikannya?';
+
+  @override
+  String get paMissionNone => 'Biasa';
+
+  @override
+  String get paMissionNoneSub => 'Ketuk untuk mematikan, tunda aktif';
+
+  @override
+  String get paMissionWalk => 'Berjalan';
+
+  @override
+  String get paMissionDhikr => 'Zikir';
+
+  @override
+  String get paMissionDhikrSub => 'Hitung zikir acak setiap kali (33–129)';
+
+  @override
+  String get paMissionSink => 'Wastafel';
+
+  @override
+  String get paMissionSinkSub => 'Foto wastafelmu dengan air mengalir';
+
+  @override
+  String get paMissionSoon => 'Segera';
+
+  @override
+  String get paDhikrMeaning1 =>
+      'Mahasuci Allah dan segala puji bagi-Nya; Mahasuci Allah Yang Mahaagung.';
+
+  @override
+  String get paDhikrMeaning2 =>
+      'Tidak ada tuhan selain Engkau, Mahasuci Engkau; sungguh aku termasuk orang yang zalim. (Al-Anbiya 87)';
+
+  @override
+  String get paDhikrMeaning3 => 'Tidak ada tuhan selain Allah.';
+
+  @override
+  String get paDhikrMeaning4 =>
+      'Ya Allah, limpahkan salawat kepada junjungan kami Muhammad.';
+
+  @override
+  String get paDhikrMeaning5 => 'Aku memohon ampun kepada Allah.';
+
+  @override
+  String get paDhikrMeaning6 => 'Mahasuci Allah dari segala kekurangan.';
+
+  @override
+  String get paDhikrMeaning7 => 'Segala puji bagi Allah.';
+
+  @override
+  String get paDhikrMeaning8 => 'Allah Mahabesar.';
+
+  @override
+  String get paDhikrMeaning9 => 'Wahai Allah Yang Mahalembut.';
+
+  @override
+  String get paDhikrMeaning10 => 'Salat lebih baik daripada tidur.';
+
+  @override
+  String get paSuggestCardTitle => 'Punya cara bangun untuk salat?';
+
+  @override
+  String get paSuggestCardBody =>
+      'Usulkan; ide terbaik bisa menjadi cara baru mematikan alarm.';
+
+  @override
+  String get paSuggestTitle => 'Usulkan cara';
+
+  @override
+  String get paSuggestIntro =>
+      'Apa yang membantumu bangun untuk salat? Bagikan kepada kami. Ide yang berhasil bagi banyak orang bisa menjadi cara baru mematikan alarm.';
+
+  @override
+  String get paSuggestKindLabel => 'Cara jenis apa?';
+
+  @override
+  String get paSuggestKindTask => 'Tugas';
+
+  @override
+  String get paSuggestKindSound => 'Suara';
+
+  @override
+  String get paSuggestKindHabit => 'Kebiasaan';
+
+  @override
+  String get paSuggestKindOther => 'Lainnya';
+
+  @override
+  String get paSuggestMethodLabel => 'Caramu dalam satu kalimat';
+
+  @override
+  String get paSuggestMethodHint => 'mis. Berwudu sebelum mematikan alarm';
+
+  @override
+  String get paSuggestDetailsLabel => 'Bagaimana cara kerjanya? (opsional)';
+
+  @override
+  String get paSuggestNameLabel => 'Namamu (opsional)';
+
+  @override
+  String get paSuggestSend => 'Buka email untuk mengirim';
+
+  @override
+  String get paSuggestNote =>
+      'Aplikasi email terbuka dengan semua sudah terisi; cukup ketuk Kirim.';
+
+  @override
+  String get paRingSinkToStop => 'Pergi ke wastafel untuk mematikannya';
+
+  @override
+  String get paSinkSetupTitle => 'Wastafelmu';
+
+  @override
+  String get paSinkSetupIntro =>
+      'Ambil 3 foto wastafel tempatmu berwudu. Saat alarm berbunyi, kamu akan memotretnya lagi dan menyalakan air.';
+
+  @override
+  String get paSinkShot1 => 'Lampu menyala, dari depan';
+
+  @override
+  String get paSinkShot2 => 'Satu langkah ke samping';
+
+  @override
+  String get paSinkShot3 => 'Cahaya redup, seperti malam';
+
+  @override
+  String get paSinkTapToShoot => 'Ketuk untuk memotret';
+
+  @override
+  String get paSinkPrivacy =>
+      'Pastikan keran dan baskom terlihat. Foto tidak pernah keluar dari ponselmu.';
+
+  @override
+  String get paSinkSave => 'Simpan';
+
+  @override
+  String get paSinkChange => 'Foto wastafel · Ubah';
+
+  @override
+  String get paSinkTryTitle => 'Coba sebelum alarm';
+
+  @override
+  String get paSinkTryPhoto => 'Coba foto';
+
+  @override
+  String get paSinkTryWater => 'Coba suara air';
+
+  @override
+  String get paSinkTryMatch => 'Itu wastafelmu';
+
+  @override
+  String get paSinkTryNoMatch => 'Itu tidak mirip wastafelmu';
+
+  @override
+  String paSinkScore(String score, String limit) {
+    return 'Selisih $score · batas $limit';
+  }
+
+  @override
+  String paSinkWaterLevel(int percent) {
+    return 'Suara air: $percent%';
+  }
+
+  @override
+  String get paSinkCameraDenied =>
+      'Akses kamera mati. Nyalakan di Pengaturan › Digital Minaret.';
+
+  @override
+  String get paSinkMicDenied =>
+      'Akses mikrofon mati, jadi air tidak terdengar. Nyalakan di Pengaturan › Digital Minaret.';
+
+  @override
+  String get paSinkNotSetUp =>
+      'Foto wastafel belum ada, jadi alarm ini berhenti dengan ketukan.';
+
+  @override
+  String paSinkStep(int n) {
+    return 'Langkah $n dari 2';
+  }
+
+  @override
+  String get paSinkGoTitle => 'Pergi ke wastafel dan nyalakan air';
+
+  @override
+  String get paSinkGoBody =>
+      'Lalu potret wastafel dari sudut foto yang tersimpan.';
+
+  @override
+  String get paSinkOpenCamera => 'Buka kamera';
+
+  @override
+  String get paSinkChecking => 'Memeriksa…';
+
+  @override
+  String get paSinkNoMatch =>
+      'Ini tidak mirip wastafelmu. Coba lagi dari sudut foto yang tersimpan.';
+
+  @override
+  String get paSinkSkipPhoto => 'Foto tidak berhasil? Lanjut ke langkah air';
+
+  @override
+  String get paSinkRecognized => 'Wastafel dikenali';
+
+  @override
+  String get paSinkListening => 'Mendengarkan air mengalir…';
+
+  @override
+  String get paSinkListeningBody =>
+      'Dekatkan ponsel ke keran. Alarm diam selama mendengarkan.';
+
+  @override
+  String get paSinkNoWater =>
+      'Aku tidak mendengar air. Buka keran sedikit lagi.';
+
+  @override
+  String get paSinkListenAgain => 'Dengarkan lagi';
+
+  @override
+  String get paSinkDoneTitle => 'Air mengalir';
+
+  @override
+  String get paSinkDoneBody => 'Alarm mati. Berwudulah; salat menantimu.';
 }

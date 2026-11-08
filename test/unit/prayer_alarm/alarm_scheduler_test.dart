@@ -142,27 +142,27 @@ void main() {
     );
   });
 
-  test('requireWalk flag propagates from config into planned alarms', () {
+  test('dismiss mission propagates from config into planned alarms', () {
     final plan = scheduler.plan(
       tahajjud: const AlarmConfig(
         kind: AlarmKind.tahajjud,
         tahajjudPreset: TahajjudPreset.lastThird,
-        requireWalk: false,
+        mission: DismissMission.dhikr,
       ),
       sabah: const AlarmConfig(
         kind: AlarmKind.sabah,
         sabahBeforeShuruq: Duration(minutes: 30),
-        requireWalk: true,
+        mission: DismissMission.walk,
       ),
       timesFor: _timesFor,
     );
     expect(
-      plan.firstWhere((p) => p.kind == AlarmKind.tahajjud).requireWalk,
-      isFalse,
+      plan.firstWhere((p) => p.kind == AlarmKind.tahajjud).mission,
+      DismissMission.dhikr,
     );
     expect(
-      plan.firstWhere((p) => p.kind == AlarmKind.sabah).requireWalk,
-      isTrue,
+      plan.firstWhere((p) => p.kind == AlarmKind.sabah).mission,
+      DismissMission.walk,
     );
   });
 
@@ -175,7 +175,7 @@ void main() {
         fireTime: deadline,
         deadline: deadline,
         requiredSteps: 25,
-        requireWalk: false,
+        mission: DismissMission.dhikr,
       );
       final parsed = AlarmLaunch.tryParse(alarm.payload);
       expect(parsed, isNotNull);
@@ -183,7 +183,18 @@ void main() {
       expect(parsed.requiredSteps, 25);
       expect(parsed.deadline, deadline);
       expect(parsed.id, 9100);
-      expect(parsed.requireWalk, isFalse);
+      expect(parsed.mission, DismissMission.dhikr);
+    });
+
+    test('old 0/1 walk flag payloads parse to none / walk', () {
+      expect(
+        AlarmLaunch.tryParse('prayer_alarm:sabah:123:35:9200:0')!.mission,
+        DismissMission.none,
+      );
+      expect(
+        AlarmLaunch.tryParse('prayer_alarm:sabah:123:35:9200:1')!.mission,
+        DismissMission.walk,
+      );
     });
 
     test('rejects foreign / malformed payloads', () {
