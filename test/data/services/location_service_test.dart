@@ -3,29 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
-class FakeGeolocatorGateway implements GeolocatorGateway {
-  FakeGeolocatorGateway({
-    required this.permission,
-    required this.position,
-    this.enabled = true,
-  });
-
-  final LocationPermission permission;
-  final Position position;
-  final bool enabled;
-
-  @override
-  Future<LocationPermission> checkPermission() async => permission;
-
-  @override
-  Future<Position> getCurrentPosition() async => position;
-
-  @override
-  Future<bool> isLocationServiceEnabled() async => enabled;
-
-  @override
-  Future<LocationPermission> requestPermission() async => permission;
-}
+import '../../test_support/fakes/fake_geolocator_gateway.dart';
 
 class FakeGeocodingGateway implements GeocodingGateway {
   @override

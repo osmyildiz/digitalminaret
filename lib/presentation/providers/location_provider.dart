@@ -5,10 +5,21 @@ import '../../data/models/location_model.dart';
 import '../../data/repositories/location_repository.dart';
 
 class LocationProvider extends ChangeNotifier {
-  LocationProvider({required LocationRepository locationRepository})
-    : _locationRepository = locationRepository;
+  LocationProvider({
+    required LocationRepository locationRepository,
+    DateTime Function()? now,
+  }) : _locationRepository = locationRepository,
+       _now = now ?? DateTime.now;
+
+  /// Minimum gap between two silent refreshes. Resume fires on every
+  /// return to the app, including returns from system dialogs.
+  static const Duration silentRefreshCooldown = Duration(minutes: 10);
 
   final LocationRepository _locationRepository;
+  final DateTime Function() _now;
+
+  bool _silentRefreshInFlight = false;
+  DateTime? _lastSilentRefreshAt;
 
   LocationModel? _location;
   bool _isLoading = false;
@@ -64,17 +75,32 @@ class LocationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Silently checks GPS and updates location if moved >10 km.
-  /// Returns true if location was updated, false otherwise.
-  /// Times out after 5 seconds to avoid blocking app startup.
+  /// Silently checks the position and updates location if moved
+  /// [thresholdKm] or more. Returns true only to the caller whose call
+  /// actually moved the location.
+  ///
+  /// Never prompts: no permission request, no Play services dialog.
+  /// A call while another is in flight, or within
+  /// [silentRefreshCooldown] of the last one, returns false without
+  /// touching the location stack.
   Future<bool> refreshIfMoved({double thresholdKm = 10}) async {
-    if (_location == null || _isLoading) {
+    if (_location == null || _isLoading || _silentRefreshInFlight) {
       return false;
     }
+    final now = _now();
+    final last = _lastSilentRefreshAt;
+    if (last != null && now.difference(last) < silentRefreshCooldown) {
+      return false;
+    }
+    _silentRefreshInFlight = true;
+    _lastSilentRefreshAt = now;
     try {
       final current = await _locationRepository
-          .getCurrentLocation()
-          .timeout(const Duration(seconds: 5));
+          .getCurrentLocationSilently()
+          .timeout(const Duration(seconds: 8));
+      if (current == null || _location == null) {
+        return false;
+      }
       final distance = _location!.distanceKmTo(current);
       if (distance >= thresholdKm) {
         _location = current;
@@ -86,6 +112,8 @@ class LocationProvider extends ChangeNotifier {
     } catch (_) {
       // Silently fail - user didn't ask for this, don't show errors
       return false;
+    } finally {
+      _silentRefreshInFlight = false;
     }
   }
 

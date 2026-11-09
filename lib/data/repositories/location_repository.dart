@@ -18,6 +18,16 @@ class LocationRepository {
     return location;
   }
 
+  /// Silent background read; see
+  /// [LocationService.getCurrentLocationSilently].
+  Future<LocationModel?> getCurrentLocationSilently() async {
+    final location = await _locationService.getCurrentLocationSilently();
+    if (location != null) {
+      await _storageService.saveLocation(location);
+    }
+    return location;
+  }
+
   Future<LocationModel?> getCachedLocation() {
     return _storageService.getLocation();
   }
