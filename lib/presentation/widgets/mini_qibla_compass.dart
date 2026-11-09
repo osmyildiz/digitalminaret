@@ -4,14 +4,25 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:flutter_compass_v2/flutter_compass_v2.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/utils/locale_string.dart';
+import '../../core/utils/qibla_bearing.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/location_provider.dart';
 import '../screens/qibla_screen.dart';
 
+/// Home-screen qibla badge.
+///
+/// Passive by design: the bearing comes from the saved location and only
+/// the compass sensor is live. It never opens a location stream or asks
+/// for permission, because on Android a Fused location request raises
+/// the Google "Location Accuracy" dialog on every app start when that
+/// setting is off. The full [QiblaScreen] (one tap away) is where the
+/// user explicitly asks for a live fix.
 class MiniQiblaCompass extends StatefulWidget {
   const MiniQiblaCompass({super.key});
 
@@ -20,68 +31,30 @@ class MiniQiblaCompass extends StatefulWidget {
 }
 
 class _MiniQiblaCompassState extends State<MiniQiblaCompass> {
-  bool _permissionGranted = false;
-  bool _serviceEnabled = false;
   bool _sensorSupported = true;
 
   @override
   void initState() {
     super.initState();
-    _checkStatus();
+    _checkSensor();
   }
 
-  Future<void> _checkStatus() async {
+  Future<void> _checkSensor() async {
     if (!_isSupportedMobilePlatform()) {
       return;
     }
-
+    bool supported;
     try {
-      final sensorSupport = await FlutterQiblah.androidDeviceSensorSupport();
-      final locationStatus = await FlutterQiblah.checkLocationStatus();
-      var permission = locationStatus.status;
-
-      if (permission == LocationPermission.denied) {
-        permission = await FlutterQiblah.requestPermissions();
-      }
-
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _sensorSupported = sensorSupport ?? true;
-        _serviceEnabled = locationStatus.enabled;
-        _permissionGranted =
-            permission == LocationPermission.always ||
-            permission == LocationPermission.whileInUse;
-      });
+      supported = await FlutterQiblah.androidDeviceSensorSupport() ?? true;
     } on MissingPluginException {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _permissionGranted = false;
-        _serviceEnabled = false;
-        _sensorSupported = false;
-      });
+      supported = false;
     } on PlatformException {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _permissionGranted = false;
-        _serviceEnabled = false;
-        _sensorSupported = false;
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _permissionGranted = false;
-        _serviceEnabled = false;
-        _sensorSupported = false;
-      });
+      supported = false;
     }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _sensorSupported = supported);
   }
 
   bool _isSupportedMobilePlatform() {
@@ -97,72 +70,68 @@ class _MiniQiblaCompassState extends State<MiniQiblaCompass> {
     );
   }
 
+  Widget _offBadge() {
+    return GestureDetector(
+      onTap: _openQiblaScreen,
+      child: _badge(const Icon(Icons.explore_off, color: Colors.grey)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final label = AppLocalizations.of(context)!.qibla;
 
     if (!_isSupportedMobilePlatform()) {
-      return _withLabel(
-        context,
-        label,
-        GestureDetector(
-          onTap: _openQiblaScreen,
-          child: _badge(const Icon(Icons.explore_off, color: Colors.grey)),
-        ),
-      );
+      return _withLabel(context, label, _offBadge());
     }
 
-    if (!_sensorSupported || !_serviceEnabled || !_permissionGranted) {
-      return _withLabel(
-        context,
-        label,
-        GestureDetector(
-          onTap: () async {
-            await _checkStatus();
-            if (!_permissionGranted) {
-              await Geolocator.openAppSettings();
-            } else if (!_serviceEnabled) {
-              await Geolocator.openLocationSettings();
-            }
-          },
-          onDoubleTap: _openQiblaScreen,
-          child: _badge(const Icon(Icons.explore_off, color: Colors.grey)),
-        ),
-      );
+    final location = context.watch<LocationProvider>().location;
+    final compass = FlutterCompass.events;
+    if (!_sensorSupported || location == null || compass == null) {
+      return _withLabel(context, label, _offBadge());
     }
+
+    final bearing = qiblaBearingFromNorth(
+      location.latitude,
+      location.longitude,
+    );
 
     return _withLabel(
       context,
       label,
-      StreamBuilder<QiblahDirection>(
-        stream: FlutterQiblah.qiblahStream,
+      StreamBuilder<CompassEvent>(
+        stream: compass,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          final heading = snapshot.data?.heading;
+          if (snapshot.hasError) {
+            return GestureDetector(
+              onTap: _openQiblaScreen,
+              child: _badge(
+                const Icon(Icons.error_outline, color: Colors.redAccent),
+              ),
+            );
+          }
+          if (heading == null) {
             return GestureDetector(
               onTap: _openQiblaScreen,
               child: _badge(const Icon(Icons.explore, color: Colors.white54)),
             );
           }
 
-          if (snapshot.hasData) {
-            final qiblaDirection = snapshot.data!;
-            final angle = qiblaDirection.qiblah * (math.pi / 180) * -1;
-            return GestureDetector(
-              onTap: _openQiblaScreen,
-              child: Transform.rotate(
-                angle: angle,
-                child: _badge(
-                  const Icon(
-                      Icons.navigation, color: Colors.greenAccent, size: 24),
-                ),
-              ),
-            );
-          }
-
+          // Same convention flutter_qiblah used: rotate the arrow by
+          // (bearing - heading) so it points at the Kaaba.
+          final angle = (bearing - heading) * (math.pi / 180);
           return GestureDetector(
             onTap: _openQiblaScreen,
-            child: _badge(
-              const Icon(Icons.error_outline, color: Colors.redAccent),
+            child: Transform.rotate(
+              angle: angle,
+              child: _badge(
+                const Icon(
+                  Icons.navigation,
+                  color: Colors.greenAccent,
+                  size: 24,
+                ),
+              ),
             ),
           );
         },
