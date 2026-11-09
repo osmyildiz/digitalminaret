@@ -24,6 +24,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    // MediaPipe maps its .tflite models straight from the APK.
+    androidResources {
+        noCompress += "tflite"
+    }
+
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
@@ -35,8 +40,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = 33
-        versionName = "1.2.6"
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
 
     signingConfigs {
@@ -58,6 +63,10 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -79,8 +88,15 @@ flutter {
     source = "../.."
 }
 
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Sink alarm mission: on-device photo embeddings and water-sound
+    // classification (0.10.35, April 2026; its native lib is 16 KB
+    // page-aligned, checked 2026-11-09).
+    implementation("com.google.mediapipe:tasks-vision:0.10.35")
+    implementation("com.google.mediapipe:tasks-audio:0.10.35")
+    implementation("androidx.core:core:1.13.1")
     // Wear OS Data Layer — used to push prayer-time snapshots from the
     // phone to the paired watch. No-op when no watch is paired.
     implementation("com.google.android.gms:play-services-wearable:18.2.0")

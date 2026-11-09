@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('sinkMatchLimit', () {
     test('no pairs gives the lower bound', () {
-      expect(sinkMatchLimit(const []), kSinkLimitMin);
+      expect(sinkMatchLimit(const []), kVisionScale.min);
     });
 
     test('close references are clamped up to the lower bound', () {
-      expect(sinkMatchLimit(const [0.1, 0.2, 0.15]), kSinkLimitMin);
+      expect(sinkMatchLimit(const [0.1, 0.2, 0.15]), kVisionScale.min);
     });
 
     test('widest pair plus the margin inside the bounds', () {
@@ -16,7 +16,26 @@ void main() {
     });
 
     test('far-apart references are clamped down to the upper bound', () {
-      expect(sinkMatchLimit(const [0.3, 0.9]), kSinkLimitMax);
+      expect(sinkMatchLimit(const [0.3, 0.9]), kVisionScale.max);
+    });
+
+    test('the Android scale has its own bounds and margin', () {
+      expect(sinkMatchLimit(const [], kEmbedderScale), kEmbedderScale.min);
+      expect(
+        sinkMatchLimit(const [0.1, 0.25], kEmbedderScale),
+        closeTo(0.37, 1e-9),
+      );
+      expect(sinkMatchLimit(const [0.5], kEmbedderScale), kEmbedderScale.max);
+    });
+
+    test('the Android upper bound stays under the closest other scene', () {
+      // Measured minimum distance between unrelated scenes (2026-11-09).
+      expect(kEmbedderScale.max, lessThan(0.46));
+    });
+
+    test('the iOS upper bound stays under the closest other scene', () {
+      // Measured minimum distance between unrelated scenes (2026-11-07).
+      expect(kVisionScale.max, lessThan(0.61));
     });
   });
 

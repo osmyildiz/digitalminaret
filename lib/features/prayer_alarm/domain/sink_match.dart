@@ -3,31 +3,54 @@ import 'dart:math';
 /// Pure rules of the sink mission, kept free of Flutter and the platform so
 /// they can be unit tested.
 ///
-/// Photos are compared by Vision feature-print distance (revision 2): 0 is
-/// the same picture, larger is less alike. Measured on a Mac with ten
-/// unrelated scenes (2026-11-07): the same scene cropped, shifted, rotated
-/// or darkened gave 0.17–0.50, different scenes 0.61–1.23. Those are
-/// synthetic variants, not real sink photos, so the limit below is a
-/// starting point to be checked on a phone with the setup screen's "Try it".
+/// Photos are compared by a distance: 0 is the same picture, larger is less
+/// alike. The two platforms measure it differently, so each has its own
+/// [SinkScale]. Both were set on a Mac with ten unrelated scenes, each
+/// cropped, shifted, rotated, blurred or darkened. Those are synthetic
+/// variants, not real sink photos, so the limits are a starting point to be
+/// checked on a phone with the setup screen's "Try it".
 
 /// How many reference photos the setup asks for.
 const int kSinkReferenceCount = 3;
 
-/// Bounds of the per-user match limit.
-const double kSinkLimitMin = 0.45;
-const double kSinkLimitMax = 0.65;
+/// Where the per-user match limit may sit for one way of comparing photos.
+class SinkScale {
+  const SinkScale({
+    required this.min,
+    required this.max,
+    required this.margin,
+  });
 
-/// Room added on top of how far apart the user's own reference photos are.
-const double kSinkLimitMargin = 0.15;
+  /// Bounds of the per-user match limit.
+  final double min;
+  final double max;
+
+  /// Room added on top of how far apart the user's own references are.
+  final double margin;
+}
+
+/// iOS: Vision feature-print distance (revision 2). Measured 2026-11-07:
+/// same scene 0.17–0.50, different scenes 0.61–1.23. The upper bound was
+/// 0.65 until 2026-11-09; it now stays under the closest different pair.
+const kVisionScale = SinkScale(min: 0.45, max: 0.58, margin: 0.15);
+
+/// Android: 1 − cosine similarity of MediaPipe MobileNetV3-small
+/// embeddings. Measured 2026-11-09 on the same scenes: same scene
+/// 0.03–0.49 (median 0.15; 2 of 60 above 0.42), different scenes
+/// 0.46–1.02. The two overlap a little, so the upper bound stays under the
+/// closest different pair.
+const kEmbedderScale = SinkScale(min: 0.30, max: 0.42, margin: 0.12);
 
 /// The match limit for a set of reference photos: a little more than the
 /// largest distance between any two of them (they are the same sink from
-/// different angles and light), kept inside [kSinkLimitMin, kSinkLimitMax].
-double sinkMatchLimit(List<double> pairwise) {
-  if (pairwise.isEmpty) return kSinkLimitMin;
+/// different angles and light), kept inside the [scale]'s bounds.
+double sinkMatchLimit(
+  List<double> pairwise, [
+  SinkScale scale = kVisionScale,
+]) {
+  if (pairwise.isEmpty) return scale.min;
   final widest = pairwise.reduce(max);
-  return (widest + kSinkLimitMargin).clamp(kSinkLimitMin, kSinkLimitMax)
-      .toDouble();
+  return (widest + scale.margin).clamp(scale.min, scale.max).toDouble();
 }
 
 /// A photo is the user's sink when it is close enough to at least one of

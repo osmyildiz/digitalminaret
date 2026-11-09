@@ -76,7 +76,7 @@ class _SinkMissionViewState extends State<SinkMissionView>
 
   _Phase _phase = _Phase.loading;
   List<File> _refs = const [];
-  double _limit = kSinkLimitMin;
+  double _limit = SinkService.instance.scale.min;
   int _wrongPhotos = 0;
   bool _recognized = false;
   String? _notice;

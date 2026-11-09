@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/sink_match.dart';
@@ -27,8 +28,9 @@ class WaterReading {
 }
 
 /// Camera, photo comparison and water listening for the sink mission
-/// (iOS 17+, see `ios/Runner/SinkMission.swift`), plus the saved reference
-/// photos and match limit.
+/// (iOS 17+, see `ios/Runner/SinkMission.swift`; Android 7+, see
+/// `android/…/SinkMission.kt`), plus the saved reference photos and match
+/// limit.
 class SinkService {
   SinkService._();
   static final SinkService instance = SinkService._();
@@ -40,10 +42,16 @@ class SinkService {
 
   bool? _supported;
 
-  /// iPhone with iOS 17+ and a camera. Android comes later.
+  /// How this platform's photo distances are spread.
+  SinkScale get scale =>
+      !kIsWeb && Platform.isAndroid ? kEmbedderScale : kVisionScale;
+
+  /// iPhone with iOS 17+, or Android 7+, with a camera.
   Future<bool> isSupported() async {
     if (_supported != null) return _supported!;
-    if (kIsWeb || !Platform.isIOS) return _supported = false;
+    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) {
+      return _supported = false;
+    }
     try {
       _supported = await _methods.invokeMethod<bool>('isSupported') ?? false;
     } catch (_) {
@@ -112,6 +120,9 @@ class SinkService {
   /// rings. True when it is allowed.
   Future<bool> requestMicrophone() async {
     try {
+      if (Platform.isAndroid) {
+        return (await Permission.microphone.request()).isGranted;
+      }
       return await _methods.invokeMethod<bool>('requestMicrophone') ?? false;
     } catch (_) {
       return false;
@@ -133,36 +144,51 @@ class SinkService {
     for (var i = 0; i < saved.length; i++) {
       pairwise.addAll(await distances(saved[i], saved.sublist(i + 1)));
     }
-    final limit = sinkMatchLimit(pairwise);
+    final limit = sinkMatchLimit(pairwise, scale);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_limitKey, limit);
     return limit;
   }
 
-  /// The stored match limit (the lower bound if none is stored).
+  /// The stored match limit (the lower bound if none is stored), kept
+  /// inside the current bounds so a limit saved under older bounds can't
+  /// stay looser than them.
   Future<double> matchLimit() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getDouble(_limitKey) ?? kSinkLimitMin;
+      final stored = prefs.getDouble(_limitKey) ?? scale.min;
+      return stored.clamp(scale.min, scale.max).toDouble();
     } catch (_) {
-      return kSinkLimitMin;
+      return scale.min;
     }
   }
 
   /// Microphone water scores while listened to; cancelling the
   /// subscription turns the microphone off.
-  Stream<WaterReading> water() => _water.receiveBroadcastStream().map((e) {
+  Stream<WaterReading> water() async* {
+    // iOS asks for the microphone itself; Android needs it asked here.
+    if (Platform.isAndroid && !await requestMicrophone()) {
+      throw const SinkException(SinkFailure.micDenied);
+    }
+    yield* _waterEvents();
+  }
+
+  Stream<WaterReading> _waterEvents() =>
+      _water.receiveBroadcastStream().map((e) {
         final m = Map<String, Object?>.from(e as Map);
         return WaterReading(
           (m['water'] as num?)?.toDouble() ?? 0,
           m['top'] as String? ?? '',
         );
       }).handleError(
-        (Object e) => throw SinkException(
+        (Object e) {
+          debugPrint('[Sink] water stream error: $e');
+          throw SinkException(
           e is PlatformException && e.code == 'MIC_DENIED'
               ? SinkFailure.micDenied
               : SinkFailure.failed,
-        ),
+          );
+        },
         test: (e) => e is PlatformException,
       );
 }
