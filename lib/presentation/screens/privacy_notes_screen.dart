@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -12,10 +13,12 @@ class PrivacyNotesScreen extends StatelessWidget {
     const bgGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: <Color>[Color(0xFF02030A), Color(0xFF071330), Color(0xFF02030A)],
-      stops: <double>[0, 0.55, 1],
+      colors: <Color>[Color(0xFF0B1A33), Color(0xFF16305A)],
+      stops: <double>[0, 1],
     );
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: bgGradient),
         child: SafeArea(
@@ -68,6 +71,7 @@ class PrivacyNotesScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

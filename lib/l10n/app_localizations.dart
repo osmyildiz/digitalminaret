@@ -224,6 +224,30 @@ abstract class AppLocalizations {
   /// **'IFTAR TIME'**
   String get iftarTime;
 
+  /// Small label above the next prayer on the home hero (the next time may be sunrise, so it is not 'next prayer').
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get tomorrow;
+
+  /// Prefix for the prayer period we are currently in.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get nowLabel;
+
+  /// Countdown chip under the highlighted next prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String timeRemaining(String time);
+
   /// No description provided for @unknown.
   ///
   /// In en, this message translates to:
@@ -2305,6 +2329,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The alarm is off. Make your wudu; the prayer is waiting.'**
   String get paSinkDoneBody;
+
+  /// No description provided for @homeLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen'**
+  String get homeLayout;
+
+  /// No description provided for @homeLayoutPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your home screen'**
+  String get homeLayoutPickerTitle;
+
+  /// No description provided for @homeLayoutNextFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer first'**
+  String get homeLayoutNextFocus;
+
+  /// No description provided for @homeLayoutNextFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The next prayer is large; the current one sits small above it.'**
+  String get homeLayoutNextFocusDesc;
+
+  /// No description provided for @homeLayoutCurrentFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current prayer first'**
+  String get homeLayoutCurrentFocus;
+
+  /// No description provided for @homeLayoutCurrentFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The current prayer is large; the next one sits small below it.'**
+  String get homeLayoutCurrentFocusDesc;
+
+  /// No description provided for @homeLayoutClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get homeLayoutClassic;
+
+  /// No description provided for @homeLayoutClassicDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The original look: the current prayer large, the next one in a single line.'**
+  String get homeLayoutClassicDesc;
+
+  /// No description provided for @homeLayoutAllTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'All times at once'**
+  String get homeLayoutAllTimes;
+
+  /// No description provided for @homeLayoutAllTimesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every prayer time on one screen, no scrolling.'**
+  String get homeLayoutAllTimesDesc;
+
+  /// No description provided for @homeLayoutSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get homeLayoutSelected;
+
+  /// No description provided for @homeLayoutUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this layout'**
+  String get homeLayoutUse;
+
+  /// No description provided for @homeLayoutSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe for more layouts'**
+  String get homeLayoutSwipeHint;
+
+  /// No description provided for @homeLayoutDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get homeLayoutDay;
+
+  /// No description provided for @homeLayoutNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get homeLayoutNight;
+
+  /// No description provided for @settingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingOn;
+
+  /// No description provided for @settingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingOff;
 }
 
 class _AppLocalizationsDelegate

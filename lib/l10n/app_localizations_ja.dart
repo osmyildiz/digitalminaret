@@ -66,6 +66,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get iftarTime => 'イフタールの時刻';
 
   @override
+  String get upNext => '次の時刻';
+
+  @override
+  String get tomorrow => '明日';
+
+  @override
+  String get nowLabel => '現在';
+
+  @override
+  String timeRemaining(String time) {
+    return 'あと $time';
+  }
+
+  @override
   String get unknown => '不明';
 
   @override
@@ -1184,4 +1198,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paSinkDoneBody => 'アラームを止めました。ウドゥをして、礼拝へ。';
+
+  @override
+  String get homeLayout => 'ホーム画面';
+
+  @override
+  String get homeLayoutPickerTitle => 'ホーム画面を選択';
+
+  @override
+  String get homeLayoutNextFocus => '次の礼拝を優先';
+
+  @override
+  String get homeLayoutNextFocusDesc => '次の礼拝を大きく、現在の時間帯を上に小さく表示します。';
+
+  @override
+  String get homeLayoutCurrentFocus => '現在の時間帯を優先';
+
+  @override
+  String get homeLayoutCurrentFocusDesc => '現在の時間帯を大きく、次の礼拝を下に小さく表示します。';
+
+  @override
+  String get homeLayoutClassic => 'クラシック';
+
+  @override
+  String get homeLayoutClassicDesc => '元のデザイン：現在の時間帯を大きく、次の礼拝を1行で表示。';
+
+  @override
+  String get homeLayoutAllTimes => '全時刻を一画面に';
+
+  @override
+  String get homeLayoutAllTimesDesc => 'すべての礼拝時刻を1画面に表示。スクロール不要。';
+
+  @override
+  String get homeLayoutSelected => '選択中';
+
+  @override
+  String get homeLayoutUse => 'このレイアウトを使う';
+
+  @override
+  String get homeLayoutSwipeHint => 'スワイプして他のレイアウトを見る';
+
+  @override
+  String get homeLayoutDay => '昼';
+
+  @override
+  String get homeLayoutNight => '夜';
+
+  @override
+  String get settingOn => 'オン';
+
+  @override
+  String get settingOff => 'オフ';
 }

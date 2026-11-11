@@ -66,6 +66,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get iftarTime => 'HEURE DE L\'IFTAR';
 
   @override
+  String get upNext => 'À suivre';
+
+  @override
+  String get tomorrow => 'demain';
+
+  @override
+  String get nowLabel => 'Maintenant';
+
+  @override
+  String timeRemaining(String time) {
+    return 'dans $time';
+  }
+
+  @override
   String get unknown => 'Inconnu';
 
   @override
@@ -1244,4 +1258,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get paSinkDoneBody =>
       'L\'alarme est arrêtée. Faites vos ablutions ; la prière vous attend.';
+
+  @override
+  String get homeLayout => 'Écran d\'accueil';
+
+  @override
+  String get homeLayoutPickerTitle => 'Choisissez votre écran d\'accueil';
+
+  @override
+  String get homeLayoutNextFocus => 'Prochaine prière d\'abord';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'La prochaine prière en grand ; la prière en cours en petit au-dessus.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'Prière en cours d\'abord';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'La prière en cours en grand ; la suivante en petit en dessous.';
+
+  @override
+  String get homeLayoutClassic => 'Classique';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'L\'aspect d\'origine : la prière en cours en grand, la suivante sur une ligne.';
+
+  @override
+  String get homeLayoutAllTimes => 'Tous les horaires';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'Tous les horaires sur un seul écran, sans défilement.';
+
+  @override
+  String get homeLayoutSelected => 'Sélectionné';
+
+  @override
+  String get homeLayoutUse => 'Utiliser cette disposition';
+
+  @override
+  String get homeLayoutSwipeHint => 'Balayez pour plus de dispositions';
+
+  @override
+  String get homeLayoutDay => 'Jour';
+
+  @override
+  String get homeLayoutNight => 'Nuit';
+
+  @override
+  String get settingOn => 'Activées';
+
+  @override
+  String get settingOff => 'Désactivées';
 }

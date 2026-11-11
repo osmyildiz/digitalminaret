@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -138,12 +139,14 @@ class _PremiumScreenState extends State<PremiumScreen> {
     const bgGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: <Color>[Color(0xFF02030A), Color(0xFF071330), Color(0xFF02030A)],
-      stops: <double>[0, 0.55, 1],
+      colors: <Color>[Color(0xFF0B1A33), Color(0xFF16305A)],
+      stops: <double>[0, 1],
     );
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: bgGradient),
         child: SafeArea(
@@ -251,6 +254,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

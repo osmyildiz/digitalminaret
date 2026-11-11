@@ -66,6 +66,20 @@ class AppLocalizationsFa extends AppLocalizations {
   String get iftarTime => 'وقت افطار';
 
   @override
+  String get upNext => 'وقت بعدی';
+
+  @override
+  String get tomorrow => 'فردا';
+
+  @override
+  String get nowLabel => 'اکنون';
+
+  @override
+  String timeRemaining(String time) {
+    return '$time دیگر';
+  }
+
+  @override
   String get unknown => 'نامشخص';
 
   @override
@@ -1228,4 +1242,59 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get paSinkDoneBody => 'زنگ خاموش شد. وضو بگیر؛ نماز منتظر توست.';
+
+  @override
+  String get homeLayout => 'صفحهٔ اصلی';
+
+  @override
+  String get homeLayoutPickerTitle => 'صفحهٔ اصلی خود را انتخاب کنید';
+
+  @override
+  String get homeLayoutNextFocus => 'اول نماز بعدی';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'نماز بعدی بزرگ است و وقت فعلی کوچک در بالای آن.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'اول وقت فعلی';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'وقت فعلی بزرگ است و نماز بعدی کوچک در پایین آن.';
+
+  @override
+  String get homeLayoutClassic => 'کلاسیک';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'طرح اصلی: وقت فعلی بزرگ، نماز بعدی در یک خط.';
+
+  @override
+  String get homeLayoutAllTimes => 'همهٔ اوقات با هم';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'همهٔ اوقات نماز در یک صفحه، بدون پیمایش.';
+
+  @override
+  String get homeLayoutSelected => 'انتخاب‌شده';
+
+  @override
+  String get homeLayoutUse => 'استفاده از این طرح';
+
+  @override
+  String get homeLayoutSwipeHint => 'برای طرح‌های بیشتر بکشید';
+
+  @override
+  String get homeLayoutDay => 'روز';
+
+  @override
+  String get homeLayoutNight => 'شب';
+
+  @override
+  String get settingOn => 'روشن';
+
+  @override
+  String get settingOff => 'خاموش';
 }

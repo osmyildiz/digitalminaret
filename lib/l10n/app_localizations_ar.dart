@@ -66,6 +66,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iftarTime => 'وقت الإفطار';
 
   @override
+  String get upNext => 'الوقت التالي';
+
+  @override
+  String get tomorrow => 'غدًا';
+
+  @override
+  String get nowLabel => 'الآن';
+
+  @override
+  String timeRemaining(String time) {
+    return 'بعد $time';
+  }
+
+  @override
   String get unknown => 'غير معروف';
 
   @override
@@ -1217,4 +1231,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paSinkDoneBody => 'توقف المنبّه. توضأ؛ الصلاة تنتظرك.';
+
+  @override
+  String get homeLayout => 'الشاشة الرئيسية';
+
+  @override
+  String get homeLayoutPickerTitle => 'اختر شاشتك الرئيسية';
+
+  @override
+  String get homeLayoutNextFocus => 'الصلاة القادمة أولاً';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'الصلاة القادمة كبيرة، والحالية صغيرة فوقها.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'الصلاة الحالية أولاً';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'الصلاة الحالية كبيرة، والقادمة صغيرة تحتها.';
+
+  @override
+  String get homeLayoutClassic => 'كلاسيكي';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'التصميم الأصلي: الصلاة الحالية كبيرة والقادمة في سطر واحد.';
+
+  @override
+  String get homeLayoutAllTimes => 'كل الأوقات معاً';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'جميع أوقات الصلاة في شاشة واحدة دون تمرير.';
+
+  @override
+  String get homeLayoutSelected => 'محدد';
+
+  @override
+  String get homeLayoutUse => 'استخدم هذا التصميم';
+
+  @override
+  String get homeLayoutSwipeHint => 'اسحب لمزيد من التصاميم';
+
+  @override
+  String get homeLayoutDay => 'نهار';
+
+  @override
+  String get homeLayoutNight => 'ليل';
+
+  @override
+  String get settingOn => 'مفعّل';
+
+  @override
+  String get settingOff => 'متوقف';
 }

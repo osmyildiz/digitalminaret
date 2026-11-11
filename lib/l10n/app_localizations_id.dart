@@ -66,6 +66,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get iftarTime => 'WAKTU BUKA PUASA';
 
   @override
+  String get upNext => 'Berikutnya';
+
+  @override
+  String get tomorrow => 'besok';
+
+  @override
+  String get nowLabel => 'Sekarang';
+
+  @override
+  String timeRemaining(String time) {
+    return 'dalam $time';
+  }
+
+  @override
   String get unknown => 'Tidak diketahui';
 
   @override
@@ -1237,4 +1251,59 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paSinkDoneBody => 'Alarm mati. Berwudulah; salat menantimu.';
+
+  @override
+  String get homeLayout => 'Layar utama';
+
+  @override
+  String get homeLayoutPickerTitle => 'Pilih layar utama Anda';
+
+  @override
+  String get homeLayoutNextFocus => 'Salat berikutnya dulu';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'Salat berikutnya besar; waktu saat ini kecil di atasnya.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'Waktu saat ini dulu';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'Waktu saat ini besar; salat berikutnya kecil di bawahnya.';
+
+  @override
+  String get homeLayoutClassic => 'Klasik';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'Tampilan asli: waktu saat ini besar, berikutnya dalam satu baris.';
+
+  @override
+  String get homeLayoutAllTimes => 'Semua waktu sekaligus';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'Semua waktu salat dalam satu layar, tanpa menggulir.';
+
+  @override
+  String get homeLayoutSelected => 'Dipilih';
+
+  @override
+  String get homeLayoutUse => 'Gunakan tata letak ini';
+
+  @override
+  String get homeLayoutSwipeHint => 'Geser untuk tata letak lain';
+
+  @override
+  String get homeLayoutDay => 'Siang';
+
+  @override
+  String get homeLayoutNight => 'Malam';
+
+  @override
+  String get settingOn => 'Aktif';
+
+  @override
+  String get settingOff => 'Nonaktif';
 }

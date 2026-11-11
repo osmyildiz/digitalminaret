@@ -66,6 +66,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iftarTime => 'IFTAR TIME';
 
   @override
+  String get upNext => 'Up next';
+
+  @override
+  String get tomorrow => 'tomorrow';
+
+  @override
+  String get nowLabel => 'Now';
+
+  @override
+  String timeRemaining(String time) {
+    return 'in $time';
+  }
+
+  @override
   String get unknown => 'Unknown';
 
   @override
@@ -1231,4 +1245,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paSinkDoneBody =>
       'The alarm is off. Make your wudu; the prayer is waiting.';
+
+  @override
+  String get homeLayout => 'Home screen';
+
+  @override
+  String get homeLayoutPickerTitle => 'Choose your home screen';
+
+  @override
+  String get homeLayoutNextFocus => 'Next prayer first';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'The next prayer is large; the current one sits small above it.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'Current prayer first';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'The current prayer is large; the next one sits small below it.';
+
+  @override
+  String get homeLayoutClassic => 'Classic';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'The original look: the current prayer large, the next one in a single line.';
+
+  @override
+  String get homeLayoutAllTimes => 'All times at once';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'Every prayer time on one screen, no scrolling.';
+
+  @override
+  String get homeLayoutSelected => 'Selected';
+
+  @override
+  String get homeLayoutUse => 'Use this layout';
+
+  @override
+  String get homeLayoutSwipeHint => 'Swipe for more layouts';
+
+  @override
+  String get homeLayoutDay => 'Day';
+
+  @override
+  String get homeLayoutNight => 'Night';
+
+  @override
+  String get settingOn => 'On';
+
+  @override
+  String get settingOff => 'Off';
 }

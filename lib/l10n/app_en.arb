@@ -19,6 +19,24 @@
   "arabicJumuah": "جمعة",
   "suhoorEnds": "SUHOOR ENDS",
   "iftarTime": "IFTAR TIME",
+  "upNext": "Up next",
+  "tomorrow": "tomorrow",
+  "nowLabel": "Now",
+  "timeRemaining": "in {time}",
+  "@upNext": {
+    "description": "Small label above the next prayer on the home hero (the next time may be sunrise, so it is not 'next prayer')."
+  },
+  "@nowLabel": {
+    "description": "Prefix for the prayer period we are currently in."
+  },
+  "@timeRemaining": {
+    "description": "Countdown chip under the highlighted next prayer.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "unknown": "Unknown",
   "welcome": "Welcome",
   "welcomeSubtitle": "Set location, calculation method, and madhab to start with accurate prayer times.",
@@ -568,5 +586,22 @@
   "paSinkNoWater": "I couldn't hear water. Open the faucet a little more.",
   "paSinkListenAgain": "Listen again",
   "paSinkDoneTitle": "The water is running",
-  "paSinkDoneBody": "The alarm is off. Make your wudu; the prayer is waiting."
+  "paSinkDoneBody": "The alarm is off. Make your wudu; the prayer is waiting.",
+  "homeLayout": "Home screen",
+  "homeLayoutPickerTitle": "Choose your home screen",
+  "homeLayoutNextFocus": "Next prayer first",
+  "homeLayoutNextFocusDesc": "The next prayer is large; the current one sits small above it.",
+  "homeLayoutCurrentFocus": "Current prayer first",
+  "homeLayoutCurrentFocusDesc": "The current prayer is large; the next one sits small below it.",
+  "homeLayoutClassic": "Classic",
+  "homeLayoutClassicDesc": "The original look: the current prayer large, the next one in a single line.",
+  "homeLayoutAllTimes": "All times at once",
+  "homeLayoutAllTimesDesc": "Every prayer time on one screen, no scrolling.",
+  "homeLayoutSelected": "Selected",
+  "homeLayoutUse": "Use this layout",
+  "homeLayoutSwipeHint": "Swipe for more layouts",
+  "homeLayoutDay": "Day",
+  "homeLayoutNight": "Night",
+  "settingOn": "On",
+  "settingOff": "Off"
 }

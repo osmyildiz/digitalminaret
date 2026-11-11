@@ -2,6 +2,7 @@ import '../../core/enums/calculation_method.dart';
 import '../../core/enums/high_latitude_rule.dart';
 import '../../core/enums/madhab.dart';
 import '../../core/enums/time_format.dart';
+import '../../core/enums/home_layout.dart';
 import '../../core/enums/prayer_alert_mode.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../core/constants/adhan_packs.dart';
@@ -12,6 +13,7 @@ class SettingsModel {
     required this.madhab,
     this.highLatitudeRule = HighLatitudeRule.auto,
     this.timeFormat = TimeFormat.system,
+    this.homeLayout = HomeLayout.nextFocus,
     this.prayerAdjustments = const {},
     required this.selectedAdhanPackId,
     required this.notificationsEnabled,
@@ -30,6 +32,8 @@ class SettingsModel {
   final HighLatitudeRule highLatitudeRule;
   /// 12h / 24h clock display. [TimeFormat.system] follows the device setting.
   final TimeFormat timeFormat;
+  /// Home screen arrangement (see [HomeLayout]).
+  final HomeLayout homeLayout;
   /// Manual per-prayer fine-tune in minutes (e.g. to match a local mosque).
   /// Missing entries mean 0. Range is clamped to ±30 in the UI.
   final Map<PrayerType, int> prayerAdjustments;
@@ -89,6 +93,7 @@ class SettingsModel {
       'madhab': madhab.name,
       'highLatitudeRule': highLatitudeRule.name,
       'timeFormat': timeFormat.name,
+      'homeLayout': homeLayout.name,
       'prayerAdjustments': prayerAdjustments.map(
         (key, value) => MapEntry(key.name, value),
       ),
@@ -130,6 +135,10 @@ class SettingsModel {
         (e) => e.name == json['timeFormat'],
         orElse: () => TimeFormat.system,
       ),
+      homeLayout: HomeLayout.values.firstWhere(
+        (e) => e.name == json['homeLayout'],
+        orElse: () => HomeLayout.nextFocus,
+      ),
       prayerAdjustments: {
         for (final p in PrayerType.values)
           if ((((json['prayerAdjustments']
@@ -167,6 +176,7 @@ class SettingsModel {
     Madhab? madhab,
     HighLatitudeRule? highLatitudeRule,
     TimeFormat? timeFormat,
+    HomeLayout? homeLayout,
     Map<PrayerType, int>? prayerAdjustments,
     String? selectedAdhanPackId,
     bool? notificationsEnabled,
@@ -182,6 +192,7 @@ class SettingsModel {
       madhab: madhab ?? this.madhab,
       highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
       timeFormat: timeFormat ?? this.timeFormat,
+      homeLayout: homeLayout ?? this.homeLayout,
       prayerAdjustments: prayerAdjustments ?? this.prayerAdjustments,
       selectedAdhanPackId: selectedAdhanPackId ?? this.selectedAdhanPackId,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -33,8 +34,19 @@ import 'premium_screen.dart';
 import '../../data/services/premium_service.dart';
 import '../widgets/supporter_badge.dart';
 import 'feedback_screen.dart';
+import 'home_layout_picker_screen.dart';
 import 'privacy_notes_screen.dart';
 import 'widget_preview_screen.dart';
+
+/// Sub-pages reachable from the Settings hub.
+enum SettingsSection {
+  language,
+  location,
+  calculation,
+  notifications,
+  adhan,
+  support,
+}
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -47,6 +59,7 @@ class SettingsScreen extends StatefulWidget {
     this.initializeNotifications,
     this.requestNotificationPermission,
     this.runBootTasks = true,
+    this.section,
   });
 
   final StorageService? storageService;
@@ -58,6 +71,8 @@ class SettingsScreen extends StatefulWidget {
   final Future<void> Function()? initializeNotifications;
   final Future<bool> Function()? requestNotificationPermission;
   final bool runBootTasks;
+  /// Null shows the short hub menu; a value shows that one section's page.
+  final SettingsSection? section;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -521,110 +536,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await provider.saveSettings(settings.copyWith(selectedAdhanPackId: value));
   }
 
-  Future<void> _openLanguagePicker(
+  Widget _buildLanguageList(
     _SettingsPalette palette,
     SettingsProvider provider,
-  ) async {
-    final selectedLocale = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: palette.backgroundColors.first,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.language,
-                  style: Theme.of(sheetContext).textTheme.headlineMedium
-                      ?.copyWith(color: palette.primaryText),
-                ),
-                const SizedBox(height: 8),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: SupportedLocales.all.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 6),
-                    itemBuilder: (context, index) {
-                      final info = SupportedLocales.all[index];
-                      final isCurrent = info.locale.languageCode ==
-                          provider.settings.locale;
-                      return Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () => Navigator.of(sheetContext)
-                              .pop(info.locale.languageCode),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: palette.actionBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isCurrent
-                                    ? palette.selectedBg
-                                    : palette.actionBorder,
+  ) {
+    return Column(
+      children: [
+        for (final info in SupportedLocales.all) ...[
+          Builder(
+            builder: (context) {
+              final isCurrent =
+                  info.locale.languageCode == provider.settings.locale;
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () async {
+                    await _applyLocale(provider, info.locale.languageCode);
+                    if (mounted) Navigator.of(this.context).pop();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isCurrent
+                          ? palette.selectedBg.withValues(alpha: 0.14)
+                          : palette.actionBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isCurrent
+                            ? palette.selectedBg
+                            : palette.actionBorder.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                info.nativeName,
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(
+                                      color: palette.primaryText,
+                                      fontWeight: isCurrent
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        info.nativeName,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.copyWith(
-                                              color: palette.primaryText,
-                                              fontWeight: isCurrent
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w500,
-                                            ),
-                                      ),
-                                      Text(
-                                        info.englishName,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: palette.secondaryText,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (isCurrent)
-                                  Icon(
-                                    Icons.check_rounded,
-                                    color: palette.selectedBg,
-                                  ),
-                              ],
-                            ),
+                              Text(
+                                info.englishName,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: palette.secondaryText),
+                              ),
+                            ],
                           ),
                         ),
-                      );
-                    },
+                        if (isCurrent)
+                          Icon(Icons.check_rounded, color: palette.selectedBg),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              );
+            },
           ),
-        );
-      },
+          const SizedBox(height: 8),
+        ],
+      ],
     );
+  }
 
-    if (selectedLocale == null || selectedLocale == provider.settings.locale) {
+  Future<void> _applyLocale(
+    SettingsProvider provider,
+    String selectedLocale,
+  ) async {
+    if (selectedLocale == provider.settings.locale) {
       return;
     }
     await provider.saveSettings(
@@ -982,17 +972,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<SettingsProvider>();
     final locationProvider = context.watch<LocationProvider>();
-    final prayerProvider = context.watch<PrayerProvider>();
     final settings = provider.settings;
     final selectedPack = AdhanPacks.byId(settings.selectedAdhanPackId);
     final configurablePrayerTypes = PrayerType.values
         .where((prayer) => prayer != PrayerType.sunrise)
         .toList(growable: false);
-    final palette = _paletteFor(
-      _resolvePhase(prayerProvider.prayerTimes, DateTime.now()),
-    );
+    const palette = _palette;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
@@ -1055,8 +1044,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      AppLocalizations.of(context)!.settings,
+                    Expanded(
+                      child: Text(
+                      _pageTitle(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.cinzel(
                         color: const Color(0xFFFFE6A8),
                         fontSize: 28,
@@ -1064,9 +1056,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         letterSpacing: 1.1,
                       ),
                     ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (widget.section == null) ..._buildHub(context, palette, provider, settings, locationProvider),
+                if (widget.section == SettingsSection.language)
+                  PremiumSettingsCard(
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+                    child: _buildLanguageList(palette, provider),
+                  ),
+                if (widget.section == SettingsSection.location)
                 PremiumSettingsCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1109,6 +1109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
+                if (widget.section == SettingsSection.calculation)
                 PremiumSettingsCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1319,6 +1320,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
+                if (widget.section == SettingsSection.notifications)
                 PremiumSettingsCard(
                   child: Opacity(
                     opacity:
@@ -1433,6 +1435,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ),
+                if (widget.section == SettingsSection.adhan)
                 PremiumSettingsCard(
                   child: Column(
                     children: [
@@ -1610,55 +1613,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
-                PremiumSettingsCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PremiumSectionHeader(title: AppLocalizations.of(context)!.language),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => _openLanguagePicker(palette, provider),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.inputFill,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: palette.actionBorder),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.language_rounded,
-                                color: palette.primaryText,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  SupportedLocales.all
-                                      .firstWhere(
-                                        (l) => l.locale.languageCode == settings.locale,
-                                        orElse: () => SupportedLocales.all.first,
-                                      )
-                                      .nativeName,
-                                  style: Theme.of(context).textTheme.bodyLarge
-                                      ?.copyWith(color: palette.primaryText),
-                                ),
-                              ),
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: palette.secondaryText,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                if (widget.section == SettingsSection.support)
                 PremiumSettingsCard(
                   child: Column(
                     children: [
@@ -1766,7 +1721,164 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    ),
     );
+  }
+
+  String _pageTitle(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    switch (widget.section) {
+      case null:
+        return l.settings;
+      case SettingsSection.language:
+        return l.language;
+      case SettingsSection.location:
+        return l.location;
+      case SettingsSection.calculation:
+        return l.calculation;
+      case SettingsSection.notifications:
+        return l.notifications;
+      case SettingsSection.adhan:
+        return l.adhanAudio;
+      case SettingsSection.support:
+        return l.supportAndTrust;
+    }
+  }
+
+  void _openSection(SettingsSection section) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          section: section,
+          storageService: widget.storageService,
+          audioService: widget.audioService,
+          adhanPackDownloadService: widget.adhanPackDownloadService,
+          urlLauncher: widget.urlLauncher,
+          scheduleNotifications: widget.scheduleNotifications,
+          initializeNotifications: widget.initializeNotifications,
+          requestNotificationPermission: widget.requestNotificationPermission,
+          runBootTasks: widget.runBootTasks,
+        ),
+      ),
+    );
+  }
+
+  /// The short top-level menu: every row opens a focused page and shows
+  /// its current value, so the whole menu fits on one screen.
+  List<Widget> _buildHub(
+    BuildContext context,
+    _SettingsPalette palette,
+    SettingsProvider provider,
+    SettingsModel settings,
+    LocationProvider locationProvider,
+  ) {
+    final l = AppLocalizations.of(context)!;
+    final divider = Divider(color: Colors.white.withValues(alpha: 0.1), height: 1);
+    final languageName = SupportedLocales.all
+        .firstWhere(
+          (x) => x.locale.languageCode == settings.locale,
+          orElse: () => SupportedLocales.all.first,
+        )
+        .nativeName;
+    final notifOn = settings.notificationsEnabled && _notifGranted;
+    return [
+      PremiumSettingsCard(
+        child: Column(
+          children: [
+            PremiumActionTile(
+              icon: Icons.dashboard_customize_rounded,
+              title: l.homeLayout,
+              subtitle: HomeLayoutPickerScreen.layoutName(
+                context,
+                settings.homeLayout,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HomeLayoutPickerScreen(),
+                ),
+              ),
+            ),
+            divider,
+            PremiumActionTile(
+              icon: Icons.language_rounded,
+              title: l.language,
+              subtitle: languageName,
+              onTap: () => _openSection(SettingsSection.language),
+            ),
+            divider,
+            PremiumActionTile(
+              icon: Icons.location_on_outlined,
+              title: l.location,
+              subtitle:
+                  locationProvider.location?.cityName ?? l.noLocationSelected,
+              onTap: () => _openSection(SettingsSection.location),
+            ),
+            divider,
+            PremiumActionTile(
+              icon: Icons.schedule_rounded,
+              title: l.calculation,
+              subtitle: _methodLabel(settings.calculationMethod, context),
+              onTap: () => _openSection(SettingsSection.calculation),
+            ),
+          ],
+        ),
+      ),
+      PremiumSettingsCard(
+        child: Column(
+          children: [
+            PremiumActionTile(
+              icon: notifOn
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
+              title: l.notifications,
+              subtitle: notifOn ? l.settingOn : l.settingOff,
+              onTap: () => _openSection(SettingsSection.notifications),
+            ),
+            divider,
+            PremiumActionTile(
+              icon: FlutterIslamicIcons.solidMinaret,
+              title: l.adhanAudio,
+              subtitle: AdhanPacks.byId(settings.selectedAdhanPackId).name,
+              onTap: () => _openSection(SettingsSection.adhan),
+            ),
+            divider,
+            FutureBuilder<bool>(
+              future: PremiumService().isPremium(),
+              builder: (context, snapshot) => PremiumActionTile(
+                icon: Icons.workspace_premium_rounded,
+                title: l.premium,
+                subtitle: l.premiumSubtitle,
+                trailing: snapshot.data == true
+                    ? const SupporterBadge(compact: true)
+                    : null,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PremiumScreen()),
+                ),
+              ),
+            ),
+            divider,
+            PremiumActionTile(
+              icon: Icons.favorite_border_rounded,
+              title: l.supportAndTrust,
+              subtitle: '${l.sendFeedback} · ${l.widgetSetup} · ${l.privacyNotes}',
+              onTap: () => _openSection(SettingsSection.support),
+            ),
+          ],
+        ),
+      ),
+      if (_showRatePrompt)
+        PremiumSettingsCard(
+          child: _RateCard(palette: palette, onRate: _handleRating),
+        ),
+      const SizedBox(height: 8),
+      Text(
+        l.appAlwaysFree,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: palette.secondaryText,
+        ),
+      ),
+    ];
   }
 
   static InputDecoration _fieldDecoration(_SettingsPalette palette) {
@@ -1870,135 +1982,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       (PrayerType.maghrib, l.prayerMaghrib),
       (PrayerType.isha, l.prayerIsha),
     ];
-  }
-
-  _SettingsPhase _resolvePhase(PrayerTimesModel? times, DateTime now) {
-    if (times == null) {
-      return _SettingsPhase.night;
-    }
-
-    final ordered = <MapEntry<PrayerType, DateTime>>[
-      MapEntry(PrayerType.fajr, times.fajr),
-      MapEntry(PrayerType.sunrise, times.sunrise),
-      MapEntry(PrayerType.dhuhr, times.dhuhr),
-      MapEntry(PrayerType.asr, times.asr),
-      MapEntry(PrayerType.maghrib, times.maghrib),
-      MapEntry(PrayerType.isha, times.isha),
-    ];
-
-    PrayerType active = PrayerType.isha;
-    if (now.isBefore(ordered.first.value)) {
-      active = PrayerType.isha;
-    } else {
-      for (int i = 0; i < ordered.length; i++) {
-        final current = ordered[i];
-        final next = i + 1 < ordered.length
-            ? ordered[i + 1].value
-            : ordered.first.value.add(const Duration(days: 1));
-        if ((now.isAtSameMomentAs(current.value) ||
-                now.isAfter(current.value)) &&
-            now.isBefore(next)) {
-          active = current.key;
-          break;
-        }
-      }
-      if (now.isAfter(ordered.last.value)) {
-        active = PrayerType.isha;
-      }
-    }
-
-    switch (active) {
-      case PrayerType.isha:
-        return _SettingsPhase.night;
-      case PrayerType.fajr:
-        return _SettingsPhase.dawn;
-      case PrayerType.sunrise:
-      case PrayerType.dhuhr:
-      case PrayerType.asr:
-        return _SettingsPhase.day;
-      case PrayerType.maghrib:
-        return _SettingsPhase.night;
-    }
-  }
-
-  _SettingsPalette _paletteFor(_SettingsPhase phase) {
-    switch (phase) {
-      case _SettingsPhase.night:
-        return const _SettingsPalette(
-          backgroundColors: <Color>[
-            Color(0xFF02030A),
-            Color(0xFF071330),
-            Color(0xFF02030A),
-          ],
-          backgroundStops: <double>[0.0, 0.55, 1.0],
-          primaryText: Color(0xFFEFF3FF),
-          secondaryText: Color(0xB3D2DAF3),
-          sectionBg: Color(0x99111623),
-          sectionBorder: Color(0x66FFD98F),
-          sectionShadow: Color(0x4D000000),
-          pillBg: Color(0x22FFFFFF),
-          selectedBg: Color(0xB8FFD98F),
-          selectedFg: Color(0xFF12203A),
-          rowChipBg: Color(0x1AFFFFFF),
-          rowChipBorder: Color(0x29FFFFFF),
-          rowIconUnselected: Color(0xB3D2DAF3),
-          actionBg: Color(0x33101623),
-          actionBorder: Color(0x66FFD98F),
-          inputFill: Color(0x38111822),
-          dropdownColor: Color(0xFF1A2743),
-          dividerColor: Color(0x40FFFFFF),
-        );
-      case _SettingsPhase.dawn:
-        return const _SettingsPalette(
-          backgroundColors: <Color>[
-            Color(0xFF1B1232),
-            Color(0xFF3D2C4E),
-            Color(0xFF6A4152),
-          ],
-          backgroundStops: <double>[0.0, 0.6, 1.0],
-          primaryText: Color(0xFFF8F0E7),
-          secondaryText: Color(0xD9E8D5C4),
-          sectionBg: Color(0x9922162D),
-          sectionBorder: Color(0x66FFD98F),
-          sectionShadow: Color(0x44000000),
-          pillBg: Color(0x24FFFFFF),
-          selectedBg: Color(0xB8F5C98A),
-          selectedFg: Color(0xFF2E223B),
-          rowChipBg: Color(0x1FFFFFFF),
-          rowChipBorder: Color(0x33FFFFFF),
-          rowIconUnselected: Color(0xC8F2E4D4),
-          actionBg: Color(0x3323182C),
-          actionBorder: Color(0x66FFD98F),
-          inputFill: Color(0x3321152A),
-          dropdownColor: Color(0xFF3A2C4D),
-          dividerColor: Color(0x52FFFFFF),
-        );
-      case _SettingsPhase.day:
-        return const _SettingsPalette(
-          backgroundColors: <Color>[
-            Color(0xFFB9883D),
-            Color(0xFFD1A75F),
-            Color(0xFFE5BF7A),
-          ],
-          backgroundStops: <double>[0.0, 0.58, 1.0],
-          primaryText: Color(0xFFFFE6A8),
-          secondaryText: Color(0xE6FFF8EC),
-          sectionBg: Color(0xB39A7238),
-          sectionBorder: Color(0x66FFD98F),
-          sectionShadow: Color(0x332A1A08),
-          pillBg: Color(0x66F1DDAC),
-          selectedBg: Color(0xFFA66722),
-          selectedFg: Color(0xFFF8ECD0),
-          rowChipBg: Color(0x66F2DEB0),
-          rowChipBorder: Color(0x80D9AB50),
-          rowIconUnselected: Color(0xCCFFF5E2),
-          actionBg: Color(0x66EAD2A2),
-          actionBorder: Color(0x66FFD98F),
-          inputFill: Color(0x66F1DDAC),
-          dropdownColor: Color(0xFFD9B574),
-          dividerColor: Color(0x665A3F20),
-        );
-    }
   }
 }
 
@@ -2324,7 +2307,29 @@ class _RateCardState extends State<_RateCard> {
   }
 }
 
-enum _SettingsPhase { night, dawn, day }
+
+/// One look for every settings page: the same navy and gold as the
+/// home-layout picker, regardless of the time of day.
+const _palette = _SettingsPalette(
+  backgroundColors: <Color>[Color(0xFF0B1A33), Color(0xFF16305A)],
+  backgroundStops: <double>[0.0, 1.0],
+  primaryText: Color(0xFFEFF3FF),
+  secondaryText: Color(0xB3D2DAF3),
+  sectionBg: Color(0x99111623),
+  sectionBorder: Color(0x66FFD98F),
+  sectionShadow: Color(0x4D000000),
+  pillBg: Color(0x22FFFFFF),
+  selectedBg: Color(0xB8FFD98F),
+  selectedFg: Color(0xFF12203A),
+  rowChipBg: Color(0x1AFFFFFF),
+  rowChipBorder: Color(0x29FFFFFF),
+  rowIconUnselected: Color(0xB3D2DAF3),
+  actionBg: Color(0x33101623),
+  actionBorder: Color(0x66FFD98F),
+  inputFill: Color(0x38111822),
+  dropdownColor: Color(0xFF1A2743),
+  dividerColor: Color(0x40FFFFFF),
+);
 
 class _SettingsPalette {
   const _SettingsPalette({

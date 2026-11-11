@@ -33,6 +33,7 @@ import 'feedback_screen.dart';
 import 'premium_screen.dart';
 import '../widgets/whats_new_tour.dart';
 import '../../core/enums/time_format.dart';
+import '../../core/enums/home_layout.dart';
 import '../../core/utils/locale_string.dart';
 import '../../core/utils/time_format_x.dart';
 import '../../l10n/app_localizations.dart';
@@ -191,6 +192,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     final prayerProvider = context.watch<PrayerProvider>();
     final locationProvider = context.watch<LocationProvider>();
     final timeFormat = context.watch<SettingsProvider>().settings.timeFormat;
+    final layout = context.watch<SettingsProvider>().settings.homeLayout;
+    final nextFocus = layout == HomeLayout.nextFocus;
     final prayerTimes = prayerProvider.prayerTimes;
 
     if (prayerTimes == null) {
@@ -256,9 +259,41 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         formatClock(context, model.activePrayerTime, timeFormat);
     final nextPrayerTime =
         formatClock(context, model.nextPrayerTime, timeFormat);
-    final nextPrayerName = _displayPrayerName(context, model.nextPrayer, now, isRamadan);
+    final nextPrayerName = _displayPrayerName(
+      context,
+      model.nextPrayer,
+      model.nextPrayerTime,
+      isRamadan,
+    );
+    final nextPrayerArabic =
+        _arabicByPrayer(model.nextPrayer, model.nextPrayerTime);
     final l = AppLocalizations.of(context)!;
-    final nextLabel = isRamadan
+    // In Ramadan the suhoor / iftar wording replaces the generic label.
+    final upNextBase = isRamadan && model.nextPrayer == PrayerType.fajr
+        ? l.suhoorEnds
+        : isRamadan && model.nextPrayer == PrayerType.maghrib
+        ? l.iftarTime
+        : l.upNext;
+    final upNextLabel = DateUtils.isSameDay(model.nextPrayerTime, now)
+        ? upNextBase
+        : '$upNextBase · ${l.tomorrow}';
+    // Inverted hero: next prayer big, current prayer small on top.
+    final heroArabic = nextFocus ? nextPrayerArabic : activePrayerArabic;
+    final heroName = nextFocus ? nextPrayerName : activePrayerName;
+    final heroTime = nextFocus ? nextPrayerTime : activePrayerTime;
+    final previewBlock = _NextPrayerPreview(
+      label: (nextFocus ? l.nowLabel : upNextLabel)
+          .toLocaleUpperCase(context),
+      arabic: nextFocus ? activePrayerArabic : nextPrayerArabic,
+      name: (nextFocus ? activePrayerName : nextPrayerName)
+          .toLocaleUpperCase(context),
+      time: nextFocus ? activePrayerTime : nextPrayerTime,
+      accentColor: accentColor,
+      textColor: primaryTextColor,
+      isDayTime: isDayTime,
+    );
+    // Classic layout: the original one-line "NEXT  time" readout.
+    final classicNextLabel = isRamadan
         ? (model.nextPrayer == PrayerType.fajr
               ? l.suhoorEnds
               : model.nextPrayer == PrayerType.maghrib
@@ -281,6 +316,200 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
 
     final size = MediaQuery.of(context).size;
+
+    final Widget topBar = Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // IntrinsicWidth lets the compass centre
+                              // under the date/location block's width.
+                              IntrinsicWidth(
+                                child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    DateFormat('d MMM y',
+                                            Localizations.localeOf(context)
+                                                .languageCode)
+                                        .format(now),
+                                    style: GoogleFonts.cinzel(
+                                      color: palette.topMetaColor,
+                                      fontSize: 13,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.location_on_outlined,
+                                        color: palette.topMetaColor.withValues(
+                                          alpha: 0.8,
+                                        ),
+                                        size: 14,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        locationProvider.location?.cityName ??
+                                            AppLocalizations.of(context)!.unknown,
+                                        style: GoogleFonts.manrope(
+                                          color: palette.topMetaColor,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  // Qibla sits under the location it is
+                                  // computed from, not among the actions.
+                                  if (widget.showQiblaCompass) ...[
+                                    const SizedBox(height: 10),
+                                    const Center(child: MiniQiblaCompass()),
+                                  ],
+                                ],
+                              ),
+                              ),
+                              Row(
+                                children: [
+                                  ValueListenableBuilder<bool>(
+                                    valueListenable: AudioService.isPlaying,
+                                    builder: (context, playing, _) {
+                                      if (!playing) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return ValueListenableBuilder<bool>(
+                                        valueListenable: AudioService.isMuted,
+                                        builder: (context, muted, _) {
+                                          return IconButton(
+                                            onPressed: _audioService.toggleMute,
+                                            icon: Icon(
+                                              muted
+                                                  ? Icons.volume_off_rounded
+                                                  : Icons.volume_up_rounded,
+                                              color: accentColor,
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                  ),
+                                  // Alarm + settings share one capsule so the
+                                  // corner reads as a single tidy control
+                                  // group as entries are added.
+                                  _TopActionCapsule(
+                                    color: palette.topMetaColor,
+                                    actions: [
+                                      if (_showAlarmEntry)
+                                        _TopAction(
+                                          icon: Icons.alarm_on_rounded,
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.paTitle,
+                                          onTap: _openPrayerAlarm,
+                                        ),
+                                      _TopAction(
+                                        icon: Icons.tune_rounded,
+                                        tooltip: AppLocalizations.of(
+                                          context,
+                                        )!.settings,
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  const SettingsScreen(),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+
+    final Widget countdownBlock = Builder(
+                            builder: (_) {
+                              final remaining = model.timeUntilNext.isNegative
+                                  ? Duration.zero
+                                  : model.timeUntilNext;
+                              final urgent = remaining.inMinutes < 5;
+                              final warn =
+                                  !urgent && remaining.inMinutes < 15;
+                              // Day (gold bg) needs darker, saturated
+                              // shades for contrast; night (navy bg)
+                              // keeps the brighter ones.
+                              final countdownColor = urgent
+                                  ? (isDayTime
+                                      ? const Color(0xFFA3261B)
+                                      : const Color(0xFFE85A5A))
+                                  : warn
+                                      ? (isDayTime
+                                          ? const Color(0xFF9A5410)
+                                          : const Color(0xFFFFA552))
+                                      : accentColor;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _durationText(remaining),
+                                    style: GoogleFonts.manrope(
+                                      color: countdownColor,
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.4,
+                                      height: 1,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      shadows: [
+                                        Shadow(
+                                          color: countdownColor.withValues(
+                                            alpha: 0.35,
+                                          ),
+                                          blurRadius: 10,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: 180,
+                                    child: ClipRRect(
+                                      borderRadius:
+                                          BorderRadius.circular(999),
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            height: 4,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.12),
+                                          ),
+                                          FractionallySizedBox(
+                                            widthFactor: phaseProgress,
+                                            child: Container(
+                                              height: 4,
+                                              decoration: BoxDecoration(
+                                                color: countdownColor,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: countdownColor
+                                                        .withValues(
+                                                          alpha: 0.55,
+                                                        ),
+                                                    blurRadius: 5,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
 
     return Scaffold(
       backgroundColor: palette.backgroundColors.first,
@@ -377,7 +606,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           SafeArea(
             bottom: false,
-            child: SingleChildScrollView(
+            child: layout == HomeLayout.allTimes
+                ? _buildAllTimesBody(
+                    topBar: topBar,
+                    countdownBlock: countdownBlock,
+                    prayerTimes: prayerTimes,
+                    model: model,
+                    now: now,
+                    palette: palette,
+                    isDayTime: isDayTime,
+                    isRamadan: isRamadan,
+                    timeFormat: timeFormat,
+                    accentColor: accentColor,
+                    primaryTextColor: primaryTextColor,
+                    textShadows: textShadows,
+                    arabic: activePrayerArabic,
+                    name: activePrayerName,
+                  )
+                : SingleChildScrollView(
               controller: _homeScroll,
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -388,105 +634,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Column(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    DateFormat('d MMM y',
-                                            Localizations.localeOf(context)
-                                                .languageCode)
-                                        .format(now),
-                                    style: GoogleFonts.cinzel(
-                                      color: palette.topMetaColor,
-                                      fontSize: 13,
-                                      letterSpacing: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.location_on_outlined,
-                                        color: palette.topMetaColor.withValues(
-                                          alpha: 0.8,
-                                        ),
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        locationProvider.location?.cityName ??
-                                            AppLocalizations.of(context)!.unknown,
-                                        style: GoogleFonts.manrope(
-                                          color: palette.topMetaColor,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  ValueListenableBuilder<bool>(
-                                    valueListenable: AudioService.isPlaying,
-                                    builder: (context, playing, _) {
-                                      if (!playing) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return ValueListenableBuilder<bool>(
-                                        valueListenable: AudioService.isMuted,
-                                        builder: (context, muted, _) {
-                                          return IconButton(
-                                            onPressed: _audioService.toggleMute,
-                                            icon: Icon(
-                                              muted
-                                                  ? Icons.volume_off_rounded
-                                                  : Icons.volume_up_rounded,
-                                              color: accentColor,
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  if (widget.showQiblaCompass)
-                                    const MiniQiblaCompass()
-                                  else
-                                    const SizedBox(width: 34),
-                                  if (_showAlarmEntry)
-                                    IconButton(
-                                      tooltip:
-                                          AppLocalizations.of(context)!.paTitle,
-                                      onPressed: _openPrayerAlarm,
-                                      icon: Icon(
-                                        Icons.alarm_on_rounded,
-                                        color: palette.topMetaColor,
-                                      ),
-                                    ),
-                                  IconButton(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) =>
-                                              const SettingsScreen(),
-                                        ),
-                                      );
-                                    },
-                                    icon: Icon(
-                                      Icons.tune_rounded,
-                                      color: palette.topMetaColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                          topBar,
                           const Spacer(),
+                          if (nextFocus) ...[
+                            previewBlock,
+                            const SizedBox(height: 30),
+                            Text(
+                              upNextLabel.toLocaleUpperCase(context),
+                              style: GoogleFonts.manrope(
+                                color: primaryTextColor.withValues(alpha: 0.75),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2.6,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                          ],
                           Text(
-                            activePrayerArabic,
+                            heroArabic,
                             style: GoogleFonts.amiri(
                               fontSize: 84,
                               height: 1,
@@ -496,7 +661,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            activePrayerName.toLocaleUpperCase(context),
+                            heroName.toLocaleUpperCase(context),
                             style: GoogleFonts.cinzel(
                               color: accentColor,
                               letterSpacing: 2.4,
@@ -507,7 +672,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                           // Active prayer time — primary hero element.
                           Text(
-                            activePrayerTime,
+                            heroTime,
                             style: GoogleFonts.manrope(
                               color: primaryTextColor,
                               fontSize: 46,
@@ -522,114 +687,38 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           // Countdown sits just below the hero time as a
                           // secondary readout. Color escalates as deadline
                           // approaches: < 15 min → orange, < 5 min → red.
-                          Builder(
-                            builder: (_) {
-                              final remaining = model.timeUntilNext.isNegative
-                                  ? Duration.zero
-                                  : model.timeUntilNext;
-                              final urgent = remaining.inMinutes < 5;
-                              final warn =
-                                  !urgent && remaining.inMinutes < 15;
-                              // Day (gold bg) needs darker, saturated
-                              // shades for contrast; night (navy bg)
-                              // keeps the brighter ones.
-                              final countdownColor = urgent
-                                  ? (isDayTime
-                                      ? const Color(0xFFA3261B)
-                                      : const Color(0xFFE85A5A))
-                                  : warn
-                                      ? (isDayTime
-                                          ? const Color(0xFF9A5410)
-                                          : const Color(0xFFFFA552))
-                                      : accentColor;
-                              return Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _durationText(remaining),
-                                    style: GoogleFonts.manrope(
-                                      color: countdownColor,
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.4,
-                                      height: 1,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                      shadows: [
-                                        Shadow(
-                                          color: countdownColor.withValues(
-                                            alpha: 0.35,
-                                          ),
-                                          blurRadius: 10,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  SizedBox(
-                                    width: 180,
-                                    child: ClipRRect(
-                                      borderRadius:
-                                          BorderRadius.circular(999),
-                                      child: Stack(
-                                        children: [
-                                          Container(
-                                            height: 4,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.12),
-                                          ),
-                                          FractionallySizedBox(
-                                            widthFactor: phaseProgress,
-                                            child: Container(
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: countdownColor,
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: countdownColor
-                                                        .withValues(
-                                                          alpha: 0.55,
-                                                        ),
-                                                    blurRadius: 5,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
+                          countdownBlock,
+                          SizedBox(height: layout == HomeLayout.classic ? 12 : 22),
                           SizedBox(
-                            width: 240,
+                            width: 260,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      '$nextLabel  $nextPrayerTime',
-                                      maxLines: 1,
-                                      textAlign: TextAlign.center,
-                                      style: GoogleFonts.cinzel(
-                                        color: isDayTime
-                                            ? primaryTextColor
-                                            : accentColor,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.1,
+                                if (layout == HomeLayout.classic)
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        '$classicNextLabel  $nextPrayerTime',
+                                        maxLines: 1,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.cinzel(
+                                          color: isDayTime
+                                              ? primaryTextColor
+                                              : accentColor,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.1,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                // Next prayer: a smaller echo of the hero
+                                // (same fonts, same hierarchy) so the next
+                                // time is readable at a glance.
+                                if (layout == HomeLayout.currentFocus)
+                                  previewBlock,
                                 if (eidLabel != null) ...[
                                   const SizedBox(height: 7),
                                   Text(
@@ -645,7 +734,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 90),
+                          SizedBox(height: layout == HomeLayout.classic ? 90 : 36),
                           AnimatedBuilder(
                             animation: _particleController,
                             builder: (context, child) {
@@ -744,6 +833,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     ),
                     child: Column(
                       children: _buildPrayerRows(
+                        layout != HomeLayout.classic,
                         prayerTimes,
                         model,
                         now,
@@ -789,7 +879,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             child: IgnorePointer(
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 350),
-                opacity: _atTop ? 1 : 0,
+                opacity: _atTop && layout != HomeLayout.allTimes ? 1 : 0,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1058,7 +1148,142 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
+  /// Single-screen layout: compact hero + all six times, no scrolling.
+  /// The rows sit in a scale-down FittedBox so short phones shrink the
+  /// list instead of overflowing.
+  Widget _buildAllTimesBody({
+    required Widget topBar,
+    required Widget countdownBlock,
+    required PrayerTimesModel prayerTimes,
+    required _TimingModel model,
+    required DateTime now,
+    required _PhasePalette palette,
+    required bool isDayTime,
+    required bool isRamadan,
+    required TimeFormat timeFormat,
+    required Color accentColor,
+    required Color primaryTextColor,
+    required List<Shadow> textShadows,
+    required String arabic,
+    required String name,
+  }) {
+    final l = AppLocalizations.of(context)!;
+    final width = MediaQuery.of(context).size.width - 40;
+    final entries = <_PrayerEntry>[
+      _PrayerEntry(PrayerType.fajr, prayerTimes.fajr),
+      _PrayerEntry(PrayerType.sunrise, prayerTimes.sunrise),
+      _PrayerEntry(PrayerType.dhuhr, prayerTimes.dhuhr),
+      _PrayerEntry(PrayerType.asr, prayerTimes.asr),
+      _PrayerEntry(PrayerType.maghrib, prayerTimes.maghrib),
+      _PrayerEntry(PrayerType.isha, prayerTimes.isha),
+    ];
+    final upNextBase = isRamadan && model.nextPrayer == PrayerType.fajr
+        ? l.suhoorEnds
+        : isRamadan && model.nextPrayer == PrayerType.maghrib
+        ? l.iftarTime
+        : l.upNext;
+    final upNextLabel = DateUtils.isSameDay(model.nextPrayerTime, now)
+        ? upNextBase
+        : '$upNextBase · ${l.tomorrow}';
+    final rowColor = isDayTime
+        ? palette.activeCardTextColor
+        : palette.inactiveTextColor;
+
+    final rows = entries.map((entry) {
+      final isActive = entry.type == model.activePrayer;
+      final isNext = entry.type == model.nextPrayer;
+      final isPassed = now.isAfter(entry.time) && !isActive && !isNext;
+      final when = isNext ? model.nextPrayerTime : now;
+      return _CompactPrayerRow(
+        name: _displayPrayerName(context, entry.type, when, isRamadan),
+        arabic: _arabicByPrayer(entry.type, when),
+        time: formatClock(
+          context,
+          isNext ? model.nextPrayerTime : entry.time,
+          timeFormat,
+        ),
+        icon: _iconByPrayer(entry.type),
+        textColor: rowColor,
+        accentColor: accentColor,
+        palette: palette,
+        faded: isPassed,
+        fadedOpacity: isDayTime ? 0.6 : 0.5,
+        tag: isNext
+            ? upNextLabel.toLocaleUpperCase(context)
+            : isActive
+            ? l.nowLabel.toLocaleUpperCase(context)
+            : null,
+        highlighted: isNext,
+        current: isActive,
+      );
+    }).toList();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          topBar,
+          const Spacer(flex: 2),
+          Text(
+            l.nowLabel.toLocaleUpperCase(context),
+            style: GoogleFonts.manrope(
+              color: primaryTextColor.withValues(alpha: 0.7),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            arabic,
+            style: GoogleFonts.amiri(
+              fontSize: 52,
+              height: 1,
+              color: accentColor,
+              shadows: textShadows,
+            ),
+          ),
+          Text(
+            name.toLocaleUpperCase(context),
+            style: GoogleFonts.cinzel(
+              color: accentColor,
+              letterSpacing: 2,
+              fontSize: 30,
+              fontWeight: FontWeight.w600,
+              shadows: textShadows,
+            ),
+          ),
+          const SizedBox(height: 8),
+          countdownBlock,
+          const Spacer(),
+          Flexible(
+            flex: 14,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: width,
+                child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+              ),
+            ),
+          ),
+          const Spacer(),
+          Text(
+            _localizedHijriDate(context, now),
+            style: GoogleFonts.cinzel(
+              color: palette.bottomDateColor,
+              fontSize: 14,
+              letterSpacing: 1.2,
+            ),
+          ),
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 58),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _buildPrayerRows(
+    bool highlightNext,
     PrayerTimesModel times,
     _TimingModel model,
     DateTime now,
@@ -1077,37 +1302,80 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     ];
 
     final l = AppLocalizations.of(context)!;
+    // The hero above shows the period we are in; the list highlights the
+    // prayer that comes next, so the two screens answer different
+    // questions ("where am I?" / "what's next?").
+    final nextIsTomorrow = !DateUtils.isSameDay(model.nextPrayerTime, now);
+    final upNextBase = isRamadan && model.nextPrayer == PrayerType.fajr
+        ? l.suhoorEnds
+        : isRamadan && model.nextPrayer == PrayerType.maghrib
+        ? l.iftarTime
+        : l.upNext;
+    final upNextLabel =
+        nextIsTomorrow ? '$upNextBase · ${l.tomorrow}' : upNextBase;
     return entries.map((entry) {
       final isActive = entry.type == model.activePrayer;
-      final isPassed = now.isAfter(entry.time) && !isActive;
+      final isNext = entry.type == model.nextPrayer;
+      final isPassed = now.isAfter(entry.time) && !isActive && !isNext;
 
-      if (isActive) {
-        final nextPrayerName = _displayPrayerName(
-          context,
-          model.nextPrayer,
-          now,
-          isRamadan,
-        );
-        final nextLabel = isRamadan
-            ? (model.nextPrayer == PrayerType.fajr
-                  ? l.suhoorEnds
-                  : model.nextPrayer == PrayerType.maghrib
-                  ? l.iftarTime
-                  : nextPrayerName.toLocaleUpperCase(context))
-            : nextPrayerName.toLocaleUpperCase(context);
-
-        return _ActivePrayerCard(
+      // Classic layout keeps the original list: the current period is the
+      // highlighted card and the next prayer is a plain row.
+      if (!highlightNext) {
+        if (isActive) {
+          final nextName = _displayPrayerName(
+            context,
+            model.nextPrayer,
+            model.nextPrayerTime,
+            isRamadan,
+          );
+          final nextLabel = isRamadan
+              ? (model.nextPrayer == PrayerType.fajr
+                    ? l.suhoorEnds
+                    : model.nextPrayer == PrayerType.maghrib
+                    ? l.iftarTime
+                    : nextName.toLocaleUpperCase(context))
+              : nextName.toLocaleUpperCase(context);
+          return _ActivePrayerCard(
+            prayerName: _displayPrayerName(context, entry.type, now, isRamadan),
+            prayerArabic: _arabicByPrayer(entry.type, now),
+            time: formatClock(context, entry.time, timeFormat),
+            nextInfo: '$nextLabel · ${_durationText(model.timeUntilNext)}',
+            icon: _iconByPrayer(entry.type),
+            palette: palette,
+          );
+        }
+        return _InactivePrayerRow(
           prayerName: _displayPrayerName(context, entry.type, now, isRamadan),
-          prayerArabic: _arabicByPrayer(entry.type, now),
           time: formatClock(context, entry.time, timeFormat),
-          nextInfo: '$nextLabel in ${_durationText(model.timeUntilNext)}',
+          icon: _iconByPrayer(entry.type),
+          faded: now.isAfter(entry.time),
+          textColor: isDayTime
+              ? palette.activeCardTextColor
+              : palette.inactiveTextColor,
+          fadedOpacity: isDayTime ? 1.0 : 0.55,
+        );
+      }
+
+      if (isNext) {
+        return _ActivePrayerCard(
+          label: upNextLabel.toLocaleUpperCase(context),
+          prayerName: _displayPrayerName(
+            context,
+            entry.type,
+            model.nextPrayerTime,
+            isRamadan,
+          ),
+          prayerArabic: _arabicByPrayer(entry.type, model.nextPrayerTime),
+          time: formatClock(context, model.nextPrayerTime, timeFormat),
+          nextInfo: l.timeRemaining(_durationText(model.timeUntilNext)),
           icon: _iconByPrayer(entry.type),
           palette: palette,
         );
       }
 
+      final rowName = _displayPrayerName(context, entry.type, now, isRamadan);
       return _InactivePrayerRow(
-        prayerName: _displayPrayerName(context, entry.type, now, isRamadan),
+        prayerName: isActive ? '$rowName · ${l.nowLabel}' : rowName,
         time: formatClock(context, entry.time, timeFormat),
         icon: _iconByPrayer(entry.type),
         faded: isPassed,
@@ -1412,8 +1680,278 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 }
 
+class _CompactPrayerRow extends StatelessWidget {
+  const _CompactPrayerRow({
+    required this.name,
+    required this.arabic,
+    required this.time,
+    required this.icon,
+    required this.textColor,
+    required this.accentColor,
+    required this.palette,
+    required this.faded,
+    required this.fadedOpacity,
+    required this.tag,
+    required this.highlighted,
+    required this.current,
+  });
+
+  final String name;
+  final String arabic;
+  final String time;
+  final IconData icon;
+  final Color textColor;
+  final Color accentColor;
+  final _PhasePalette palette;
+  final bool faded;
+  final double fadedOpacity;
+  final String? tag;
+  final bool highlighted;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = highlighted
+        ? palette.activeCardTextColor
+        : faded
+        ? textColor.withValues(alpha: fadedOpacity)
+        : textColor;
+    final nameColor = highlighted || current ? accentColor : base;
+    final row = Row(
+      children: [
+        Icon(icon, color: highlighted ? accentColor : base, size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (tag != null)
+                Text(
+                  tag!,
+                  style: GoogleFonts.manrope(
+                    color: base.withValues(alpha: 0.75),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.8,
+                  ),
+                ),
+              Text(
+                name.toLocaleUpperCase(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.cinzel(
+                  color: nameColor,
+                  fontSize: highlighted ? 22 : 19,
+                  fontWeight: highlighted || current
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Text(
+          arabic,
+          style: GoogleFonts.amiri(
+            color: (highlighted ? accentColor : base).withValues(alpha: 0.8),
+            fontSize: highlighted ? 22 : 18,
+            height: 1,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Text(
+          time,
+          style: GoogleFonts.manrope(
+            color: base,
+            fontSize: highlighted ? 28 : 24,
+            fontWeight: highlighted ? FontWeight.w500 : FontWeight.w300,
+          ),
+        ),
+      ],
+    );
+    if (!highlighted) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+        child: row,
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      decoration: BoxDecoration(
+        color: palette.activeCardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.74),
+          width: 1.3,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.18),
+            blurRadius: 18,
+          ),
+        ],
+      ),
+      child: row,
+    );
+  }
+}
+
+class _TopAction {
+  const _TopAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+}
+
+/// Rounded glass capsule that groups the top-right actions.
+class _TopActionCapsule extends StatelessWidget {
+  const _TopActionCapsule({required this.color, required this.actions});
+
+  final Color color;
+  final List<_TopAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = 0; i < actions.length; i++) {
+      if (i > 0) {
+        children.add(
+          Container(
+            width: 1,
+            height: 18,
+            color: color.withValues(alpha: 0.25),
+          ),
+        );
+      }
+      final a = actions[i];
+      children.add(
+        Tooltip(
+          message: a.tooltip,
+          child: InkResponse(
+            onTap: a.onTap,
+            radius: 22,
+            child: SizedBox(
+              width: 42,
+              height: 40,
+              child: Icon(a.icon, color: color, size: 21),
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
+    );
+  }
+}
+
+class _NextPrayerPreview extends StatelessWidget {
+  const _NextPrayerPreview({
+    required this.label,
+    required this.arabic,
+    required this.name,
+    required this.time,
+    required this.accentColor,
+    required this.textColor,
+    required this.isDayTime,
+  });
+
+  final String label;
+  final String arabic;
+  final String name;
+  final String time;
+  final Color accentColor;
+  final Color textColor;
+  final bool isDayTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = Container(
+      width: 34,
+      height: 1,
+      color: accentColor.withValues(alpha: 0.45),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            rule,
+            const SizedBox(width: 10),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: GoogleFonts.manrope(
+                    color: textColor.withValues(alpha: 0.7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2.2,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            rule,
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          arabic,
+          style: GoogleFonts.amiri(
+            fontSize: 34,
+            height: 1,
+            color: accentColor.withValues(alpha: 0.9),
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            name,
+            maxLines: 1,
+            style: GoogleFonts.cinzel(
+              color: accentColor.withValues(alpha: 0.9),
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.8,
+            ),
+          ),
+        ),
+        Text(
+          time,
+          style: GoogleFonts.manrope(
+            color: textColor.withValues(alpha: 0.85),
+            fontSize: 24,
+            fontWeight: isDayTime ? FontWeight.w500 : FontWeight.w300,
+            letterSpacing: 0.8,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ActivePrayerCard extends StatelessWidget {
   const _ActivePrayerCard({
+    this.label,
     required this.prayerName,
     required this.prayerArabic,
     required this.time,
@@ -1422,6 +1960,7 @@ class _ActivePrayerCard extends StatelessWidget {
     required this.palette,
   });
 
+  final String? label;
   final String prayerName;
   final String prayerArabic;
   final String time;
@@ -1456,6 +1995,18 @@ class _ActivePrayerCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
             child: Column(
               children: [
+                if (label != null) ...[
+                  Text(
+                    label!,
+                    style: GoogleFonts.manrope(
+                      fontSize: 12,
+                      color: palette.activeCardTextColor.withValues(alpha: 0.7),
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -2094,7 +2645,8 @@ class PremiumMedallion extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          l10n.premium.toLocaleUpperCase(context),
+          // Brand name: plain casing so Turkish doesn't turn it into "PREMİUM".
+          l10n.premium.toUpperCase(),
           style: GoogleFonts.cinzel(
             fontSize: 15,
             fontWeight: FontWeight.w700,

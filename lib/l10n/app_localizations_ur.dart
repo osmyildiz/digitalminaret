@@ -66,6 +66,20 @@ class AppLocalizationsUr extends AppLocalizations {
   String get iftarTime => 'افطار کا وقت';
 
   @override
+  String get upNext => 'اگلا وقت';
+
+  @override
+  String get tomorrow => 'کل';
+
+  @override
+  String get nowLabel => 'ابھی';
+
+  @override
+  String timeRemaining(String time) {
+    return '$time باقی';
+  }
+
+  @override
   String get unknown => 'نامعلوم';
 
   @override
@@ -1228,4 +1242,58 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get paSinkDoneBody =>
       'الارم بند ہو گیا۔ وضو کریں؛ نماز آپ کی منتظر ہے۔';
+
+  @override
+  String get homeLayout => 'ہوم اسکرین';
+
+  @override
+  String get homeLayoutPickerTitle => 'اپنی ہوم اسکرین منتخب کریں';
+
+  @override
+  String get homeLayoutNextFocus => 'پہلے اگلی نماز';
+
+  @override
+  String get homeLayoutNextFocusDesc => 'اگلی نماز بڑی، موجودہ وقت اوپر چھوٹا۔';
+
+  @override
+  String get homeLayoutCurrentFocus => 'پہلے موجودہ وقت';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'موجودہ وقت بڑا، اگلی نماز نیچے چھوٹی۔';
+
+  @override
+  String get homeLayoutClassic => 'کلاسک';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'اصل ڈیزائن: موجودہ وقت بڑا، اگلی نماز ایک سطر میں۔';
+
+  @override
+  String get homeLayoutAllTimes => 'تمام اوقات ایک ساتھ';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'نماز کے تمام اوقات ایک اسکرین پر، اسکرول کے بغیر۔';
+
+  @override
+  String get homeLayoutSelected => 'منتخب';
+
+  @override
+  String get homeLayoutUse => 'یہ ڈیزائن استعمال کریں';
+
+  @override
+  String get homeLayoutSwipeHint => 'مزید ڈیزائنوں کے لیے سوائپ کریں';
+
+  @override
+  String get homeLayoutDay => 'دن';
+
+  @override
+  String get homeLayoutNight => 'رات';
+
+  @override
+  String get settingOn => 'آن';
+
+  @override
+  String get settingOff => 'آف';
 }

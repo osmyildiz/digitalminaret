@@ -66,6 +66,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get iftarTime => 'İFTAR VAKTİ';
 
   @override
+  String get upNext => 'Sıradaki vakit';
+
+  @override
+  String get tomorrow => 'yarın';
+
+  @override
+  String get nowLabel => 'Şu an';
+
+  @override
+  String timeRemaining(String time) {
+    return '$time kaldı';
+  }
+
+  @override
   String get unknown => 'Bilinmiyor';
 
   @override
@@ -1228,4 +1242,59 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get paSinkDoneBody =>
       'Alarm kapandı. Abdestini al; namaz seni bekliyor.';
+
+  @override
+  String get homeLayout => 'Ana ekran';
+
+  @override
+  String get homeLayoutPickerTitle => 'Ana ekranını seç';
+
+  @override
+  String get homeLayoutNextFocus => 'Önce sıradaki vakit';
+
+  @override
+  String get homeLayoutNextFocusDesc =>
+      'Sıradaki vakit büyük; içinde bulunduğun vakit üstte küçük.';
+
+  @override
+  String get homeLayoutCurrentFocus => 'Önce şu anki vakit';
+
+  @override
+  String get homeLayoutCurrentFocusDesc =>
+      'İçinde bulunduğun vakit büyük; sıradaki vakit altta küçük.';
+
+  @override
+  String get homeLayoutClassic => 'Klasik';
+
+  @override
+  String get homeLayoutClassicDesc =>
+      'İlk tasarım: şu anki vakit büyük, sıradaki tek satırda.';
+
+  @override
+  String get homeLayoutAllTimes => 'Tüm vakitler tek ekranda';
+
+  @override
+  String get homeLayoutAllTimesDesc =>
+      'Bütün vakitler tek ekranda, kaydırma yok.';
+
+  @override
+  String get homeLayoutSelected => 'Seçili';
+
+  @override
+  String get homeLayoutUse => 'Bu düzeni kullan';
+
+  @override
+  String get homeLayoutSwipeHint => 'Diğer düzenler için kaydır';
+
+  @override
+  String get homeLayoutDay => 'Gündüz';
+
+  @override
+  String get homeLayoutNight => 'Gece';
+
+  @override
+  String get settingOn => 'Açık';
+
+  @override
+  String get settingOff => 'Kapalı';
 }
