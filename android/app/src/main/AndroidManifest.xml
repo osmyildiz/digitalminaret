@@ -17,15 +17,15 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Sink alarm mission: hears the running water (on-device only). The
+         photo is taken by the camera app, so no CAMERA permission. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- USE_FULL_SCREEN_INTENT (flutter_local_notifications) and
-         ACTIVITY_RECOGNITION (pedometer) are pulled in by plugin manifests via
-         merging. The prayer-alarm module that needed them is hidden in this
-         release, so we strip them at merge time to avoid the Play Console
-         full-screen-intent and Health-apps declarations. Drop these overrides
-         when the alarm feature is re-enabled. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"
-        tools:node="remove" />
+    <!-- USE_FULL_SCREEN_INTENT: the prayer alarm opens its ring screen over the lock screen
+         (Play Console full-screen-intent declaration: alarm). The walk
+         mission counts steps from the accelerometer, so the pedometer
+         plugin's ACTIVITY_RECOGNITION is stripped (no Health declaration). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"
         tools:node="remove" />
 
@@ -57,6 +57,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Sink alarm mission: the camera app writes its shot here. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.sink"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sink_paths" />
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -159,6 +169,12 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE_SECURE" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

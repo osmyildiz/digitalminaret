@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -69,10 +70,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _particleController;
   late final List<_OrnamentConfig> _ramadanOrnaments;
   static const bool _showRamadanHangingDecor = true;
-  // Prayer-alarm entry: shown only where AlarmKit exists (iOS 26+), the one
-  // platform where the alarm reliably rings through Silent mode. Android
-  // (full-screen intent pending a Play declaration) and older iOS keep it
-  // hidden; the feature code stays in place for them.
+  // Prayer-alarm entry: shown on Android (full-screen intent + alarm-usage
+  // channel) and where AlarmKit exists (iOS 26+), the one iOS where the
+  // alarm reliably rings through Silent mode. Older iOS keeps it hidden.
   bool _showAlarmEntry = false;
   static const bool _debugForcePhase = false;
   static const _ThemePhase _debugForcedPhase = _ThemePhase.night;
@@ -86,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    if (!kIsWeb && Platform.isAndroid) _showAlarmEntry = true;
     AlarmKitService().isSupported.then((supported) {
       if (mounted && supported) setState(() => _showAlarmEntry = true);
     });

@@ -1,5 +1,6 @@
 package com.osmyildiz.digitalminaret
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -17,9 +18,13 @@ class MainActivity : FlutterActivity() {
     }
 
     private val wearScope = CoroutineScope(Dispatchers.IO)
+    private var sink: SinkMission? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        sink?.dispose()
+        sink = SinkMission(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LIVE_ACTIVITY_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -69,5 +74,22 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        sink?.dispose()
+        sink = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("Activity result API; FlutterActivity has no registry")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        if (sink?.onActivityResult(requestCode, resultCode) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 }

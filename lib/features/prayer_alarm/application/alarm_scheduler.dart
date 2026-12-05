@@ -678,7 +678,9 @@ class AlarmScheduler {
         // (SPEC §10 DND override) without a special entitlement.
         audioAttributesUsage: AudioAttributesUsage.alarm,
         ongoing: fullScreen,
-        icon: 'ic_launcher',
+        // No icon here: 'ic_launcher' is a mipmap, not a drawable, so the
+        // plugin threw invalid_icon and no alarm was ever scheduled. Left
+        // null it uses the default set at init (@mipmap/ic_launcher).
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
