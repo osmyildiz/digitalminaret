@@ -74,6 +74,15 @@ const Duration kWaterListenWindow = Duration(seconds: 25);
 /// Listening rounds without water after which a plain stop button appears.
 const int kWaterTriesBeforeDismiss = 3;
 
+/// The same, once the sink photo was recognized: the user is already at
+/// the sink, so one round without water is enough to offer the stop
+/// button (the microphone, not the user, has failed).
+const int kWaterTriesAfterRecognized = 1;
+
+/// Dry rounds after which the stop button appears.
+int waterTriesBeforeDismiss({required bool recognized}) =>
+    recognized ? kWaterTriesAfterRecognized : kWaterTriesBeforeDismiss;
+
 /// Adds up the time running water is heard during one listening round.
 ///
 /// The classifier reports about every 0.75 s. Each report that sounds like

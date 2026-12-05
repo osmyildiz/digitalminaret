@@ -18,8 +18,8 @@ import 'alarm_theme.dart';
 ///     on to step 2 anyway, so a dark room never traps them.
 ///  2. Let the water run: the microphone listens while the alarm is quiet
 ///     ([onQuiet]); [kWaterNeeded] of water stops it. A round without water
-///     brings the alarm back; after [kWaterTriesBeforeDismiss] rounds a plain
-///     stop button appears.
+///     brings the alarm back; after [waterTriesBeforeDismiss] rounds (one if
+///     the photo was recognized, else three) a plain stop button appears.
 ///
 /// Without saved photos, or when the microphone is refused, the screen
 /// offers a plain stop button instead (the alarm must never trap anyone).
@@ -547,7 +547,8 @@ class _SinkMissionViewState extends State<SinkMissionView>
   }
 
   Widget _waterStep() {
-    final giveUp = _dryRounds >= kWaterTriesBeforeDismiss;
+    final giveUp = _dryRounds >=
+        waterTriesBeforeDismiss(recognized: _recognized);
     return Column(
       key: const ValueKey('water'),
       children: [

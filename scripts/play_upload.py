@@ -17,6 +17,10 @@ Override with PLAY_SERVICE_ACCOUNT.
   # Same, but roll it out (on production this sends it for review).
   python3 scripts/play_upload.py --notes notes.txt --status completed
 
+  # Promote a bundle Play already has (e.g. from internal) to production.
+  python3 scripts/play_upload.py --version-code 37 --notes notes.txt \
+      --status completed
+
 Needs PyJWT with cryptography (already used by the ASC scripts).
 """
 
@@ -98,6 +102,9 @@ def main():
                    choices=["draft", "completed"])
     p.add_argument("--notes", help="en-US release notes file")
     p.add_argument("--name", help="release name (default: from the AAB)")
+    p.add_argument("--version-code", type=int,
+                   help="release a bundle Play already has (e.g. one on "
+                        "internal) instead of uploading --aab")
     a = p.parse_args()
 
     tok, who = token(os.environ.get("PLAY_SERVICE_ACCOUNT", DEFAULT_KEY))
@@ -111,14 +118,19 @@ def main():
         print("ok: the key can read this app (nothing changed)")
         return
 
-    with open(a.aab, "rb") as f:
-        blob = f.read()
-    print(f"uploading {a.aab} ({len(blob) / 1e6:.1f} MB)...")
-    bundle = play.call("POST", f"/edits/{edit}/bundles?uploadType=media",
-                       base=UPLOAD, raw=blob,
-                       ctype="application/octet-stream")
-    code = bundle["versionCode"]
-    print("uploaded versionCode", code)
+    if a.version_code:
+        code = a.version_code
+        print("using versionCode", code, "already on Play (no upload)")
+    else:
+        with open(a.aab, "rb") as f:
+            blob = f.read()
+        print(f"uploading {a.aab} ({len(blob) / 1e6:.1f} MB)...")
+        bundle = play.call("POST",
+                           f"/edits/{edit}/bundles?uploadType=media",
+                           base=UPLOAD, raw=blob,
+                           ctype="application/octet-stream")
+        code = bundle["versionCode"]
+        print("uploaded versionCode", code)
 
     release = {"versionCodes": [str(code)], "status": a.status}
     if a.name:

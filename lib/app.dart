@@ -14,6 +14,7 @@ import 'features/prayer_alarm/data/alarm_kit_service.dart';
 import 'features/prayer_alarm/data/alarm_repository.dart';
 import 'features/prayer_alarm/data/gravity_deviation_gait_source.dart';
 import 'features/prayer_alarm/domain/alarm_config.dart';
+import 'features/prayer_alarm/domain/alarm_sounds.dart';
 import 'features/prayer_alarm/domain/prayer_time_alarm_config.dart';
 import 'features/prayer_alarm/presentation/alarm_ring_screen.dart';
 import 'data/repositories/location_repository.dart';
@@ -120,6 +121,13 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
     alarmKit: _alarmKit,
   );
   bool _timezoneRefreshInProgress = false;
+
+  /// A ring screen is up. On iOS one stop tap reaches Dart twice (the live
+  /// AlarmKit launch and, on resume, the pending payload the intent also
+  /// saved), so later launches are dropped while one is open; otherwise a
+  /// second mission screen waits under the first and comes back ringing
+  /// after the first is finished.
+  bool _ringScreenOpen = false;
 
   @override
   void initState() {
@@ -245,10 +253,22 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
 
     final navigator = appNavigatorKey.currentState;
     if (navigator == null) return;
+    if (_ringScreenOpen) {
+      debugPrint('[Alarm] ring screen already open; launch ignored');
+      return;
+    }
+    _ringScreenOpen = true;
 
-    final sound = await _alarmRepository.getSound();
+    final AlarmSound sound;
+    try {
+      sound = await _alarmRepository.getSound();
+    } catch (_) {
+      _ringScreenOpen = false;
+      rethrow;
+    }
 
-    navigator.push(
+    navigator
+        .push(
       MaterialPageRoute<void>(
         builder: (_) => AlarmRingScreen(
           kind: launch.kind,
@@ -299,7 +319,8 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
           },
         ),
       ),
-    );
+    )
+        .whenComplete(() => _ringScreenOpen = false);
   }
 
   Future<void> _refreshOnTimezoneOffsetChange() async {

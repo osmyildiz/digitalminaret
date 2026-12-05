@@ -125,4 +125,14 @@ void main() {
       expect(w.add(0.0, at(5000)), isTrue);
     });
   });
+
+  group('waterTriesBeforeDismiss', () {
+    test('a recognized sink offers stop after one dry round', () {
+      expect(waterTriesBeforeDismiss(recognized: true), 1);
+    });
+
+    test('an unrecognized photo still needs three dry rounds', () {
+      expect(waterTriesBeforeDismiss(recognized: false), 3);
+    });
+  });
 }

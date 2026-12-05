@@ -106,6 +106,13 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
 
   Timer? _gaitFallback;
 
+  // True once at least half the steps are counted and the count then
+  // stalls: the user did walk (the sensor undercounts), so offer the
+  // plain dismiss as well.
+  bool _gaitStalled = false;
+  Timer? _gaitStall;
+  static const Duration _kGaitStallAfter = Duration(seconds: 20);
+
   // Dhikr mission state.
   static const String _lastDhikrKey = 'prayer_alarm.last_dhikr_id';
   DhikrMission? _dhikr;
@@ -249,6 +256,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     _idleTimer?.cancel();
     _stepSub?.cancel();
     _gaitFallback?.cancel();
+    _gaitStall?.cancel();
     _tick?.cancel();
     _alarmPlayer.stop();
     _alarmPlayer.dispose();
@@ -263,8 +271,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     final verified = _gait.registerStep(widget.dateTimeProvider.now());
     if (verified) {
       _tick?.cancel();
+      _gaitStall?.cancel();
       widget.onDismissed(widget.kind);
       return;
+    }
+    if (!_gaitStalled && _gait.steps * 2 >= widget.requiredSteps) {
+      _gaitStall?.cancel();
+      _gaitStall = Timer(_kGaitStallAfter, () {
+        if (mounted) setState(() => _gaitStalled = true);
+      });
     }
     setState(() {});
   }
@@ -585,17 +600,19 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
             fontSize: 12,
           ),
         ),
-        if (_gaitUnavailable) ...[
+        if (_gaitUnavailable || _gaitStalled) ...[
           const SizedBox(height: 16),
-          Text(
-            _l10n.paGaitUnavailable,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.manrope(
-              color: const Color(0xFFFFC66D),
-              fontSize: 12.5,
+          if (_gaitUnavailable) ...[
+            Text(
+              _l10n.paGaitUnavailable,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.manrope(
+                color: const Color(0xFFFFC66D),
+                fontSize: 12.5,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           OutlinedButton(
             onPressed: () {
               _tick?.cancel();
