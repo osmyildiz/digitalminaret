@@ -6,6 +6,7 @@ import '../../../core/enums/prayer_type.dart';
 import '../domain/alarm_config.dart';
 import '../domain/alarm_sounds.dart';
 import '../domain/prayer_time_alarm_config.dart';
+import '../domain/sahur_alarm_config.dart';
 
 /// Offline persistence for the two alarm configs (SPEC §0: no server).
 ///
@@ -24,6 +25,7 @@ class AlarmRepository {
   static const String _sabahKey = 'prayer_alarm.sabah';
   static const String _soundKey = 'prayer_alarm.sound';
   static const String _prayerTimesKey = 'prayer_alarm.prayer_times';
+  static const String _sahurKey = 'prayer_alarm.sahur';
 
   Future<SharedPreferences> get _prefs async =>
       _injected ?? await SharedPreferences.getInstance();
@@ -90,11 +92,40 @@ class AlarmRepository {
     );
   }
 
+  /// The Ramadan sahur alarm; null when the user never touched it.
+  Future<SahurAlarmConfig?> getSahur() async {
+    final prefs = await _prefs;
+    final raw = prefs.getString(_sahurKey);
+    if (raw == null) return null;
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    final minutes = json['minutesBefore'] as int?;
+    return SahurAlarmConfig(
+      enabled: json['enabled'] as bool? ?? false,
+      minutesBefore: kSahurLeadMinutes.contains(minutes)
+          ? minutes!
+          : kDefaultSahurLeadMinutes,
+      mission: _missionFromJson(json),
+    );
+  }
+
+  Future<void> saveSahur(SahurAlarmConfig config) async {
+    final prefs = await _prefs;
+    await prefs.setString(
+      _sahurKey,
+      jsonEncode({
+        'enabled': config.enabled,
+        'minutesBefore': config.minutesBefore,
+        'dismissMission': config.mission.name,
+      }),
+    );
+  }
+
   Future<void> clear() async {
     final prefs = await _prefs;
     await prefs.remove(_tahajjudKey);
     await prefs.remove(_sabahKey);
     await prefs.remove(_prayerTimesKey);
+    await prefs.remove(_sahurKey);
   }
 
   // --- mapping (kept in the data layer so the domain stays persistence-free)

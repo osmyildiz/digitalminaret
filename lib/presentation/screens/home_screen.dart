@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -8,29 +9,32 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../core/labels/prayer_label_resolver.dart';
+import '../../core/review/review_prompt_policy.dart';
 import '../../core/rules/season_rules_service.dart';
 import '../../core/time/date_time_provider.dart';
 import '../../data/models/prayer_times_model.dart';
 import '../../data/services/adhan_service.dart';
 import '../../data/services/audio_service.dart';
 import '../../data/services/storage_service.dart';
+import '../../features/holy_days/domain/holy_days.dart';
+import '../../features/holy_days/presentation/holy_day_screen.dart';
+import '../../features/ramadan/domain/ramadan_calendar.dart';
+import '../../features/ramadan/presentation/imsakiye_screen.dart';
 import '../../features/prayer_alarm/application/alarm_times_resolver.dart';
 import '../../features/prayer_alarm/data/alarm_kit_service.dart';
 import '../../features/prayer_alarm/data/alarm_repository.dart';
 import '../../features/prayer_alarm/presentation/alarm_setup_screen.dart';
 import '../../data/services/premium_service.dart';
+import '../../data/services/review_service.dart';
 import '../providers/location_provider.dart';
 import '../providers/prayer_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/mini_qibla_compass.dart';
 import '../widgets/premium_promo_dialog.dart';
-import '../widgets/satisfaction_prompt.dart';
-import 'feedback_screen.dart';
 import 'premium_screen.dart';
 import '../widgets/whats_new_tour.dart';
 import '../../core/enums/time_format.dart';
@@ -76,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   bool _showAlarmEntry = false;
   static const bool _debugForcePhase = false;
   static const _ThemePhase _debugForcedPhase = _ThemePhase.night;
-  bool _ratePromptChecked = false;
+  bool _reviewChecked = false;
   // Hint that the full prayer list lives one screen below the full-height hero.
   // The chevron fades out as soon as the user starts scrolling.
   final ScrollController _homeScroll = ScrollController();
@@ -103,12 +107,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _ramadanOrnaments = _buildRandomRamadanOrnaments();
     _refreshPremiumBadge();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Sequential, not parallel: showing both prompts at once would feel
-      // like being ambushed. The rate prompt is checked first since it's
-      // cheaper (no RevenueCat round-trip) and already gated on app-open
-      // count, so it naturally fires less often than the premium prompt.
-      await _maybeShowRatePrompt();
-      if (mounted) {
+      // On a holy day (Diyanet calendar) the first open shows the
+      // full-screen greeting; that launch then shows no other prompt.
+      final holy = await maybeShowHolyDaySplash(
+        context,
+        canSetAlarm: context.read<LocationProvider>().location != null,
+        now: widget.dateTimeProvider.now(),
+      );
+      if (!mounted) return;
+      if (holy.action == HolyDayAction.setNightAlarm) _openPrayerAlarm();
+      if (holy.shown) {
+        if (widget.showWhatsNew) _showWhatsNewSheet();
+        return;
+      }
+      // At most one prompt per launch. The store review sheet is the
+      // rarest (see ReviewPromptPolicy), so when it is requested the
+      // premium promo waits for a later launch.
+      final reviewRequested = await _maybeRequestReview();
+      if (mounted && !reviewRequested) {
         await maybeShowPremiumPromoDialog(
           context,
           storageService: _storageService,
@@ -398,7 +414,26 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                   // group as entries are added.
                                   _TopActionCapsule(
                                     color: palette.topMetaColor,
+                                    onLight: isDayTime,
                                     actions: [
+                                      // Ramadan / imsakiye, always one tap
+                                      // away; pulses through the three
+                                      // holy months.
+                                      _TopAction(
+                                        icon: FlutterIslamicIcons.crescentMoon,
+                                        pulse: isThreeMonths(
+                                          widget.dateTimeProvider.now(),
+                                        ),
+                                        tooltip: AppLocalizations.of(
+                                          context,
+                                        )!.imsakiyeTitle,
+                                        onTap: () => Navigator.of(context).push(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) =>
+                                                const ImsakiyeScreen(),
+                                          ),
+                                        ),
+                                      ),
                                       if (_showAlarmEntry)
                                         _TopAction(
                                           icon: Icons.alarm_on_rounded,
@@ -735,6 +770,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               ],
                             ),
                           ),
+                          _kadirPill(now, prayerTimes.fajr, accentColor),
                           SizedBox(height: layout == HomeLayout.classic ? 90 : 36),
                           AnimatedBuilder(
                             animation: _particleController,
@@ -1015,47 +1051,23 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Future<void> _maybeShowRatePrompt() async {
-    if (_ratePromptChecked || !mounted) {
-      return;
+  /// Asks the platform for its review sheet on the non-alarm path (several
+  /// separate days of use). Skipped on a launch that announces something
+  /// new, and whenever another dialog (e.g. the update alert) is on top.
+  Future<bool> _maybeRequestReview() async {
+    if (_reviewChecked || !mounted || widget.showWhatsNew) {
+      return false;
     }
-    _ratePromptChecked = true;
-
-    final appOpenCount = await _storageService.getAppOpenCount();
-    final hasRated = await _storageService.getHasRated();
-    final shouldPrompt = AppConstants.shouldShowRatePrompt(
-      appOpenCount: appOpenCount,
-      hasRated: hasRated,
-    );
-    if (!mounted || !shouldPrompt) {
-      return;
+    _reviewChecked = true;
+    // Let the home screen settle first; the review sheet should not be the
+    // first thing a launch shows.
+    await Future<void>.delayed(const Duration(seconds: 3));
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return false;
     }
-
-    final choice = await showSatisfactionPrompt(context);
-
-    if (choice == null || !mounted) {
-      return;
-    }
-    await _storageService.setHasRated(true);
-    if (!mounted) {
-      return;
-    }
-
-    if (choice == SatisfactionChoice.hasFeedback) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
-      );
-      return;
-    }
-    final storeUrl = switch (defaultTargetPlatform) {
-      TargetPlatform.iOS => AppConstants.iosStoreRatingUrl,
-      TargetPlatform.android => AppConstants.androidStoreRatingUrl,
-      _ => AppConstants.iosStoreRatingUrl,
-    };
-    await launchUrl(
-      Uri.parse(storeUrl),
-      mode: LaunchMode.externalApplication,
-    );
+    return ReviewService(
+      storageService: _storageService,
+    ).maybeRequest(ReviewTrigger.appOpen);
   }
 
   Future<void> _showRamadanContentDialog({
@@ -1256,6 +1268,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 8),
           countdownBlock,
+          _kadirPill(now, prayerTimes.fajr, accentColor),
           const Spacer(),
           Flexible(
             flex: 14,
@@ -1643,6 +1656,94 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     }
   }
 
+  /// Laylat al-Qadr reminder above the Hijri date during Ramadan's last ten
+  /// nights: a countdown that opens the imsakiye, and on the night itself
+  /// the holy-day greeting (with its "set a night alarm" button).
+  Widget _kadirPill(DateTime now, DateTime fajrToday, Color accent) {
+    // Dev-only: --dart-define=FORCE_KADIR_NOW=2027-03-02T20:00 previews
+    // the pill on a simulator.
+    const forced = String.fromEnvironment('FORCE_KADIR_NOW');
+    final r = kadirReminder(
+      forced.isEmpty ? now : DateTime.parse(forced),
+      fajrToday: fajrToday,
+    );
+    if (r == null) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context)!;
+    final tonight = r.daysLeft == 0;
+    final text = tonight
+        ? l.holyDayNotifTonight(l.holyDayKadir)
+        : l.kadirInDays(r.daysLeft);
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          if (!tonight) {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ImsakiyeScreen()),
+            );
+            return;
+          }
+          final action = await Navigator.of(context).push<HolyDayAction>(
+            PageRouteBuilder<HolyDayAction>(
+              transitionDuration: const Duration(milliseconds: 450),
+              pageBuilder: (_, __, ___) => HolyDayScreen(
+                day: r.day.date,
+                canSetAlarm:
+                    context.read<LocationProvider>().location != null,
+              ),
+              transitionsBuilder: (_, anim, __, child) =>
+                  FadeTransition(opacity: anim, child: child),
+            ),
+          );
+          if (action == HolyDayAction.setNightAlarm && mounted) {
+            _openPrayerAlarm();
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: accent.withValues(alpha: tonight ? 0.16 : 0.08),
+            border: Border.all(
+              color: accent.withValues(alpha: tonight ? 0.6 : 0.3),
+            ),
+            boxShadow: tonight
+                ? [
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.25),
+                      blurRadius: 16,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.auto_awesome_rounded, size: 14, color: accent),
+              const SizedBox(width: 7),
+              Text(
+                text,
+                style: GoogleFonts.manrope(
+                  color: accent,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: accent.withValues(alpha: 0.7),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   String _localizedHijriDate(BuildContext context, DateTime date) {
     final l = AppLocalizations.of(context)!;
     final h = widget.seasonRulesService.toHijri(date);
@@ -1805,18 +1906,30 @@ class _TopAction {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.pulse = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+
+  /// Gently glows on and off to draw the eye.
+  final bool pulse;
 }
 
 /// Rounded glass capsule that groups the top-right actions.
 class _TopActionCapsule extends StatelessWidget {
-  const _TopActionCapsule({required this.color, required this.actions});
+  const _TopActionCapsule({
+    required this.color,
+    required this.actions,
+    this.onLight = false,
+  });
 
   final Color color;
+
+  /// Daytime's amber sky: the pulsing icon switches to navy on a light halo,
+  /// since gold on gold disappears.
+  final bool onLight;
   final List<_TopAction> actions;
 
   @override
@@ -1842,7 +1955,9 @@ class _TopActionCapsule extends StatelessWidget {
             child: SizedBox(
               width: 42,
               height: 40,
-              child: Icon(a.icon, color: color, size: 21),
+              child: a.pulse
+                  ? _PulsingIcon(icon: a.icon, color: color, onLight: onLight)
+                  : Icon(a.icon, color: color, size: 21),
             ),
           ),
         ),
@@ -1856,6 +1971,166 @@ class _TopActionCapsule extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
+    );
+  }
+}
+
+/// The Ramadan capsule icon. It breathes between the capsule colour and a
+/// warm gold glow, and every so often lets itself down on a thin gold
+/// thread like a hanging ornament, sways a little, and climbs back into
+/// place. Respects the system's reduce-motion setting.
+class _PulsingIcon extends StatefulWidget {
+  const _PulsingIcon({
+    required this.icon,
+    required this.color,
+    this.onLight = false,
+  });
+
+  final IconData icon;
+  final Color color;
+  final bool onLight;
+
+  @override
+  State<_PulsingIcon> createState() => _PulsingIconState();
+}
+
+class _PulsingIconState extends State<_PulsingIcon>
+    with TickerProviderStateMixin {
+  static const _gold = Color(0xFFFFD98F);
+  static const _navy = Color(0xFF14233D);
+  static const _cream = Color(0xFFFFF6E2);
+  static const double _dropDepth = 52;
+
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  late final AnimationController _drop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  );
+
+  Timer? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule(const Duration(milliseconds: 2500));
+  }
+
+  void _schedule(Duration wait) {
+    _next?.cancel();
+    _next = Timer(wait, () async {
+      if (!mounted) return;
+      if (!MediaQuery.of(context).disableAnimations) {
+        await _drop.forward(from: 0);
+      }
+      if (mounted) _schedule(const Duration(seconds: 14));
+    });
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _breath.dispose();
+    _drop.dispose();
+    super.dispose();
+  }
+
+  /// How far down the icon hangs, 0..1: falls with a small spring, hangs,
+  /// then is wound back up.
+  static double _depth(double t) {
+    if (t < 0.28) return Curves.easeOutBack.transform(t / 0.28);
+    if (t < 0.76) return 1;
+    return 1 - Curves.easeInOutCubic.transform((t - 0.76) / 0.24);
+  }
+
+  /// Swing angle (radians) around the thread's anchor, settling while it
+  /// hangs.
+  static double _swing(double t) {
+    if (t < 0.18 || t > 0.86) return 0;
+    final u = (t - 0.18) / 0.68;
+    return 0.16 * math.sin(u * math.pi * 3.2) * math.pow(1 - u, 1.4);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_breath, _drop]),
+      builder: (context, _) {
+        final t = Curves.easeInOut.transform(_breath.value);
+        final d = _depth(_drop.value) * _dropDepth;
+        // A little brighter while it hangs.
+        final glow = math.max(t, d / _dropDepth);
+        // Night: the icon itself turns gold. Day: a navy icon on a pulsing
+        // cream halo, which reads against the amber sky.
+        final onLight = widget.onLight;
+        final thread = onLight ? _navy : _gold;
+        final halo = onLight ? _cream : _gold;
+        return Transform.rotate(
+          angle: _swing(_drop.value),
+          alignment: Alignment.topCenter,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              if (d > 0.5)
+                Positioned(
+                  top: 2,
+                  child: Container(
+                    width: 1.1,
+                    height: d + 8,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          thread.withValues(alpha: onLight ? 0.25 : 0.15),
+                          thread.withValues(alpha: onLight ? 0.85 : 0.75),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              Transform.translate(
+                offset: Offset(0, d),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: onLight
+                            ? _cream.withValues(alpha: 0.35 + 0.4 * glow)
+                            : null,
+                        boxShadow: [
+                          BoxShadow(
+                            color: halo.withValues(
+                              alpha: (onLight ? 0.7 : 0.42) * glow,
+                            ),
+                            blurRadius: 14,
+                            spreadRadius: onLight ? 2 : 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      widget.icon,
+                      size: 21,
+                      color: onLight
+                          ? _navy
+                          : Color.lerp(widget.color, _gold, glow),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

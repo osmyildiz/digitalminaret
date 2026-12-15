@@ -434,13 +434,8 @@
       }
     }
   },
-  "satisfactionTitle": "How are we doing?",
-  "satisfactionMessage": "We hope Digital Minaret has been a good companion for your prayers. We'd love to hear how it's going.",
-  "satisfactionHappyButton": "I'm enjoying it",
-  "satisfactionFeedbackButton": "I have a suggestion",
-  "satisfactionThankYouTitle": "That means a lot",
-  "satisfactionThankYouMessage": "A short review helps other Muslims find the app. Would you like to share a few words on the Store?",
-  "satisfactionRateNow": "Leave a Review",
+  "rateCardBody": "Digital Minaret is ad-free and free. A few words from you on the Store help someone else find it.",
+  "rateCardButton": "Leave a Review",
   "premiumPromptBody": "Digital Minaret is, and will always be, completely free — Premium doesn't unlock anything new. If you'd like to help cover the servers, maintenance, and continued development of apps like this one, becoming a Premium supporter is a small, optional way to do that. No pressure at all — thank you for using the app either way.",
   "premiumPromptCta": "See Premium",
   "paPrayerTimesAlarm": "Prayer time alarms",
@@ -603,5 +598,139 @@
   "homeLayoutDay": "Day",
   "homeLayoutNight": "Night",
   "settingOn": "On",
-  "settingOff": "Off"
+  "settingOff": "Off",
+  "holyDayThreeMonths": "The Three Holy Months Begin",
+  "holyDayRegaib": "Laylat al-Raghaib",
+  "holyDayMirac": "Laylat al-Miraj",
+  "holyDayBerat": "Laylat al-Bara’at",
+  "holyDayRamadanStart": "First Day of Ramadan",
+  "holyDayKadir": "Laylat al-Qadr",
+  "holyDayEidFitr": "Eid al-Fitr",
+  "holyDayEidAdha": "Eid al-Adha",
+  "holyDayHijriNewYear": "Islamic New Year",
+  "holyDayAshura": "Day of Ashura",
+  "holyDayMevlid": "Mawlid al-Nabi",
+  "holyDayNightOf": "{date}, evening",
+  "@holyDayNightOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "holyDayGreetKandil": "A blessed night to you",
+  "holyDayGreetKadir": "A blessed Laylat al-Qadr to you",
+  "holyDayGreetRamadan": "Ramadan Mubarak",
+  "holyDayGreetEid": "Eid Mubarak",
+  "holyDayGreetNewYear": "A blessed new Hijri year",
+  "holyDayGreetAshura": "A blessed Day of Ashura",
+  "holyDayGreetThreeMonths": "Blessed three months to you",
+  "holyDayBodyNight": "Take a few minutes for yourself tonight: a short prayer, a sincere dua, a little reflection.",
+  "holyDayBodyDay": "Give your heart a few minutes today: a short prayer, a sincere dua, a little reflection.",
+  "holyDayThreeMonthsBegan": "The three holy months began today: Rajab, Sha’ban and Ramadan.",
+  "holyDayContinue": "Continue",
+  "holyDaySetNightAlarm": "Set an alarm for tonight",
+  "holyDayNotifTonight": "Tonight: {name}",
+  "@holyDayNotifTonight": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imsakiyeTitle": "Imsakiye",
+  "imsakiyeRamadanYear": "Ramadan {year}",
+  "@imsakiyeRamadanYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "imsakiyeDayOf": "Day {day} of Ramadan",
+  "@imsakiyeDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "imsakiyeUntilImsak": "Until imsak",
+  "imsakiyeUntilIftar": "Until iftar",
+  "imsakiyeUntilRamadan": "{days, plural, =1{1 day to Ramadan} other{{days} days to Ramadan}}",
+  "@imsakiyeUntilRamadan": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "imsakiyeStarts": "Begins {date}",
+  "@imsakiyeStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "imsakiyeImsak": "Imsak",
+  "imsakiyeIftar": "Iftar",
+  "imsakiyeColDay": "Day",
+  "imsakiyeAccepted": "May Allah accept your fasts",
+  "sahurAlarmTitle": "Suhoor alarm",
+  "sahurAlarmSubtitle": "Rings every night of Ramadan, before imsak.",
+  "sahurAlarmNext": "Next: {when}",
+  "@sahurAlarmNext": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sahurLeadTitle": "How long before imsak?",
+  "sahurLeadMinutes": "{minutes} min",
+  "@sahurLeadMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sahurRingHeadline": "Suhoor Time",
+  "sahurRingTimeToImsak": "Time to imsak: {time}",
+  "@sahurRingTimeToImsak": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sahurNotifBody": "Time to get up for suhoor.",
+  "kadirInDays": "{days, plural, =1{Laylat al-Qadr is tomorrow night} other{{days} days to Laylat al-Qadr}}",
+  "@kadirInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "holyDayNotifTomorrow": "Tomorrow: {name}",
+  "@holyDayNotifTomorrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holyDayNotifInDays": "In {days} days: {name}",
+  "@holyDayNotifInDays": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

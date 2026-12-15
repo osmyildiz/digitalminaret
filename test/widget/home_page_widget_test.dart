@@ -97,7 +97,6 @@ void main() {
     final locationProvider = LocationProvider(locationRepository: locationRepo);
     SharedPreferences.setMockInitialValues(<String, Object>{
       'app_open_count': 0,
-      'has_rated': true,
     });
 
     final testPrayerProvider = PrayerProvider(

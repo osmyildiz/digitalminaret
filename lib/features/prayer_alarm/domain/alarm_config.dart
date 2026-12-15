@@ -1,10 +1,20 @@
 import 'night_window.dart';
 
-/// Which of the two alarms a config belongs to. The deadline that escalation
-/// and the Fajr-handoff measure against differs per kind:
+/// Which alarm a config belongs to. The deadline that escalation and the
+/// Fajr-handoff measure against differs per kind:
 ///   - [tahajjud] → deadline is Fajr_next
 ///   - [sabah]    → deadline is Shuruq
-enum AlarmKind { tahajjud, sabah }
+///   - [sahur]    → deadline is imsak (Fajr_next); Ramadan nights only
+enum AlarmKind {
+  tahajjud,
+  sabah,
+  sahur;
+
+  /// Whether the alarm is over once its deadline (Fajr / imsak) arrives:
+  /// after that there is nothing left to wake up for, so it hands off
+  /// instead of snoozing.
+  bool get endsAtDeadline => this != sabah;
+}
 
 /// Tahajjud presets: fractions of the Shariah night, or a fixed lead before
 /// Fajr ([beforeFajr40], [beforeFajr20]). See [NightWindow] for the math.
@@ -203,6 +213,9 @@ class AlarmConfig {
         if (before != null) return window.sabahPresetTime(before);
         final t = customTime;
         return t == null ? null : window.clampSabahCustom(t);
+      case AlarmKind.sahur:
+        // Sahur has its own config (SahurAlarmConfig), planned separately.
+        return null;
     }
   }
 

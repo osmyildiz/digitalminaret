@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
+
+import '../../features/ramadan/domain/ramadan_calendar.dart';
+import '../../features/ramadan/presentation/imsakiye_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -79,11 +82,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final StorageService _storageService;
   late final AudioService _audioService;
   late final AdhanPackDownloadGateway _packDownloadService;
-  int _appOpenCount = 0;
-  bool _hasRated = false;
   PrayerType? _previewPrayerType;
   // Whether the OS currently grants notification permission. The notifications
   // switch shows off when this is false, even if the stored setting is on.
@@ -106,21 +106,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  bool get _showRatePrompt => AppConstants.shouldShowRatePrompt(
-    appOpenCount: _appOpenCount,
-    hasRated: _hasRated,
-  );
-
   @override
   void initState() {
     super.initState();
-    _storageService = widget.storageService ?? StorageService();
     _audioService = widget.audioService ?? AudioService();
     _packDownloadService =
         widget.adhanPackDownloadService ?? AdhanPackDownloadService();
     AudioService.isPlaying.addListener(_onPlayingChanged);
     if (widget.runBootTasks) {
-      _loadEngagement();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _ensureSunriseNotificationsDisabled();
       });
@@ -177,18 +170,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _syncNotifications();
   }
 
-  Future<void> _loadEngagement() async {
-    final appOpenCount = await _storageService.getAppOpenCount();
-    final hasRated = await _storageService.getHasRated();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _appOpenCount = appOpenCount;
-      _hasRated = hasRated;
-    });
-  }
-
   Future<void> _openUrl(Uri uri) async {
     final ok =
         widget.urlLauncher != null
@@ -201,22 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _handleRating(int stars) async {
-    await _storageService.setHasRated(true);
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _hasRated = true;
-    });
-
-    if (stars <= 3) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
-      );
-      return;
-    }
-
+  Future<void> _openStoreReview() async {
     final storeUrl = switch (defaultTargetPlatform) {
       TargetPlatform.iOS => AppConstants.iosStoreRatingUrl,
       TargetPlatform.android => AppConstants.androidStoreRatingUrl,
@@ -1697,22 +1663,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: _openQurb,
                       ),
                       const SizedBox(height: 12),
-                      if (_showRatePrompt)
-                        _RateCard(palette: palette, onRate: _handleRating),
-                      if (!_showRatePrompt)
-                        Text(
-                          AppLocalizations.of(context)!.thankYouForUsing,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: palette.secondaryText),
-                        ),
-                      const SizedBox(height: 12),
-                      Divider(color: palette.dividerColor),
-                      const SizedBox(height: 10),
-                      Text(
-                        AppLocalizations.of(context)!.appAlwaysFree,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
+                      // Always here, only ever opened by the user. The
+                      // automatic ask is the platform's own review sheet
+                      // (see ReviewPromptPolicy).
+                      _RateCard(palette: palette, onRate: _openStoreReview),
                     ],
                   ),
                 ),
@@ -1820,6 +1774,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: _methodLabel(settings.calculationMethod, context),
               onTap: () => _openSection(SettingsSection.calculation),
             ),
+            divider,
+            PremiumActionTile(
+              icon: FlutterIslamicIcons.solidCrescentMoon,
+              title: l.imsakiyeTitle,
+              subtitle: l.imsakiyeRamadanYear(
+                currentOrNextRamadan(DateTime.now()).hijriYear,
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ImsakiyeScreen(),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -1866,10 +1833,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
-      if (_showRatePrompt)
-        PremiumSettingsCard(
-          child: _RateCard(palette: palette, onRate: _handleRating),
-        ),
       const SizedBox(height: 8),
       Text(
         l.appAlwaysFree,
@@ -2245,61 +2208,53 @@ class _PrayerModeRow extends StatelessWidget {
   }
 }
 
-class _RateCard extends StatefulWidget {
+/// A quiet, user-opened card: why a review helps, and one button to the
+/// store's review page. No stars, no "are you happy?" question first.
+class _RateCard extends StatelessWidget {
   const _RateCard({required this.palette, required this.onRate});
 
   final _SettingsPalette palette;
-  final Future<void> Function(int stars) onRate;
-
-  @override
-  State<_RateCard> createState() => _RateCardState();
-}
-
-class _RateCardState extends State<_RateCard> {
-  int _selectedStars = 0;
+  final Future<void> Function() onRate;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: widget.palette.actionBg,
-        border: Border.all(color: widget.palette.actionBorder),
+        color: palette.actionBg,
+        border: Border.all(color: palette.actionBorder),
       ),
       child: Column(
         children: [
           Text(
-            AppLocalizations.of(context)!.rateDigitalMinaret,
+            l.rateDigitalMinaret,
+            textAlign: TextAlign.center,
             style: Theme.of(
               context,
-            ).textTheme.bodyLarge?.copyWith(color: widget.palette.primaryText),
+            ).textTheme.bodyLarge?.copyWith(color: palette.primaryText),
           ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(5, (i) {
-              final stars = i + 1;
-              final selected = _selectedStars >= stars;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: IconButton(
-                  onPressed: () async {
-                    setState(() {
-                      _selectedStars = stars;
-                    });
-                    await widget.onRate(stars);
-                  },
-                  icon: Icon(
-                    selected ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: selected
-                        ? Colors.amber.shade300
-                        : widget.palette.secondaryText,
-                  ),
-                  iconSize: 34,
-                ),
-              );
-            }),
+          const SizedBox(height: 6),
+          Text(
+            l.rateCardBody,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: palette.secondaryText),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onRate,
+            icon: Icon(Icons.rate_review_outlined, color: palette.primaryText),
+            label: Text(
+              l.rateCardButton,
+              style: TextStyle(color: palette.primaryText),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: palette.actionBorder),
+            ),
           ),
         ],
       ),

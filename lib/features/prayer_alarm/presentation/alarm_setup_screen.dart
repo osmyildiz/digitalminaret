@@ -29,6 +29,8 @@ import '../domain/alarm_config.dart';
 import '../domain/alarm_sounds.dart';
 import '../domain/night_window.dart';
 import '../domain/prayer_time_alarm_config.dart';
+import '../domain/sahur_alarm_config.dart';
+import '../../../core/rules/season_rules_service.dart';
 import 'alarm_theme.dart';
 import 'how_it_works_screen.dart';
 import 'method_suggestion_screen.dart';
@@ -233,6 +235,10 @@ class _AlarmSetupScreenState extends State<AlarmSetupScreen> {
         l10n: ctx.l10n,
         prayerTimes: prayerTimes,
         allTimesFor: resolver.allTimesFor,
+        // Set on the imsakiye screen; carried through so this reschedule
+        // doesn't drop it.
+        sahur: await repository.getSahur() ?? const SahurAlarmConfig(),
+        isRamadan: const DefaultSeasonRulesService().isRamadan,
       );
     } catch (error) {
       debugPrint('[Alarm] auto-save failed: $error');

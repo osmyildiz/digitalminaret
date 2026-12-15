@@ -1742,47 +1742,17 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
-  /// No description provided for @satisfactionTitle.
+  /// No description provided for @rateCardBody.
   ///
   /// In en, this message translates to:
-  /// **'How are we doing?'**
-  String get satisfactionTitle;
+  /// **'Digital Minaret is ad-free and free. A few words from you on the Store help someone else find it.'**
+  String get rateCardBody;
 
-  /// No description provided for @satisfactionMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'We hope Digital Minaret has been a good companion for your prayers. We\'d love to hear how it\'s going.'**
-  String get satisfactionMessage;
-
-  /// No description provided for @satisfactionHappyButton.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m enjoying it'**
-  String get satisfactionHappyButton;
-
-  /// No description provided for @satisfactionFeedbackButton.
-  ///
-  /// In en, this message translates to:
-  /// **'I have a suggestion'**
-  String get satisfactionFeedbackButton;
-
-  /// No description provided for @satisfactionThankYouTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'That means a lot'**
-  String get satisfactionThankYouTitle;
-
-  /// No description provided for @satisfactionThankYouMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'A short review helps other Muslims find the app. Would you like to share a few words on the Store?'**
-  String get satisfactionThankYouMessage;
-
-  /// No description provided for @satisfactionRateNow.
+  /// No description provided for @rateCardButton.
   ///
   /// In en, this message translates to:
   /// **'Leave a Review'**
-  String get satisfactionRateNow;
+  String get rateCardButton;
 
   /// No description provided for @premiumPromptBody.
   ///
@@ -2431,6 +2401,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get settingOff;
+
+  /// No description provided for @holyDayThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'The Three Holy Months Begin'**
+  String get holyDayThreeMonths;
+
+  /// No description provided for @holyDayRegaib.
+  ///
+  /// In en, this message translates to:
+  /// **'Laylat al-Raghaib'**
+  String get holyDayRegaib;
+
+  /// No description provided for @holyDayMirac.
+  ///
+  /// In en, this message translates to:
+  /// **'Laylat al-Miraj'**
+  String get holyDayMirac;
+
+  /// No description provided for @holyDayBerat.
+  ///
+  /// In en, this message translates to:
+  /// **'Laylat al-Bara’at'**
+  String get holyDayBerat;
+
+  /// No description provided for @holyDayRamadanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First Day of Ramadan'**
+  String get holyDayRamadanStart;
+
+  /// No description provided for @holyDayKadir.
+  ///
+  /// In en, this message translates to:
+  /// **'Laylat al-Qadr'**
+  String get holyDayKadir;
+
+  /// No description provided for @holyDayEidFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get holyDayEidFitr;
+
+  /// No description provided for @holyDayEidAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get holyDayEidAdha;
+
+  /// No description provided for @holyDayHijriNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic New Year'**
+  String get holyDayHijriNewYear;
+
+  /// No description provided for @holyDayAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Ashura'**
+  String get holyDayAshura;
+
+  /// No description provided for @holyDayMevlid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mawlid al-Nabi'**
+  String get holyDayMevlid;
+
+  /// No description provided for @holyDayNightOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, evening'**
+  String holyDayNightOf(String date);
+
+  /// No description provided for @holyDayGreetKandil.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed night to you'**
+  String get holyDayGreetKandil;
+
+  /// No description provided for @holyDayGreetKadir.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed Laylat al-Qadr to you'**
+  String get holyDayGreetKadir;
+
+  /// No description provided for @holyDayGreetRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Mubarak'**
+  String get holyDayGreetRamadan;
+
+  /// No description provided for @holyDayGreetEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get holyDayGreetEid;
+
+  /// No description provided for @holyDayGreetNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed new Hijri year'**
+  String get holyDayGreetNewYear;
+
+  /// No description provided for @holyDayGreetAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed Day of Ashura'**
+  String get holyDayGreetAshura;
+
+  /// No description provided for @holyDayGreetThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Blessed three months to you'**
+  String get holyDayGreetThreeMonths;
+
+  /// No description provided for @holyDayBodyNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a few minutes for yourself tonight: a short prayer, a sincere dua, a little reflection.'**
+  String get holyDayBodyNight;
+
+  /// No description provided for @holyDayBodyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your heart a few minutes today: a short prayer, a sincere dua, a little reflection.'**
+  String get holyDayBodyDay;
+
+  /// No description provided for @holyDayThreeMonthsBegan.
+  ///
+  /// In en, this message translates to:
+  /// **'The three holy months began today: Rajab, Sha’ban and Ramadan.'**
+  String get holyDayThreeMonthsBegan;
+
+  /// No description provided for @holyDayContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get holyDayContinue;
+
+  /// No description provided for @holyDaySetNightAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Set an alarm for tonight'**
+  String get holyDaySetNightAlarm;
+
+  /// No description provided for @holyDayNotifTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight: {name}'**
+  String holyDayNotifTonight(String name);
+
+  /// No description provided for @imsakiyeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsakiye'**
+  String get imsakiyeTitle;
+
+  /// No description provided for @imsakiyeRamadanYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan {year}'**
+  String imsakiyeRamadanYear(int year);
+
+  /// No description provided for @imsakiyeDayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of Ramadan'**
+  String imsakiyeDayOf(int day);
+
+  /// No description provided for @imsakiyeUntilImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Until imsak'**
+  String get imsakiyeUntilImsak;
+
+  /// No description provided for @imsakiyeUntilIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Until iftar'**
+  String get imsakiyeUntilIftar;
+
+  /// No description provided for @imsakiyeUntilRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day to Ramadan} other{{days} days to Ramadan}}'**
+  String imsakiyeUntilRamadan(int days);
+
+  /// No description provided for @imsakiyeStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Begins {date}'**
+  String imsakiyeStarts(String date);
+
+  /// No description provided for @imsakiyeImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak'**
+  String get imsakiyeImsak;
+
+  /// No description provided for @imsakiyeIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar'**
+  String get imsakiyeIftar;
+
+  /// No description provided for @imsakiyeColDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get imsakiyeColDay;
+
+  /// No description provided for @imsakiyeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept your fasts'**
+  String get imsakiyeAccepted;
+
+  /// No description provided for @sahurAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor alarm'**
+  String get sahurAlarmTitle;
+
+  /// No description provided for @sahurAlarmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings every night of Ramadan, before imsak.'**
+  String get sahurAlarmSubtitle;
+
+  /// No description provided for @sahurAlarmNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {when}'**
+  String sahurAlarmNext(String when);
+
+  /// No description provided for @sahurLeadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long before imsak?'**
+  String get sahurLeadTitle;
+
+  /// No description provided for @sahurLeadMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String sahurLeadMinutes(int minutes);
+
+  /// No description provided for @sahurRingHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor Time'**
+  String get sahurRingHeadline;
+
+  /// No description provided for @sahurRingTimeToImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to imsak: {time}'**
+  String sahurRingTimeToImsak(String time);
+
+  /// No description provided for @sahurNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to get up for suhoor.'**
+  String get sahurNotifBody;
+
+  /// No description provided for @kadirInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Laylat al-Qadr is tomorrow night} other{{days} days to Laylat al-Qadr}}'**
+  String kadirInDays(int days);
+
+  /// No description provided for @holyDayNotifTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow: {name}'**
+  String holyDayNotifTomorrow(String name);
+
+  /// No description provided for @holyDayNotifInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In {days} days: {name}'**
+  String holyDayNotifInDays(String name, int days);
 }
 
 class _AppLocalizationsDelegate

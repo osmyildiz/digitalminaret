@@ -8,7 +8,13 @@ class AppConstants {
   static const String settingsStorageKey = 'settings';
   static const String prayerTimesStorageKey = 'prayer_times';
   static const String appOpenCountKey = 'app_open_count';
-  static const String hasRatedKey = 'has_rated';
+  // Review-prompt signals (see ReviewPromptPolicy).
+  static const String firstSeenAtKey = 'first_seen_at_ms';
+  static const String openDaysCountKey = 'open_days_count';
+  static const String lastOpenDayKey = 'last_open_day';
+  static const String alarmWakeDaysCountKey = 'alarm_wake_days_count';
+  static const String lastAlarmWakeDayKey = 'last_alarm_wake_day';
+  static const String reviewAttemptsKey = 'review_attempts_ms';
   static const String lastPremiumPromptOpenCountKey =
       'last_premium_prompt_open_count';
   static const String timezoneOffsetMinutesKey = 'timezone_offset_minutes';
@@ -24,22 +30,8 @@ class AppConstants {
   // the whatsNew* l10n strings.
   static const int currentOnboardingVersion = 2;
 
-  static const int ratePromptFirstOpen = 11;
-  static const int ratePromptInterval = 11;
-
-  static bool shouldShowRatePrompt({
-    required int appOpenCount,
-    required bool hasRated,
-  }) {
-    if (hasRated || appOpenCount < ratePromptFirstOpen) {
-      return false;
-    }
-    return (appOpenCount - ratePromptFirstOpen) % ratePromptInterval == 0;
-  }
-
-  // Offset from the rate prompt's cadence so the two never land on the same
-  // app open. Kept separate from ratePrompt* so tuning one never nudges the
-  // other.
+  // Home skips this on a launch where the store review sheet was requested,
+  // so the two never land on the same app open.
   static const int premiumPromptFirstOpen = 6;
   static const int premiumPromptInterval = 16;
 
@@ -58,8 +50,10 @@ class AppConstants {
 
   static const String feedbackEmail = 'osmyildiz1@gmail.com';
   static const String privacyNotesUrl = 'https://example.com/privacy';
+  // Opens the App Store's "Write a Review" sheet directly. Used only from
+  // the Settings card the user taps on their own.
   static const String iosStoreRatingUrl =
-      'https://apps.apple.com/us/app/digital-minaret-prayer/id6759538454';
+      'https://apps.apple.com/app/id6759538454?action=write-review';
   static const String androidStoreRatingUrl =
       'https://play.google.com/store/apps/details?id=com.osmyildiz.digitalminaret';
 

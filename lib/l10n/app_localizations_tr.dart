@@ -914,27 +914,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get privacyPolicy => 'Gizlilik Politikası';
 
   @override
-  String get satisfactionTitle => 'Sizce nasıl gidiyor?';
+  String get rateCardBody =>
+      'Digital Minaret reklamsız ve ücretsiz. Mağazaya yazacağınız birkaç kelime, başkalarının da uygulamayı bulmasına yardım eder.';
 
   @override
-  String get satisfactionMessage =>
-      'Digital Minaret\'in namazlarınıza iyi bir yoldaş olmasını umuyoruz. Nasıl gittiğini duymak isteriz.';
-
-  @override
-  String get satisfactionHappyButton => 'Memnunum';
-
-  @override
-  String get satisfactionFeedbackButton => 'Tavsiyem var';
-
-  @override
-  String get satisfactionThankYouTitle => 'Bu bizim için çok değerli';
-
-  @override
-  String get satisfactionThankYouMessage =>
-      'Kısa bir yorum, uygulamayı daha fazla kişinin keşfetmesine yardımcı olur. Mağazada birkaç kelime yazmak ister misiniz?';
-
-  @override
-  String get satisfactionRateNow => 'Yorum Yaz';
+  String get rateCardButton => 'Yorum Yaz';
 
   @override
   String get premiumPromptBody =>
@@ -1297,4 +1281,179 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingOff => 'Kapalı';
+
+  @override
+  String get holyDayThreeMonths => 'Üç Ayların Başlangıcı';
+
+  @override
+  String get holyDayRegaib => 'Regaib Kandili';
+
+  @override
+  String get holyDayMirac => 'Miraç Kandili';
+
+  @override
+  String get holyDayBerat => 'Berat Kandili';
+
+  @override
+  String get holyDayRamadanStart => 'Ramazan\'ın İlk Günü';
+
+  @override
+  String get holyDayKadir => 'Kadir Gecesi';
+
+  @override
+  String get holyDayEidFitr => 'Ramazan Bayramı';
+
+  @override
+  String get holyDayEidAdha => 'Kurban Bayramı';
+
+  @override
+  String get holyDayHijriNewYear => 'Hicrî Yılbaşı';
+
+  @override
+  String get holyDayAshura => 'Aşure Günü';
+
+  @override
+  String get holyDayMevlid => 'Mevlid Kandili';
+
+  @override
+  String holyDayNightOf(String date) {
+    return '$date gecesi';
+  }
+
+  @override
+  String get holyDayGreetKandil => 'Kandilin mübarek olsun';
+
+  @override
+  String get holyDayGreetKadir => 'Kadir Gecen mübarek olsun';
+
+  @override
+  String get holyDayGreetRamadan => 'Ramazan\'ın mübarek olsun';
+
+  @override
+  String get holyDayGreetEid => 'Bayramın mübarek olsun';
+
+  @override
+  String get holyDayGreetNewYear => 'Yeni hicrî yılın hayırlı olsun';
+
+  @override
+  String get holyDayGreetAshura => 'Aşure günün hayırlı olsun';
+
+  @override
+  String get holyDayGreetThreeMonths => 'Üç ayların hayırlı olsun';
+
+  @override
+  String get holyDayBodyNight =>
+      'Bu gece kendine birkaç dakika ayır: birkaç rekât namaz, içten bir dua, biraz tefekkür.';
+
+  @override
+  String get holyDayBodyDay =>
+      'Bugün kalbine birkaç dakika ayır: birkaç rekât namaz, içten bir dua, biraz tefekkür.';
+
+  @override
+  String get holyDayThreeMonthsBegan =>
+      'Bugün üç aylar başladı: Receb, Şaban ve Ramazan.';
+
+  @override
+  String get holyDayContinue => 'Devam';
+
+  @override
+  String get holyDaySetNightAlarm => 'Bu gece için alarm kur';
+
+  @override
+  String holyDayNotifTonight(String name) {
+    return 'Bu gece $name';
+  }
+
+  @override
+  String get imsakiyeTitle => 'İmsakiye';
+
+  @override
+  String imsakiyeRamadanYear(int year) {
+    return 'Ramazan $year';
+  }
+
+  @override
+  String imsakiyeDayOf(int day) {
+    return 'Ramazan\'ın $day. günü';
+  }
+
+  @override
+  String get imsakiyeUntilImsak => 'İmsaka kalan';
+
+  @override
+  String get imsakiyeUntilIftar => 'İftara kalan';
+
+  @override
+  String imsakiyeUntilRamadan(int days) {
+    return 'Ramazan\'a $days gün';
+  }
+
+  @override
+  String imsakiyeStarts(String date) {
+    return '$date başlıyor';
+  }
+
+  @override
+  String get imsakiyeImsak => 'İmsak';
+
+  @override
+  String get imsakiyeIftar => 'İftar';
+
+  @override
+  String get imsakiyeColDay => 'Gün';
+
+  @override
+  String get imsakiyeAccepted => 'Allah kabul etsin';
+
+  @override
+  String get sahurAlarmTitle => 'Sahur alarmı';
+
+  @override
+  String get sahurAlarmSubtitle =>
+      'Ramazan boyunca her gece, imsaktan önce çalar.';
+
+  @override
+  String sahurAlarmNext(String when) {
+    return 'Sıradaki: $when';
+  }
+
+  @override
+  String get sahurLeadTitle => 'İmsaktan ne kadar önce?';
+
+  @override
+  String sahurLeadMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get sahurRingHeadline => 'Sahur Vakti';
+
+  @override
+  String sahurRingTimeToImsak(String time) {
+    return 'İmsaka kalan: $time';
+  }
+
+  @override
+  String get sahurNotifBody => 'Sahur için kalkma vakti.';
+
+  @override
+  String kadirInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Kadir Gecesi\'ne $days gün',
+      one: 'Kadir Gecesi yarın',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holyDayNotifTomorrow(String name) {
+    return 'Yarın $name';
+  }
+
+  @override
+  String holyDayNotifInDays(String name, int days) {
+    return '$days gün sonra $name';
+  }
 }

@@ -6,8 +6,7 @@ import 'package:upgrader/upgrader.dart';
 
 /// [UpgradeAlert] wraps its dialog in the platform's stock [AlertDialog] /
 /// [CupertinoAlertDialog], which reads as a jarring system sheet next to the
-/// app's own glassmorphic dialogs (see [showSatisfactionPrompt],
-/// [maybeShowPremiumPromoDialog]). `upgrader` deliberately leaves
+/// app's own glassmorphic dialogs (see [maybeShowPremiumPromoDialog]). `upgrader` deliberately leaves
 /// [UpgradeAlertState.showTheDialog] overridable so hosts can swap in their
 /// own presentation without reimplementing version-check plumbing — this
 /// subclass does that, rendering the same blurred gold-on-navy / gold-on-cream
@@ -122,8 +121,7 @@ class UpgradeAlertCard extends StatelessWidget {
   final VoidCallback? onLater;
   final VoidCallback? onIgnore;
 
-  // Night palette matches the app's other dialogs (satisfaction prompt,
-  // premium promo). Day palette mirrors the gold daytime prayer background,
+  // Night palette matches the app's other dialogs (premium promo). Day palette mirrors the gold daytime prayer background,
   // with dark ink instead of white so text stays legible on cream.
   static const _nightBg = Color(0xFF111623);
   static const _nightGold = Color(0xFFFFD98F);

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../core/enums/prayer_type.dart';
+import '../../core/rules/season_rules_service.dart';
 import '../models/prayer_times_model.dart';
 import 'live_activity_service.dart';
 import 'wear_sync_service.dart';
@@ -12,14 +13,44 @@ class WidgetService {
   WidgetService({
     LiveActivityService? liveActivityService,
     WearSyncService? wearSyncService,
+    SeasonRulesService seasonRules = const DefaultSeasonRulesService(),
   })  : _liveActivityService = liveActivityService ?? LiveActivityService(),
-        _wearSyncService = wearSyncService ?? WearSyncService();
+        _wearSyncService = wearSyncService ?? WearSyncService(),
+        _seasonRules = seasonRules;
+
+  final SeasonRulesService _seasonRules;
 
   final LiveActivityService _liveActivityService;
   final WearSyncService _wearSyncService;
 
   static const String _appGroupId = 'group.com.osmyildiz.digitalminaret';
   static const String _iosWidgetKind = 'PrayerWidget';
+
+  /// Ramadan wording for Fajr (end of suhoor) and Maghrib (iftar), matching
+  /// the Home screen's `prayerSuhoor` / `prayerIftar` strings.
+  static const Map<String, Map<PrayerType, String>> _ramadanNames = {
+    'en': {PrayerType.fajr: 'Suhoor', PrayerType.maghrib: 'Iftar'},
+    'tr': {PrayerType.fajr: 'Sahur', PrayerType.maghrib: 'İftar'},
+    'ar': {PrayerType.fajr: 'السحور', PrayerType.maghrib: 'الإفطار'},
+    'ur': {PrayerType.fajr: 'سحری', PrayerType.maghrib: 'افطار'},
+    'id': {PrayerType.fajr: 'Sahur', PrayerType.maghrib: 'Buka Puasa'},
+    'fr': {PrayerType.fajr: 'Souhour', PrayerType.maghrib: 'Iftar'},
+    'fa': {PrayerType.fajr: 'سحر', PrayerType.maghrib: 'افطار'},
+    'ja': {PrayerType.fajr: 'スフール', PrayerType.maghrib: 'イフタール'},
+  };
+
+  /// The label for [type] at [time]: Suhoor / Iftar on Ramadan days,
+  /// the plain prayer name otherwise.
+  @visibleForTesting
+  String labelFor(PrayerType type, DateTime time, String locale) {
+    if (_seasonRules.isRamadan(time)) {
+      final r = _ramadanNames[locale] ?? _ramadanNames['en']!;
+      final name = r[type];
+      if (name != null) return name;
+    }
+    final names = _localizedNames[locale] ?? _localizedNames['en']!;
+    return names[type] ?? type.name;
+  }
 
   /// Maps locale code to localized prayer names.
   static const Map<String, Map<PrayerType, String>> _localizedNames = {
@@ -128,13 +159,14 @@ class WidgetService {
       end: next.value,
     );
 
-    final names = _localizedNames[locale] ?? _localizedNames['en']!;
+    String label(MapEntry<PrayerType, DateTime> e) =>
+        labelFor(e.key, e.value, locale);
 
     await sendDataToWidget(
       locationName: times.locationName,
-      activePrayer: names[current.key] ?? current.key.name,
+      activePrayer: label(current),
       activePrayerEpochMs: current.value.millisecondsSinceEpoch,
-      nextPrayer: names[next.key] ?? next.key.name,
+      nextPrayer: label(next),
       nextPrayerTime: next.value.toIso8601String(),
       nextPrayerEpochMs: next.value.millisecondsSinceEpoch,
       timeRemaining: _durationText(remaining),
@@ -151,7 +183,7 @@ class WidgetService {
       },
       localizedPrayerNames: {
         for (final entry in map.entries)
-          entry.key.name: names[entry.key] ?? entry.key.name,
+          entry.key.name: label(entry),
       },
       locale: locale,
     );
@@ -165,7 +197,7 @@ class WidgetService {
     final schedule = <Map<String, Object>>[
       for (final entry in ordered)
         {
-          'name': names[entry.key] ?? entry.key.name,
+          'name': label(entry),
           'epochMs': entry.value.millisecondsSinceEpoch,
         },
     ];
@@ -177,8 +209,8 @@ class WidgetService {
         activePrayerTime: previousPrayerTime,
         nextPrayer: next.key,
         nextPrayerTime: next.value,
-        activePrayerLocalized: names[current.key] ?? current.key.name,
-        nextPrayerLocalized: names[next.key] ?? next.key.name,
+        activePrayerLocalized: label(current),
+        nextPrayerLocalized: label(next),
         activePrayerArabic: _arabicByPrayer(current.key, previousPrayerTime),
         schedule: schedule,
       );
@@ -198,7 +230,7 @@ class WidgetService {
       },
       namesByPrayerKey: {
         for (final entry in map.entries)
-          entry.key.name: names[entry.key] ?? entry.key.name,
+          entry.key.name: label(entry),
       },
     );
   }

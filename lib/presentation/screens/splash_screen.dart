@@ -8,6 +8,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/locale_defaults.dart';
 import '../../core/utils/logger.dart';
 import '../../data/services/notification_service.dart';
+import '../../data/services/review_service.dart';
 import '../../data/models/prayer_times_model.dart';
 import '../../data/services/storage_service.dart';
 import '../providers/location_provider.dart';
@@ -47,6 +48,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     try {
       await storageService.incrementAppOpenCount();
+      await ReviewService(storageService: storageService).recordAppOpen();
 
       final isFirstLaunch = !await storageService.hasSettingsBeenSaved();
       final lastSeenOnboarding =
@@ -115,8 +117,8 @@ class _SplashScreenState extends State<SplashScreen> {
             return const OnboardingScreen();
           }
           // The in-app "update available" dialog uses the same glassmorphic
-          // gold-accent card as the app's other popups (satisfaction prompt,
-          // premium promo), tinted for the current day/night prayer phase so
+          // gold-accent card as the app's other popups (premium
+          // promo), tinted for the current day/night prayer phase so
           // it stays legible on both the gold daytime and navy night
           // backgrounds. See ThemedUpgradeAlert for the presentation itself.
           final isDay = _isDaytimeNow(prayerProvider.prayerTimes);

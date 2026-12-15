@@ -101,7 +101,7 @@ class SnoozeEngine {
     final now = _clock.now();
 
     // §6: a Tahajjud alarm whose Fajr has arrived is over — hand off.
-    if (kind == AlarmKind.tahajjud && !now.isBefore(deadline)) {
+    if (kind.endsAtDeadline && !now.isBefore(deadline)) {
       return const SnoozeOutcome(SnoozeResult.handoff);
     }
 
@@ -140,7 +140,7 @@ class SnoozeEngine {
   }) {
     final now = _clock.now();
 
-    if (kind == AlarmKind.tahajjud && !now.isBefore(deadline)) {
+    if (kind.endsAtDeadline && !now.isBefore(deadline)) {
       return EscalationLevel.ended;
     }
 

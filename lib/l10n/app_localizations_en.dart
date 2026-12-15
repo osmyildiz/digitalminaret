@@ -916,27 +916,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
-  String get satisfactionTitle => 'How are we doing?';
+  String get rateCardBody =>
+      'Digital Minaret is ad-free and free. A few words from you on the Store help someone else find it.';
 
   @override
-  String get satisfactionMessage =>
-      'We hope Digital Minaret has been a good companion for your prayers. We\'d love to hear how it\'s going.';
-
-  @override
-  String get satisfactionHappyButton => 'I\'m enjoying it';
-
-  @override
-  String get satisfactionFeedbackButton => 'I have a suggestion';
-
-  @override
-  String get satisfactionThankYouTitle => 'That means a lot';
-
-  @override
-  String get satisfactionThankYouMessage =>
-      'A short review helps other Muslims find the app. Would you like to share a few words on the Store?';
-
-  @override
-  String get satisfactionRateNow => 'Leave a Review';
+  String get rateCardButton => 'Leave a Review';
 
   @override
   String get premiumPromptBody =>
@@ -1300,4 +1284,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingOff => 'Off';
+
+  @override
+  String get holyDayThreeMonths => 'The Three Holy Months Begin';
+
+  @override
+  String get holyDayRegaib => 'Laylat al-Raghaib';
+
+  @override
+  String get holyDayMirac => 'Laylat al-Miraj';
+
+  @override
+  String get holyDayBerat => 'Laylat al-Bara’at';
+
+  @override
+  String get holyDayRamadanStart => 'First Day of Ramadan';
+
+  @override
+  String get holyDayKadir => 'Laylat al-Qadr';
+
+  @override
+  String get holyDayEidFitr => 'Eid al-Fitr';
+
+  @override
+  String get holyDayEidAdha => 'Eid al-Adha';
+
+  @override
+  String get holyDayHijriNewYear => 'Islamic New Year';
+
+  @override
+  String get holyDayAshura => 'Day of Ashura';
+
+  @override
+  String get holyDayMevlid => 'Mawlid al-Nabi';
+
+  @override
+  String holyDayNightOf(String date) {
+    return '$date, evening';
+  }
+
+  @override
+  String get holyDayGreetKandil => 'A blessed night to you';
+
+  @override
+  String get holyDayGreetKadir => 'A blessed Laylat al-Qadr to you';
+
+  @override
+  String get holyDayGreetRamadan => 'Ramadan Mubarak';
+
+  @override
+  String get holyDayGreetEid => 'Eid Mubarak';
+
+  @override
+  String get holyDayGreetNewYear => 'A blessed new Hijri year';
+
+  @override
+  String get holyDayGreetAshura => 'A blessed Day of Ashura';
+
+  @override
+  String get holyDayGreetThreeMonths => 'Blessed three months to you';
+
+  @override
+  String get holyDayBodyNight =>
+      'Take a few minutes for yourself tonight: a short prayer, a sincere dua, a little reflection.';
+
+  @override
+  String get holyDayBodyDay =>
+      'Give your heart a few minutes today: a short prayer, a sincere dua, a little reflection.';
+
+  @override
+  String get holyDayThreeMonthsBegan =>
+      'The three holy months began today: Rajab, Sha’ban and Ramadan.';
+
+  @override
+  String get holyDayContinue => 'Continue';
+
+  @override
+  String get holyDaySetNightAlarm => 'Set an alarm for tonight';
+
+  @override
+  String holyDayNotifTonight(String name) {
+    return 'Tonight: $name';
+  }
+
+  @override
+  String get imsakiyeTitle => 'Imsakiye';
+
+  @override
+  String imsakiyeRamadanYear(int year) {
+    return 'Ramadan $year';
+  }
+
+  @override
+  String imsakiyeDayOf(int day) {
+    return 'Day $day of Ramadan';
+  }
+
+  @override
+  String get imsakiyeUntilImsak => 'Until imsak';
+
+  @override
+  String get imsakiyeUntilIftar => 'Until iftar';
+
+  @override
+  String imsakiyeUntilRamadan(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days to Ramadan',
+      one: '1 day to Ramadan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String imsakiyeStarts(String date) {
+    return 'Begins $date';
+  }
+
+  @override
+  String get imsakiyeImsak => 'Imsak';
+
+  @override
+  String get imsakiyeIftar => 'Iftar';
+
+  @override
+  String get imsakiyeColDay => 'Day';
+
+  @override
+  String get imsakiyeAccepted => 'May Allah accept your fasts';
+
+  @override
+  String get sahurAlarmTitle => 'Suhoor alarm';
+
+  @override
+  String get sahurAlarmSubtitle =>
+      'Rings every night of Ramadan, before imsak.';
+
+  @override
+  String sahurAlarmNext(String when) {
+    return 'Next: $when';
+  }
+
+  @override
+  String get sahurLeadTitle => 'How long before imsak?';
+
+  @override
+  String sahurLeadMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sahurRingHeadline => 'Suhoor Time';
+
+  @override
+  String sahurRingTimeToImsak(String time) {
+    return 'Time to imsak: $time';
+  }
+
+  @override
+  String get sahurNotifBody => 'Time to get up for suhoor.';
+
+  @override
+  String kadirInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days to Laylat al-Qadr',
+      one: 'Laylat al-Qadr is tomorrow night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holyDayNotifTomorrow(String name) {
+    return 'Tomorrow: $name';
+  }
+
+  @override
+  String holyDayNotifInDays(String name, int days) {
+    return 'In $days days: $name';
+  }
 }

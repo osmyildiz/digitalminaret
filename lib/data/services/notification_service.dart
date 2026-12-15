@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +21,10 @@ import '../../core/enums/prayer_alert_mode.dart';
 import '../../core/enums/prayer_type.dart';
 import '../../core/rules/tashreeq_rules.dart';
 import '../../core/rules/umm_al_qura.dart';
+import '../../features/holy_days/domain/holy_days.dart';
+import '../../features/holy_days/presentation/holy_day_labels.dart';
 import '../../features/prayer_alarm/domain/alarm_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../models/prayer_times_model.dart';
 import '../models/settings_model.dart';
 import 'adhan_service.dart';
@@ -437,6 +442,7 @@ class NotificationService {
     // Fridays, but one is enough — Jumuah will reschedule itself on
     // the next app open.)
     await _scheduleJumuahMubarakNotification(settings.locale);
+    await _scheduleHolyDayNotifications(settings.locale);
 
     // Persist the marker so same-day re-entries short-circuit.
     final prefs = await SharedPreferences.getInstance();
@@ -929,6 +935,69 @@ class NotificationService {
           UILocalNotificationDateInterpretation.absoluteTime,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
+  }
+
+  /// Holy-day reminders (Diyanet calendar) for the next 14 days: two days
+  /// before, the day before and on the day, at 10:00. Ids 1100–1199.
+  Future<void> _scheduleHolyDayNotifications(String locale) async {
+    final AppLocalizations l10n;
+    try {
+      l10n = lookupAppLocalizations(Locale(locale));
+    } catch (_) {
+      return;
+    }
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'prayer_channel',
+        'Prayer Notifications',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        presentBanner: true,
+        presentList: true,
+      ),
+    );
+    // The background refresh runs without the Material localizations, so
+    // load the date symbols for the lead reminders' dates here.
+    try {
+      await initializeDateFormatting(l10n.localeName);
+    } catch (_) {}
+    for (final p in planHolyDayReminders(now: DateTime.now())) {
+      final name = holyDayName(l10n, p.day.kind);
+      final String title;
+      final String body;
+      if (p.daysBefore == 0) {
+        title = p.day.kind.isNight ? l10n.holyDayNotifTonight(name) : name;
+        body = holyDayGreeting(l10n, p.day.kind);
+      } else {
+        // Lead reminders say when: "4 Ocak Pazartesi gecesi" for nights,
+        // the date itself for days.
+        title = p.daysBefore == 1
+            ? l10n.holyDayNotifTomorrow(name)
+            : l10n.holyDayNotifInDays(name, p.daysBefore);
+        final date = DateFormat.MMMMEEEEd(l10n.localeName).format(p.day.date);
+        body = p.day.kind.isNight ? l10n.holyDayNightOf(date) : date;
+      }
+      try {
+        await _plugin.zonedSchedule(
+          p.id,
+          '\u2728 $title',
+          body,
+          tz.TZDateTime.from(p.at, tz.local),
+          details,
+          payload: 'holy_day',
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      } catch (error) {
+        debugPrint('[Notifications] holy day ${p.id} failed: $error');
+      }
+    }
   }
 
   String _buildPayload(PrayerType prayerType) {

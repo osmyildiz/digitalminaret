@@ -4,18 +4,18 @@ import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/enums/prayer_type.dart';
+import 'core/review/review_prompt_policy.dart';
 import 'core/time/date_time_provider.dart';
 import 'core/utils/adhan_playback_bus.dart';
 import 'core/utils/alarm_launch_bus.dart';
 import 'features/prayer_alarm/application/alarm_scheduler.dart';
-import 'features/prayer_alarm/application/alarm_times_resolver.dart';
 import 'features/prayer_alarm/application/snooze_engine.dart';
 import 'features/prayer_alarm/data/alarm_kit_service.dart';
 import 'features/prayer_alarm/data/alarm_repository.dart';
 import 'features/prayer_alarm/data/gravity_deviation_gait_source.dart';
 import 'features/prayer_alarm/domain/alarm_config.dart';
 import 'features/prayer_alarm/domain/alarm_sounds.dart';
-import 'features/prayer_alarm/domain/prayer_time_alarm_config.dart';
+import 'features/prayer_alarm/application/reschedule_saved_alarms.dart';
 import 'features/prayer_alarm/presentation/alarm_ring_screen.dart';
 import 'data/repositories/location_repository.dart';
 import 'data/repositories/prayer_repository.dart';
@@ -24,6 +24,7 @@ import 'data/services/adhan_service.dart';
 import 'data/services/audio_service.dart';
 import 'data/services/location_service.dart';
 import 'data/services/notification_service.dart';
+import 'data/services/review_service.dart';
 import 'data/services/storage_service.dart';
 import 'presentation/providers/location_provider.dart';
 import 'presentation/providers/prayer_provider.dart';
@@ -212,31 +213,14 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
       final settings = context.read<SettingsProvider>().settings;
       final l10n = _alarmL10n;
       if (l10n == null) return;
-      final tahajjud = await _alarmRepository.getTahajjud();
-      final sabah = await _alarmRepository.getSabah();
-      final prayerTimes = await _alarmRepository.getPrayerTimes();
-      if (tahajjud == null && sabah == null && prayerTimes == null) return;
-      final sound = await _alarmRepository.getSound();
-      final resolver = AlarmTimesResolver(
-        adhanService: AdhanService(),
-        latitude: location.latitude,
-        longitude: location.longitude,
-        method: settings.calculationMethod,
-        madhab: settings.madhab,
-        highLatitudeRule: settings.highLatitudeRule,
-        adjustments: settings.prayerAdjustments,
-      );
-      await _alarmScheduler.reschedule(
-        tahajjud: tahajjud ??
-            const AlarmConfig(kind: AlarmKind.tahajjud, enabled: false),
-        sabah:
-            sabah ?? const AlarmConfig(kind: AlarmKind.sabah, enabled: false),
-        timesFor: resolver.timesFor,
-        sound: sound,
+      final done = await rescheduleSavedAlarms(
+        scheduler: _alarmScheduler,
+        repository: _alarmRepository,
+        location: location,
+        settings: settings,
         l10n: l10n,
-        prayerTimes: prayerTimes ?? const PrayerTimeAlarmConfig(),
-        allTimesFor: resolver.allTimesFor,
       );
+      if (!done) return;
       debugPrint('[Alarm] alarms rescheduled');
     } catch (error) {
       debugPrint('[Alarm] reschedule skipped: $error');
@@ -282,6 +266,7 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
           onDismissed: (_) async {
             await _alarmScheduler.cancelRinging(launch.id);
             navigator.maybePop();
+            await _afterAlarmWake();
           },
           // Dhikr finished: silence the system alarm but keep the screen up
           // for the completion card.
@@ -321,6 +306,18 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
       ),
     )
         .whenComplete(() => _ringScreenOpen = false);
+  }
+
+  /// The alarm got the user up: count the day and, on the third separate
+  /// day or later, ask the platform for its review sheet (no pre-question;
+  /// see ReviewPromptPolicy).
+  Future<void> _afterAlarmWake() async {
+    final review = ReviewService(storageService: _storageService);
+    await review.recordAlarmWake();
+    // Let the ring screen finish closing before the sheet slides up.
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    if (!mounted) return;
+    await review.maybeRequest(ReviewTrigger.alarmWake);
   }
 
   Future<void> _refreshOnTimezoneOffsetChange() async {

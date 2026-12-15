@@ -481,6 +481,11 @@ struct PrayerWidgetView: View {
             // Japanese katakana transliterations
             "ファジュル": "فجر", "日の出": "شروق", "ドゥフル": "ظهر",
             "アスル": "عصر", "マグリブ": "مغرب", "イシャー": "عشاء",
+            // Ramadan labels (Suhoor = Fajr, Iftar = Maghrib)
+            "suhoor": "فجر", "sahur": "فجر", "souhour": "فجر",
+            "السحور": "فجر", "سحری": "فجر", "سحر": "فجر", "スフール": "فجر",
+            "iftar": "مغرب", "i̇ftar": "مغرب", "buka puasa": "مغرب",
+            "الإفطار": "مغرب", "افطار": "مغرب", "イフタール": "مغرب",
         ]
         return staticMap[prayer.lowercased()] ?? prayer
     }

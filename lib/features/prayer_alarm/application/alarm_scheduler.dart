@@ -9,6 +9,7 @@ import '../domain/alarm_config.dart';
 import '../domain/alarm_sounds.dart';
 import '../domain/night_window.dart';
 import '../domain/prayer_time_alarm_config.dart';
+import '../domain/sahur_alarm_config.dart';
 import 'snooze_engine.dart';
 
 /// The three instants this module needs out of a day's prayer times.
@@ -203,6 +204,10 @@ class AlarmScheduler {
   static const int _tahajjudBaseId = 9100; // occ o → 9100, 9120, 9140
   static const int _sabahBaseId = 9200; //    occ o → 9200, 9220, 9240
 
+  /// Sahur alarms: 9600 + occ × [_occSpacing] (notifications, ≤ 9649) or
+  /// 9600 + occ (AlarmKit).
+  static const int _sahurBaseId = 9600;
+
   /// Prayer-time alarms: 9500 + prayerIndex × 20 + day (day < 20).
   static const int _prayerTimeBaseId = 9500;
   static const int _prayerTimeSpacing = 20;
@@ -315,6 +320,40 @@ class AlarmScheduler {
     return planned;
   }
 
+  /// PURE: the sahur alarms for the Ramadan mornings among the next
+  /// [horizonNights] days, [SahurAlarmConfig.minutesBefore] ahead of imsak
+  /// ([imsakFor] gives the displayed Fajr of a date), future only, at most
+  /// [perKind] of them. [isRamadan] decides per morning (the day you fast).
+  List<PlannedAlarm> planSahur({
+    required SahurAlarmConfig config,
+    required DateTime Function(DateTime date) imsakFor,
+    required bool Function(DateTime date) isRamadan,
+    int? perKind,
+    int occSpacing = _occSpacing,
+  }) {
+    if (!config.enabled) return const [];
+    final max = perKind ?? maxPerKind;
+    final now = _clock.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final planned = <PlannedAlarm>[];
+    for (var i = 0; i <= horizonNights && planned.length < max; i++) {
+      final morning = today.add(Duration(days: i));
+      if (!isRamadan(morning)) continue;
+      final imsak = imsakFor(morning);
+      final fire = imsak.subtract(Duration(minutes: config.minutesBefore));
+      if (!fire.isAfter(now)) continue;
+      planned.add(PlannedAlarm(
+        id: _sahurBaseId + planned.length * occSpacing,
+        kind: AlarmKind.sahur,
+        fireTime: fire,
+        deadline: imsak,
+        requiredSteps: kDefaultTahajjudSteps,
+        mission: config.mission,
+      ));
+    }
+    return planned;
+  }
+
   /// Whether alarms go to AlarmKit (iOS 26+, user allowed it).
   Future<bool> get usesAlarmKit async =>
       _alarmKit != null && await _alarmKit.isAvailable;
@@ -329,7 +368,11 @@ class AlarmScheduler {
     required AppLocalizations l10n,
     PrayerTimeAlarmConfig prayerTimes = const PrayerTimeAlarmConfig(),
     AllPrayerTimesForDate? allTimesFor,
+    SahurAlarmConfig sahur = const SahurAlarmConfig(),
+    bool Function(DateTime date)? isRamadan,
   }) async {
+    DateTime imsakFor(DateTime d) => allTimesFor!(d)[PrayerType.fajr]!;
+    final canPlanSahur = allTimesFor != null && isRamadan != null;
     final kitMode = await usesAlarmKit;
     // Replanning reuses ids by occurrence order, so it would overwrite an
     // alarm the user is snoozing right now. Try again on the next resume.
@@ -354,13 +397,26 @@ class AlarmScheduler {
             days: prayerTimeDays,
           ))
             _kitPrayerTimeAlarm(p, prayerTimes, sound, l10n),
+        if (canPlanSahur)
+          for (final a in planSahur(
+            config: sahur,
+            imsakFor: imsakFor,
+            isRamadan: isRamadan,
+            perKind: alarmKitPerKind,
+            occSpacing: 1,
+          ))
+            _kitAlarm(a, sound, l10n),
       ];
       await _alarmKit!.schedule(kit);
       return;
     }
 
     await _ensureChannel(sound);
-    final alarms = plan(tahajjud: tahajjud, sabah: sabah, timesFor: timesFor);
+    final alarms = [
+      ...plan(tahajjud: tahajjud, sabah: sabah, timesFor: timesFor),
+      if (canPlanSahur)
+        ...planSahur(config: sahur, imsakFor: imsakFor, isRamadan: isRamadan),
+    ];
     // Only the SOONEST occurrence of each kind gets the full repeating chain
     // (that's the one firing next, which must keep ringing). Later occurrences
     // are single pings to stay within the iOS 64-pending budget alongside the
@@ -411,6 +467,7 @@ class AlarmScheduler {
     for (var o = 0; o < maxPerKind; o++) {
       await cancelRinging(_tahajjudBaseId + o * _occSpacing);
       await cancelRinging(_sabahBaseId + o * _occSpacing);
+      await cancelRinging(_sahurBaseId + o * _occSpacing);
     }
     await cancelRinging(_snoozeId);
     for (final id in _prayerTimeIds) {
@@ -420,6 +477,7 @@ class AlarmScheduler {
       for (var o = 0; o < alarmKitPerKind; o++) ...[
         _tahajjudBaseId + o,
         _sabahBaseId + o,
+        _sahurBaseId + o,
       ],
       _snoozeId,
       ..._prayerTimeIds,
@@ -572,9 +630,11 @@ class AlarmScheduler {
       };
 
   static String _alarmTitle(AlarmKind kind, AppLocalizations l10n) =>
-      kind == AlarmKind.tahajjud
-          ? l10n.paRingTahajjudHeadline
-          : l10n.paRingSabahHeadline;
+      switch (kind) {
+        AlarmKind.tahajjud => l10n.paRingTahajjudHeadline,
+        AlarmKind.sabah => l10n.paRingSabahHeadline,
+        AlarmKind.sahur => l10n.sahurRingHeadline,
+      };
 
   static String _prayerTimeTitle(
     PrayerType prayer,
@@ -647,9 +707,11 @@ class AlarmScheduler {
   }
 
   static String _alarmBody(AlarmKind kind, AppLocalizations l10n) =>
-      kind == AlarmKind.tahajjud
-          ? l10n.paNotifTahajjudBody
-          : l10n.paNotifSabahBody;
+      switch (kind) {
+        AlarmKind.tahajjud => l10n.paNotifTahajjudBody,
+        AlarmKind.sabah => l10n.paNotifSabahBody,
+        AlarmKind.sahur => l10n.sahurNotifBody,
+      };
 
   Future<void> _postAlarmNotification({
     required int notifId,

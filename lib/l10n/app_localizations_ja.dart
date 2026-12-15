@@ -884,27 +884,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyPolicy => 'プライバシーポリシー';
 
   @override
-  String get satisfactionTitle => '使い心地はいかがですか?';
+  String get rateCardBody =>
+      'Digital Minaret は広告なし・無料です。ストアでの一言が、ほかの方がこのアプリを見つける助けになります。';
 
   @override
-  String get satisfactionMessage =>
-      'Digital Minaret が礼拝の良き伴侶になっていれば幸いです。ぜひご感想をお聞かせください。';
-
-  @override
-  String get satisfactionHappyButton => '満足しています';
-
-  @override
-  String get satisfactionFeedbackButton => 'ご提案があります';
-
-  @override
-  String get satisfactionThankYouTitle => 'とても嬉しいお言葉です';
-
-  @override
-  String get satisfactionThankYouMessage =>
-      '短いレビューは、他のムスリムがこのアプリを見つける助けになります。ストアで一言いただけますか?';
-
-  @override
-  String get satisfactionRateNow => 'レビューを書く';
+  String get rateCardButton => 'レビューを書く';
 
   @override
   String get premiumPromptBody =>
@@ -1249,4 +1233,175 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingOff => 'オフ';
+
+  @override
+  String get holyDayThreeMonths => '聖なる三か月の始まり';
+
+  @override
+  String get holyDayRegaib => 'ラガーイブの夜';
+
+  @override
+  String get holyDayMirac => 'ミウラージュの夜';
+
+  @override
+  String get holyDayBerat => 'バラーアの夜';
+
+  @override
+  String get holyDayRamadanStart => 'ラマダン初日';
+
+  @override
+  String get holyDayKadir => 'カドルの夜';
+
+  @override
+  String get holyDayEidFitr => 'イード・アル＝フィトル';
+
+  @override
+  String get holyDayEidAdha => 'イード・アル＝アドハー';
+
+  @override
+  String get holyDayHijriNewYear => 'イスラム新年';
+
+  @override
+  String get holyDayAshura => 'アーシューラーの日';
+
+  @override
+  String get holyDayMevlid => '預言者生誕祭';
+
+  @override
+  String holyDayNightOf(String date) {
+    return '$dateの夜';
+  }
+
+  @override
+  String get holyDayGreetKandil => '祝福された夜を';
+
+  @override
+  String get holyDayGreetKadir => '祝福されたカドルの夜を';
+
+  @override
+  String get holyDayGreetRamadan => 'ラマダン・ムバーラク';
+
+  @override
+  String get holyDayGreetEid => 'イード・ムバーラク';
+
+  @override
+  String get holyDayGreetNewYear => '祝福された新しいヒジュラ年を';
+
+  @override
+  String get holyDayGreetAshura => '祝福されたアーシューラーの日を';
+
+  @override
+  String get holyDayGreetThreeMonths => '祝福された三か月を';
+
+  @override
+  String get holyDayBodyNight => '今夜は少しだけ自分のための時間を：短い礼拝、心からのドゥアー、少しの省察。';
+
+  @override
+  String get holyDayBodyDay => '今日は心に少しだけ時間を：短い礼拝、心からのドゥアー、少しの省察。';
+
+  @override
+  String get holyDayThreeMonthsBegan => '今日から聖なる三か月が始まりました：ラジャブ、シャアバーン、ラマダン。';
+
+  @override
+  String get holyDayContinue => '続ける';
+
+  @override
+  String get holyDaySetNightAlarm => '今夜のアラームを設定';
+
+  @override
+  String holyDayNotifTonight(String name) {
+    return '今夜：$name';
+  }
+
+  @override
+  String get imsakiyeTitle => '断食時刻表';
+
+  @override
+  String imsakiyeRamadanYear(int year) {
+    return 'ラマダン $year';
+  }
+
+  @override
+  String imsakiyeDayOf(int day) {
+    return 'ラマダン$day日目';
+  }
+
+  @override
+  String get imsakiyeUntilImsak => 'イムサークまで';
+
+  @override
+  String get imsakiyeUntilIftar => 'イフタールまで';
+
+  @override
+  String imsakiyeUntilRamadan(int days) {
+    return 'ラマダンまであと$days日';
+  }
+
+  @override
+  String imsakiyeStarts(String date) {
+    return '$date開始';
+  }
+
+  @override
+  String get imsakiyeImsak => 'イムサーク';
+
+  @override
+  String get imsakiyeIftar => 'イフタール';
+
+  @override
+  String get imsakiyeColDay => '日';
+
+  @override
+  String get imsakiyeAccepted => '断食が受け入れられますように';
+
+  @override
+  String get sahurAlarmTitle => 'スフール目覚まし';
+
+  @override
+  String get sahurAlarmSubtitle => 'ラマダン中の毎晩、イムサーク前に鳴ります。';
+
+  @override
+  String sahurAlarmNext(String when) {
+    return '次回: $when';
+  }
+
+  @override
+  String get sahurLeadTitle => 'イムサークの何分前？';
+
+  @override
+  String sahurLeadMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get sahurRingHeadline => 'スフールの時間';
+
+  @override
+  String sahurRingTimeToImsak(String time) {
+    return 'イムサークまで: $time';
+  }
+
+  @override
+  String get sahurNotifBody => 'スフールのために起きる時間です。';
+
+  @override
+  String kadirInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'カドルの夜まであと$days日',
+      one: 'カドルの夜は明晩',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holyDayNotifTomorrow(String name) {
+    return '明日は$name';
+  }
+
+  @override
+  String holyDayNotifInDays(String name, int days) {
+    return '$days日後は$name';
+  }
 }

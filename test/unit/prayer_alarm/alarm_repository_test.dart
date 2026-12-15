@@ -2,6 +2,7 @@ import 'package:digitalminaret/core/enums/prayer_type.dart';
 import 'package:digitalminaret/features/prayer_alarm/data/alarm_repository.dart';
 import 'package:digitalminaret/features/prayer_alarm/domain/alarm_config.dart';
 import 'package:digitalminaret/features/prayer_alarm/domain/prayer_time_alarm_config.dart';
+import 'package:digitalminaret/features/prayer_alarm/domain/sahur_alarm_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -141,5 +142,21 @@ void main() {
     expect(loaded.minutesBefore, 10);
     await r.clear();
     expect(await r.getPrayerTimes(), isNull);
+  });
+
+  test('round-trips the sahur alarm and clears it', () async {
+    final r = await repo();
+    expect(await r.getSahur(), isNull);
+    await r.saveSahur(const SahurAlarmConfig(
+      enabled: true,
+      minutesBefore: 60,
+      mission: DismissMission.dhikr,
+    ));
+    final loaded = await r.getSahur();
+    expect(loaded!.enabled, isTrue);
+    expect(loaded.minutesBefore, 60);
+    expect(loaded.mission, DismissMission.dhikr);
+    await r.clear();
+    expect(await r.getSahur(), isNull);
   });
 }

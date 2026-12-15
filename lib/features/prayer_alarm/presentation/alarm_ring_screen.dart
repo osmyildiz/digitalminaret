@@ -338,8 +338,17 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
         return _l10n.paRingTahajjudHeadline;
       case AlarmKind.sabah:
         return _l10n.paRingSabahHeadline;
+      case AlarmKind.sahur:
+        return _l10n.sahurRingHeadline;
     }
   }
+
+  String _subline(Duration remaining) => switch (widget.kind) {
+        AlarmKind.tahajjud =>
+          _l10n.paRingTimeToFajr(_fmtRemaining(remaining)),
+        AlarmKind.sabah => _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+        AlarmKind.sahur => _l10n.sahurRingTimeToImsak(_fmtRemaining(remaining)),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -356,9 +365,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
         dhikr: dhikr,
         headline: _headline,
         clock: _hm.format(now),
-        subline: widget.kind == AlarmKind.tahajjud
-            ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
-            : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+        subline: _subline(remaining),
         emergency: emergency && !_dhikrDone,
         snoozeLabel: snoozeAllowed
             ? (_snoozeCount >= 3 ? _l10n.paRingSnoozeShort : _l10n.paRingSnooze)
@@ -376,9 +383,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
       return SinkMissionView(
         headline: _headline,
         clock: _hm.format(now),
-        subline: widget.kind == AlarmKind.tahajjud
-            ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
-            : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+        subline: _subline(remaining),
         emergency: emergency && !_sinkDone,
         snoozeLabel: snoozeAllowed
             ? (_snoozeCount >= 3 ? _l10n.paRingSnoozeShort : _l10n.paRingSnooze)
@@ -423,9 +428,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                     ),
                   ),
                   Text(
-                    widget.kind == AlarmKind.tahajjud
-                        ? _l10n.paRingTimeToFajr(_fmtRemaining(remaining))
-                        : _l10n.paRingTimeToSunrise(_fmtRemaining(remaining)),
+                    _subline(remaining),
                     style: GoogleFonts.manrope(
                       color: const Color(0xB3D2DAF3),
                       fontSize: 16,
