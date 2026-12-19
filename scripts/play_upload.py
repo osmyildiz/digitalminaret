@@ -139,6 +139,9 @@ def main():
     if a.notes:
         if a.notes.endswith(".json"):
             notes = json.load(open(a.notes))
+            # docs/store/play_*.json keeps the notes under "notes", next
+            # to the listings; a bare {lang: text} file works too.
+            notes = notes.get("notes", notes)
         else:
             notes = {"en-US": open(a.notes).read()}
         release["releaseNotes"] = []
