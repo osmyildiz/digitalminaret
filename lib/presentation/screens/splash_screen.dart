@@ -17,6 +17,8 @@ import '../providers/settings_provider.dart';
 import '../widgets/themed_upgrade_alert.dart';
 import 'home_screen.dart';
 import 'onboarding_screen.dart';
+import '../../core/dev/store_shot.dart';
+import '../../core/time/date_time_provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -70,12 +72,16 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       await locationProvider.loadLocation();
+      if (StoreShot.enabled) {
+        await StoreShot.apply(settingsProvider, locationProvider);
+      }
       // Fresh installs (no saved location) go through the setup
       // wizard; returning users skip the wizard but, if they haven't
       // seen the current announcement, get a one-time WhatsNew sheet
       // over Home.
       _showOnboarding = locationProvider.location == null;
-      _showWhatsNew = locationProvider.location != null &&
+      _showWhatsNew = !StoreShot.enabled &&
+          locationProvider.location != null &&
           lastSeenOnboarding < AppConstants.currentOnboardingVersion;
       if (locationProvider.location != null) {
         prayerProvider.setLocale(settingsProvider.settings.locale);
@@ -92,11 +98,13 @@ class _SplashScreenState extends State<SplashScreen> {
           );
         }
         // Check if user has moved - non-blocking, runs after navigation
-        _refreshLocationInBackground(
-          locationProvider,
-          prayerProvider,
-          settingsProvider,
-        );
+        if (!StoreShot.enabled) {
+          _refreshLocationInBackground(
+            locationProvider,
+            prayerProvider,
+            settingsProvider,
+          );
+        }
       }
     } catch (error) {
       AppLogger.debug('Bootstrap error: $error');
@@ -146,7 +154,7 @@ class _SplashScreenState extends State<SplashScreen> {
   /// daytime palette. Used to tint the update dialog so it stays readable.
   bool _isDaytimeNow(PrayerTimesModel? times) {
     if (times == null) return true;
-    final now = DateTime.now();
+    final now = appNow();
     return now.isAfter(times.sunrise) && now.isBefore(times.maghrib);
   }
 

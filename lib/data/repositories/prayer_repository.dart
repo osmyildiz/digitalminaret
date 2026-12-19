@@ -6,6 +6,7 @@ import '../models/prayer_times_model.dart';
 import '../models/settings_model.dart';
 import '../services/adhan_service.dart';
 import '../services/storage_service.dart';
+import '../../core/time/date_time_provider.dart';
 
 class PrayerRepository {
   PrayerRepository({
@@ -20,7 +21,7 @@ class PrayerRepository {
   PrayerTimesModel? _latestPrayerTimes;
 
   Future<PrayerTimesModel> getTodayPrayerTimes() async {
-    final now = DateTime.now();
+    final now = appNow();
     final cached = await _storageService.getPrayerTimes();
     final location = await _storageService.getLocation();
     final settings = await _storageService.getSettings();
@@ -70,7 +71,7 @@ class PrayerRepository {
     final times = _adhanService.calculatePrayerTimes(
       latitude: location.latitude,
       longitude: location.longitude,
-      date: DateTime.now(),
+      date: appNow(),
       method: settings.calculationMethod,
       madhab: settings.madhab,
       highLatitudeRule: settings.highLatitudeRule,
@@ -86,7 +87,7 @@ class PrayerRepository {
   Stream<Duration> getTimeUntilNextPrayer() {
     return Stream<Duration>.periodic(
       const Duration(seconds: 1),
-      (_) => _calculateTimeUntilNextPrayer(DateTime.now()),
+      (_) => _calculateTimeUntilNextPrayer(appNow()),
     );
   }
 
@@ -96,7 +97,7 @@ class PrayerRepository {
       return null;
     }
 
-    return _nextPrayerType(DateTime.now(), times);
+    return _nextPrayerType(appNow(), times);
   }
 
   Duration _calculateTimeUntilNextPrayer(DateTime now) {

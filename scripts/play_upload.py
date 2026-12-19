@@ -100,7 +100,8 @@ def main():
     p.add_argument("--track", default="production")
     p.add_argument("--status", default="draft",
                    choices=["draft", "completed"])
-    p.add_argument("--notes", help="en-US release notes file")
+    p.add_argument("--notes", help="en-US release notes file, or a .json "
+                   "object of {play language code: text}")
     p.add_argument("--name", help="release name (default: from the AAB)")
     p.add_argument("--version-code", type=int,
                    help="release a bundle Play already has (e.g. one on "
@@ -136,10 +137,17 @@ def main():
     if a.name:
         release["name"] = a.name
     if a.notes:
-        text = open(a.notes).read().strip()
-        if len(text) > 500:
-            sys.exit(f"release notes are {len(text)} chars; Play allows 500")
-        release["releaseNotes"] = [{"language": "en-US", "text": text}]
+        if a.notes.endswith(".json"):
+            notes = json.load(open(a.notes))
+        else:
+            notes = {"en-US": open(a.notes).read()}
+        release["releaseNotes"] = []
+        for lang, text in notes.items():
+            text = text.strip()
+            if len(text) > 500:
+                sys.exit(f"{lang} release notes are {len(text)} chars; "
+                         "Play allows 500")
+            release["releaseNotes"].append({"language": lang, "text": text})
     # Keep the live releases on the track (a draft must not push out what
     # users have now); only older drafts are replaced.
     current = play.call("GET", f"/edits/{edit}/tracks/{a.track}")

@@ -159,4 +159,37 @@ void main() {
       expect(tuned.maghrib, base.maghrib);
     });
   });
+
+  group('Umm al-Qura (Isha by interval, no Isha angle)', () {
+    // Regression: the auto high-latitude rule is twilight_angle, and adhan
+    // threw "ishaAngle's value isn't defined" for Umm al-Qura, so Makkah
+    // users got no prayer times at all (1.2.6 to 1.2.8 builds 39-40).
+    test('Makkah computes, Isha is 90 min after Maghrib', () {
+      final t = service.calculatePrayerTimes(
+        latitude: 21.4225,
+        longitude: 39.8262,
+        date: DateTime(2027, 2, 17),
+        method: CalculationMethod.ummAlQura,
+        madhab: Madhab.nonHanafi,
+      );
+      expect(t.isha.difference(t.maghrib), const Duration(minutes: 90));
+    });
+
+    test('every method and rule computes for Makkah and Berlin', () {
+      for (final m in CalculationMethod.values) {
+        for (final r in HighLatitudeRule.values) {
+          for (final c in [(21.4225, 39.8262), (52.52, 13.405)]) {
+            service.calculatePrayerTimes(
+              latitude: c.$1,
+              longitude: c.$2,
+              date: summer,
+              method: m,
+              madhab: Madhab.nonHanafi,
+              highLatitudeRule: r,
+            );
+          }
+        }
+      }
+    });
+  });
 }

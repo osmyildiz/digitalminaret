@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/prayer_names.dart';
 import '../../core/enums/prayer_type.dart';
 import '../theme/app_colors.dart';
+import '../../core/time/date_time_provider.dart';
 
 class CountdownTimer extends StatefulWidget {
   const CountdownTimer({
@@ -27,13 +28,13 @@ class _CountdownTimerState extends State<CountdownTimer> {
   @override
   void initState() {
     super.initState();
-    _remaining = widget.targetTime.difference(DateTime.now());
+    _remaining = widget.targetTime.difference(appNow());
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) {
         return;
       }
       setState(() {
-        _remaining = widget.targetTime.difference(DateTime.now());
+        _remaining = widget.targetTime.difference(appNow());
       });
     });
   }

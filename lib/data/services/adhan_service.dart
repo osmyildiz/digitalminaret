@@ -22,6 +22,11 @@ class AdhanService {
   }) {
     final params = _mapMethod(method);
     params.madhab = _mapMadhab(madhab);
+    // Umm al-Qura sets Isha as 90 min after Maghrib and leaves ishaAngle
+    // null, but adhan computes the twilight-angle night portions for every
+    // method and throws on a null angle. With an interval set, the angle is
+    // never used for Isha itself, so any value keeps the times unchanged.
+    params.ishaAngle ??= 18.0;
 
     // Resolve "auto" to a concrete rule based on the calculation method:
     // Diyanet publishes the "nearest valid day" freeze for its European

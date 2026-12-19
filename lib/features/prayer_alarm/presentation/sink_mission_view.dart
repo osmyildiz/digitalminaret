@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/dev/store_shot.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/sink_service.dart';
 import '../domain/sink_match.dart';
@@ -99,6 +100,16 @@ class _SinkMissionViewState extends State<SinkMissionView>
   }
 
   Future<void> _load() async {
+    if (StoreShot.enabled) {
+      // Store screenshot: the water step mid-way, no microphone.
+      setState(() {
+        _phase = _Phase.water;
+        _recognized = true;
+        _listening = true;
+        _waterLevel = 0.62;
+      });
+      return;
+    }
     final supported = await _sink.isSupported();
     final refs = supported ? await _sink.references() : const <File>[];
     final limit = await _sink.matchLimit();

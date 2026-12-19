@@ -9,6 +9,8 @@ import '../application/holy_day_prefs.dart';
 import '../domain/holy_days.dart';
 import 'holy_day_labels.dart';
 import 'holy_day_scene.dart';
+import '../../../core/dev/store_shot.dart';
+import '../../../core/time/date_time_provider.dart';
 
 /// What the user chose on the greeting screen.
 enum HolyDayAction { setNightAlarm }
@@ -491,10 +493,12 @@ Future<({bool shown, HolyDayAction? action})> maybeShowHolyDaySplash(
 }) async {
   // Dev-only: --dart-define=FORCE_HOLY_DAY=2027-01-04 shows that day's
   // greeting on every launch, for checking it on a simulator.
-  const forced = String.fromEnvironment('FORCE_HOLY_DAY');
+  const forcedDefine = String.fromEnvironment('FORCE_HOLY_DAY');
+  final forced =
+      forcedDefine.isNotEmpty ? forcedDefine : StoreShot.holyDay;
   final today = forced.isNotEmpty
       ? DateTime.parse(forced)
-      : (now ?? DateTime.now());
+      : (now ?? appNow());
   if (primaryHolyDayOn(today) == null) return (shown: false, action: null);
   const store = HolyDaySplashStore();
   if (forced.isEmpty && await store.shownOn(today)) {

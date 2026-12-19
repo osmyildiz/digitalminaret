@@ -42,7 +42,9 @@ import '../../core/enums/home_layout.dart';
 import '../../core/utils/locale_string.dart';
 import '../../core/utils/time_format_x.dart';
 import '../../l10n/app_localizations.dart';
+import 'qibla_screen.dart';
 import 'settings_screen.dart';
+import '../../core/dev/store_shot.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -73,7 +75,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final StorageService _storageService = StorageService();
   late final AnimationController _particleController;
   late final List<_OrnamentConfig> _ramadanOrnaments;
-  static const bool _showRamadanHangingDecor = true;
+  // Off while the Ramadan icon in the top capsule hangs on its own thread:
+  // with the ornaments around it the icon got lost.
+  static const bool _showRamadanHangingDecor = false;
   // Prayer-alarm entry: shown on Android (full-screen intent + alarm-usage
   // channel) and where AlarmKit exists (iOS 26+), the one iOS where the
   // alarm reliably rings through Silent mode. Older iOS keeps it hidden.
@@ -116,6 +120,25 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       );
       if (!mounted) return;
       if (holy.action == HolyDayAction.setNightAlarm) _openPrayerAlarm();
+      if (StoreShot.enabled) {
+        StoreShot.openRing();
+        final Widget? page = switch (StoreShot.screen) {
+          'imsakiye' => const ImsakiyeScreen(),
+          'qibla' => const QiblaScreen(),
+          'language' => const SettingsScreen(section: SettingsSection.language),
+          'adhan' => const SettingsScreen(section: SettingsSection.adhan),
+          'calculation' =>
+            const SettingsScreen(section: SettingsSection.calculation),
+          _ => null,
+        };
+        if (StoreShot.screen == 'alarm') _openPrayerAlarm();
+        if (page != null) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => page),
+          );
+        }
+        return;
+      }
       if (holy.shown) {
         if (widget.showWhatsNew) _showWhatsNewSheet();
         return;
@@ -171,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AlarmSetupScreen(
-          nightWindow: resolver.upcomingNight(DateTime.now()),
+          nightWindow: resolver.upcomingNight(widget.dateTimeProvider.now()),
           repository: AlarmRepository(),
         ),
       ),
@@ -686,26 +709,33 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             ),
                             const SizedBox(height: 6),
                           ],
-                          Text(
-                            heroArabic,
-                            style: GoogleFonts.amiri(
-                              fontSize: 84,
-                              height: 1,
-                              color: accentColor,
-                              shadows: textShadows,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _arabicScriptLocale(context)
+                                  ? heroName
+                                  : heroArabic,
+                              style: GoogleFonts.amiri(
+                                fontSize: 84,
+                                height: 1,
+                                color: accentColor,
+                                shadows: textShadows,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            heroName.toLocaleUpperCase(context),
-                            style: GoogleFonts.cinzel(
-                              color: accentColor,
-                              letterSpacing: 2.4,
-                              fontSize: 44,
-                              fontWeight: FontWeight.w600,
-                              shadows: textShadows,
+                          if (!_arabicScriptLocale(context)) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              heroName.toLocaleUpperCase(context),
+                              style: GoogleFonts.cinzel(
+                                color: accentColor,
+                                letterSpacing: 2.4,
+                                fontSize: 44,
+                                fontWeight: FontWeight.w600,
+                                shadows: textShadows,
+                              ),
                             ),
-                          ),
+                          ],
                           // Active prayer time — primary hero element.
                           Text(
                             heroTime,
@@ -1248,7 +1278,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 4),
           Text(
-            arabic,
+            _arabicScriptLocale(context) ? name : arabic,
             style: GoogleFonts.amiri(
               fontSize: 52,
               height: 1,
@@ -1256,6 +1286,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               shadows: textShadows,
             ),
           ),
+          if (!_arabicScriptLocale(context))
           Text(
             name.toLocaleUpperCase(context),
             style: GoogleFonts.cinzel(
@@ -1782,6 +1813,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 }
 
+/// Arabic, Persian and Urdu already write prayer names in Arabic script, so
+/// the calligraphic line *is* the name: those locales show one line (the
+/// localized, context-aware name in Amiri) instead of calligraphy + a Latin
+/// display-font line that would just repeat it.
+bool _arabicScriptLocale(BuildContext context) => const {'ar', 'fa', 'ur'}
+    .contains(Localizations.localeOf(context).languageCode);
+
 class _CompactPrayerRow extends StatelessWidget {
   const _CompactPrayerRow({
     required this.name,
@@ -1854,6 +1892,7 @@ class _CompactPrayerRow extends StatelessWidget {
             ],
           ),
         ),
+        if (!_arabicScriptLocale(context))
         Text(
           arabic,
           style: GoogleFonts.amiri(
@@ -2190,13 +2229,14 @@ class _NextPrayerPreview extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          arabic,
+          _arabicScriptLocale(context) ? name : arabic,
           style: GoogleFonts.amiri(
             fontSize: 34,
             height: 1,
             color: accentColor.withValues(alpha: 0.9),
           ),
         ),
+        if (!_arabicScriptLocale(context)) ...[
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -2211,6 +2251,7 @@ class _NextPrayerPreview extends StatelessWidget {
             ),
           ),
         ),
+        ],
         Text(
           time,
           style: GoogleFonts.manrope(
@@ -2290,13 +2331,16 @@ class _ActivePrayerCard extends StatelessWidget {
                     Column(
                       children: [
                         Text(
-                          prayerArabic,
+                          _arabicScriptLocale(context)
+                              ? prayerName
+                              : prayerArabic,
                           style: GoogleFonts.amiri(
                             fontSize: 30,
                             color: palette.activeCardTextColor,
                             height: 1,
                           ),
                         ),
+                        if (!_arabicScriptLocale(context))
                         Text(
                           prayerName.toLocaleUpperCase(context),
                           style: GoogleFonts.cinzel(

@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../providers/location_provider.dart';
+import '../../core/dev/store_shot.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
@@ -60,6 +61,14 @@ class _QiblaScreenState extends State<QiblaScreen>
   }
 
   Future<void> _checkStatus() async {
+    if (StoreShot.enabled) {
+      setState(() {
+        _statusChecked = true;
+        _permissionGranted = true;
+        _serviceEnabled = true;
+      });
+      return;
+    }
     if (!_isMobile()) {
       setState(() => _statusChecked = true);
       return;
@@ -235,7 +244,7 @@ class _QiblaScreenState extends State<QiblaScreen>
       );
     }
 
-    if (!_isMobile() || !_sensorSupported) {
+    if (!StoreShot.enabled && (!_isMobile() || !_sensorSupported)) {
       return _ErrorState(
         message: l.compassNotAvailable,
         palette: palette,
@@ -260,7 +269,11 @@ class _QiblaScreenState extends State<QiblaScreen>
     }
 
     return StreamBuilder<QiblahDirection>(
-      stream: FlutterQiblah.qiblahStream,
+      stream: StoreShot.enabled
+          ? Stream<QiblahDirection>.value(
+              const QiblahDirection(4, 52, 48),
+            )
+          : FlutterQiblah.qiblahStream,
       builder: (context, snapshot) {
         // If waiting too long (simulator has no sensor), show static qibla
         if (snapshot.connectionState == ConnectionState.waiting) {

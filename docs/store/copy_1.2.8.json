@@ -1,0 +1,130 @@
+{
+  "_note": "App Store screenshot copy, 1.2.8. Order = story: unique wake-up alarm first, Ramadan in the first three (search shows three), then the daily core and trust.",
+  "slides": ["alarm", "missions", "ramadan", "holy", "daynight", "free", "qibla", "adhan", "languages"],
+  "pill": {
+    "en": "FREE FOREVER · NO ADS · NO TRACKING",
+    "tr": "SONSUZA DEK ÜCRETSİZ · REKLAMSIZ · TAKİPSİZ",
+    "ar": "مجاني للأبد · بلا إعلانات · بلا تتبع",
+    "fr": "GRATUIT POUR TOUJOURS · SANS PUB · SANS PISTAGE",
+    "id": "GRATIS SELAMANYA · TANPA IKLAN · TANPA PELACAKAN",
+    "ur": "ہمیشہ مفت · کوئی اشتہار نہیں · کوئی ٹریکنگ نہیں",
+    "fa": "همیشه رایگان · بدون تبلیغ · بدون ردیابی",
+    "ja": "ずっと無料 · 広告なし · トラッキングなし"
+  },
+  "new": {"en": "NEW", "tr": "YENİ", "ar": "جديد", "fr": "NOUVEAU", "id": "BARU", "ur": "نیا", "fa": "جدید", "ja": "新機能"},
+  "alarm": {
+    "en": ["Wake up for Fajr.\nFor real.", "Tahajjud and Fajr alarms that ring\neven in Silent mode and Focus."],
+    "tr": ["Sabaha uyan.\nGerçekten.", "Teheccüd ve sabah alarmı,\nsessiz modda ve odakta bile çalar."],
+    "ar": ["استيقظ للفجر.\nحقًا.", "منبّه للتهجد والفجر يرنّ\nحتى في الوضع الصامت ووضع التركيز."],
+    "fr": ["Réveillez-vous pour Fajr.\nVraiment.", "Des alarmes Tahajjud et Fajr qui sonnent\nmême en mode silencieux et en Concentration."],
+    "id": ["Bangun untuk Subuh.\nSungguh.", "Alarm Tahajud dan Subuh yang tetap berbunyi\nmeski dalam mode Senyap dan Fokus."],
+    "ur": ["فجر کے لیے اٹھیں۔\nسچ میں۔", "تہجد اور فجر کا الارم\nسائلنٹ اور فوکس موڈ میں بھی بجتا ہے۔"],
+    "fa": ["برای صبح بیدار شو.\nواقعاً.", "زنگ تهجد و صبح\nحتی در حالت بی‌صدا و تمرکز به صدا درمی‌آید."],
+    "ja": ["ファジュルに、\nちゃんと起きる。", "タハッジュドとファジュルのアラームは\n消音モードや集中モードでも鳴ります。"]
+  },
+  "missions": {
+    "en": ["Prove you're awake.", "Walk a few steps, count a dhikr,\nor run your sink. Only then it stops."],
+    "tr": ["Uyandığını kanıtla.", "Birkaç adım yürü, zikrini çek\nya da lavaboyu aç. Ancak o zaman susar."],
+    "ar": ["أثبت أنك استيقظت.", "امشِ بضع خطوات، أو أتمّ ذكرًا،\nأو افتح صنبور المغسلة. عندها فقط يتوقف."],
+    "fr": ["Prouvez que vous êtes réveillé.", "Marchez quelques pas, récitez un dhikr\nou ouvrez le lavabo. Alors seulement, elle s'arrête."],
+    "id": ["Buktikan kamu sudah bangun.", "Berjalan beberapa langkah, berzikir,\natau nyalakan keran wastafel. Baru alarm berhenti."],
+    "ur": ["ثابت کریں کہ آپ جاگ گئے۔", "چند قدم چلیں، ذکر مکمل کریں\nیا سنک کا نل کھولیں۔ تب ہی الارم رکے گا۔"],
+    "fa": ["ثابت کن بیداری.", "چند قدم راه برو، ذکری بگو\nیا شیر روشویی را باز کن. فقط آن‌وقت خاموش می‌شود."],
+    "ja": ["起きた証拠を。", "数歩歩く、ズィクルを唱える、\n洗面台の水を出す。それで初めて止まります。"]
+  },
+  "mission_labels": {
+    "en": ["Walk", "Dhikr", "Sink"],
+    "tr": ["Yürü", "Zikir", "Lavabo"],
+    "ar": ["المشي", "الذكر", "المغسلة"],
+    "fr": ["Marche", "Dhikr", "Lavabo"],
+    "id": ["Jalan", "Zikir", "Wastafel"],
+    "ur": ["چلنا", "ذکر", "سنک"],
+    "fa": ["راه رفتن", "ذکر", "روشویی"],
+    "ja": ["歩く", "ズィクル", "洗面台"]
+  },
+  "ramadan": {
+    "en": ["Ramadan, ready.", "Imsakiye with a live iftar countdown,\nplus a sahur alarm that wakes you in time."],
+    "tr": ["Ramazan'a hazır.", "Canlı iftar geri sayımlı imsakiye\nve seni vaktinde kaldıran sahur alarmı."],
+    "ar": ["جاهز لرمضان.", "إمساكية بعدّ تنازلي حيّ للإفطار\nومنبّه سحور يوقظك في الوقت المناسب."],
+    "fr": ["Prêt pour le Ramadan.", "Le calendrier du jeûne avec compte à rebours de l'iftar,\net une alarme de souhour pour vous réveiller à temps."],
+    "id": ["Siap Ramadan.", "Jadwal imsakiyah dengan hitung mundur buka puasa,\nplus alarm sahur yang membangunkanmu tepat waktu."],
+    "ur": ["رمضان کی تیاری مکمل۔", "افطار کی لائیو الٹی گنتی کے ساتھ سحر و افطار کا نظام الاوقات\nاور سحری کا الارم جو وقت پر جگائے۔"],
+    "fa": ["آماده‌ی رمضان.", "جدول امساکیه با شمارش معکوس افطار\nو زنگ سحری که به‌موقع بیدارت می‌کند."],
+    "ja": ["ラマダンの準備は万全。", "イフタールまでのカウントダウン付き断食時刻表と、\n時間通りに起こすスフールアラーム。"]
+  },
+  "holy": {
+    "en": ["Never miss a blessed night.", "Laylat al-Qadr, holy nights and Eid:\nreminded two days ahead and on the night."],
+    "tr": ["Hiçbir mübarek geceyi kaçırma.", "Kandiller, Kadir Gecesi ve bayramlar:\n2 gün önceden ve o gece hatırlatılır."],
+    "ar": ["لا تفوّت ليلة مباركة.", "ليلة القدر والليالي المباركة والأعياد:\nتذكير قبلها بيومين وفي ليلتها."],
+    "fr": ["Ne manquez aucune nuit bénie.", "Laylat al-Qadr, nuits saintes et Aïd :\nrappel deux jours avant et le soir même."],
+    "id": ["Jangan lewatkan malam mulia.", "Lailatul Qadar, malam-malam mulia dan Idul Fitri:\ndiingatkan dua hari sebelumnya dan pada malamnya."],
+    "ur": ["کوئی بابرکت رات نہ چھوٹے۔", "شبِ قدر، مبارک راتیں اور عید:\nدو دن پہلے اور اسی رات یاد دہانی۔"],
+    "fa": ["هیچ شب مبارکی را از دست نده.", "شب قدر، شب‌های مبارک و عید:\nدو روز قبل و همان شب یادآوری می‌شود."],
+    "ja": ["祝福の夜を逃さない。", "ライラトゥル・カドル、聖なる夜、イード。\n2日前と当日の夜にお知らせします。"]
+  },
+  "holy_notif": {
+    "en": ["In 2 days: Laylat al-Miraj", "Tomorrow: Laylat al-Qadr", "Tonight: Laylat al-Qadr"],
+    "tr": ["2 gün sonra Miraç Kandili", "Yarın Kadir Gecesi", "Bu gece Kadir Gecesi"],
+    "ar": ["بعد يومين: ليلة الإسراء والمعراج", "غدًا: ليلة القدر", "الليلة: ليلة القدر"],
+    "fr": ["Dans 2 jours : Laylat al-Miraj", "Demain : Laylat al-Qadr", "Ce soir : Laylat al-Qadr"],
+    "id": ["2 hari lagi: Isra Mikraj", "Besok: Lailatul Qadar", "Malam ini: Lailatul Qadar"],
+    "ur": ["2 دن بعد: شبِ معراج", "کل: شبِ قدر", "آج رات: شبِ قدر"],
+    "fa": ["۲ روز دیگر: شب معراج", "فردا: شب قدر", "امشب: شب قدر"],
+    "ja": ["2日後はミウラージュの夜", "明日はライラトゥル・カドル", "今夜はライラトゥル・カドル"]
+  },
+  "daynight": {
+    "en": ["Beautiful by day and night.", "A calm sky that follows every prayer,\nwith a live countdown to the next."],
+    "tr": ["Gece de gündüz de güzel.", "Her vakitle değişen sakin bir gökyüzü\nve bir sonraki vakte canlı geri sayım."],
+    "ar": ["جميل ليلًا ونهارًا.", "سماء هادئة تتبدّل مع كل صلاة،\nمع عدّ تنازلي حيّ للصلاة التالية."],
+    "fr": ["Beau, de jour comme de nuit.", "Un ciel apaisant qui suit chaque prière,\navec un compte à rebours jusqu'à la suivante."],
+    "id": ["Indah siang dan malam.", "Langit tenang yang mengikuti setiap waktu salat,\ndengan hitung mundur ke salat berikutnya."],
+    "ur": ["دن ہو یا رات، خوبصورت۔", "ہر نماز کے ساتھ بدلتا پُرسکون آسمان\nاور اگلی نماز تک لائیو الٹی گنتی۔"],
+    "fa": ["زیبا در روز و شب.", "آسمانی آرام که با هر نماز تغییر می‌کند،\nبا شمارش معکوس تا نماز بعدی."],
+    "ja": ["昼も夜も、美しく。", "礼拝ごとに移ろう静かな空と、\n次の礼拝までのカウントダウン。"]
+  },
+  "daynight_labels": {
+    "en": ["NIGHT", "DAY"], "tr": ["GECE", "GÜNDÜZ"], "ar": ["الليل", "النهار"], "fr": ["NUIT", "JOUR"],
+    "id": ["MALAM", "SIANG"], "ur": ["رات", "دن"], "fa": ["شب", "روز"], "ja": ["夜", "昼"]
+  },
+  "free": {
+    "en": ["Free forever.\nNo ads. No tracking.", "Every feature, for everyone.\nNothing between you and your prayer."],
+    "tr": ["Sonsuza dek ücretsiz.\nReklam yok. Takip yok.", "Her özellik herkese açık.\nNamazınla arana hiçbir şey girmez."],
+    "ar": ["مجاني للأبد.\nبلا إعلانات ولا تتبع.", "كل الميزات للجميع.\nلا شيء يقف بينك وبين صلاتك."],
+    "fr": ["Gratuit pour toujours.\nSans pub. Sans pistage.", "Toutes les fonctions, pour tous.\nRien entre vous et votre prière."],
+    "id": ["Gratis selamanya.\nTanpa iklan. Tanpa pelacakan.", "Semua fitur untuk semua orang.\nTak ada yang mengganggu salatmu."],
+    "ur": ["ہمیشہ مفت۔\nنہ اشتہار، نہ ٹریکنگ۔", "ہر فیچر سب کے لیے۔\nآپ اور آپ کی نماز کے درمیان کچھ نہیں۔"],
+    "fa": ["همیشه رایگان.\nبدون تبلیغ، بدون ردیابی.", "همه‌ی امکانات برای همه.\nهیچ چیز میان تو و نمازت نیست."],
+    "ja": ["ずっと無料。\n広告もトラッキングもなし。", "すべての機能を、すべての人に。\nあなたと礼拝の間を邪魔するものはありません。"]
+  },
+  "qibla": {
+    "en": ["Qibla, wherever you are.", "A precise compass that points you home,\nanywhere on Earth."],
+    "tr": ["Kıble, nerede olursan ol.", "Dünyanın her yerinde seni\nKâbe'ye yönelten hassas pusula."],
+    "ar": ["القبلة أينما كنت.", "بوصلة دقيقة تدلّك على الكعبة\nفي أي مكان على الأرض."],
+    "fr": ["La Qibla, où que vous soyez.", "Une boussole précise qui vous oriente vers la Kaaba,\npartout sur Terre."],
+    "id": ["Kiblat, di mana pun kamu berada.", "Kompas akurat yang menunjukkan arah Ka'bah\ndi mana pun di dunia."],
+    "ur": ["قبلہ، آپ جہاں بھی ہوں۔", "درست قطب نما جو دنیا میں کہیں بھی\nکعبہ کی سمت بتائے۔"],
+    "fa": ["قبله، هر جا که باشی.", "قطب‌نمایی دقیق که در هر جای زمین\nجهت کعبه را نشان می‌دهد."],
+    "ja": ["どこにいても、キブラを。", "世界中どこでもカアバの方向を示す、\n正確なコンパス。"]
+  },
+  "adhan": {
+    "en": ["Your adhan. Your method.", "Adhans from Makkah, Istanbul, Cairo and more,\non every trusted calculation method."],
+    "tr": ["Senin ezanın, senin yöntemin.", "Mekke, İstanbul, Kahire ve daha fazlasından ezanlar;\nDiyanet dahil tüm güvenilir hesaplama yöntemleri."],
+    "ar": ["أذانك. طريقتك.", "أذان مكة وإسطنبول والقاهرة وغيرها،\nمع كل طرق الحساب المعتمدة."],
+    "fr": ["Votre adhan. Votre méthode.", "Des adhans de La Mecque, Istanbul, Le Caire et plus,\navec toutes les méthodes de calcul reconnues."],
+    "id": ["Azanmu. Metodemu.", "Azan dari Makkah, Istanbul, Kairo dan lainnya,\ndengan semua metode perhitungan tepercaya."],
+    "ur": ["آپ کی اذان، آپ کا طریقہ۔", "مکہ، استنبول، قاہرہ اور مزید کی اذانیں،\nتمام معتبر حسابی طریقوں کے ساتھ۔"],
+    "fa": ["اذان تو، روش تو.", "اذان مکه، استانبول، قاهره و بیشتر،\nبا همه‌ی روش‌های محاسبه‌ی معتبر."],
+    "ja": ["あなたのアザーン、あなたの計算法。", "マッカ、イスタンブール、カイロなどのアザーンと、\n信頼できるすべての計算方法。"]
+  },
+  "languages": {
+    "en": ["Worship in your language.", "Eight languages, fully translated."],
+    "tr": ["Kendi dilinde ibadet.", "Sekiz dil, eksiksiz çeviri."],
+    "ar": ["عبادتك بلغتك.", "ثماني لغات، بترجمة كاملة."],
+    "fr": ["Priez dans votre langue.", "Huit langues, entièrement traduites."],
+    "id": ["Beribadah dalam bahasamu.", "Delapan bahasa, diterjemahkan sepenuhnya."],
+    "ur": ["اپنی زبان میں عبادت۔", "آٹھ زبانیں، مکمل ترجمہ۔"],
+    "fa": ["عبادت به زبان خودت.", "هشت زبان، با ترجمه‌ی کامل."],
+    "ja": ["あなたの言語で礼拝を。", "8言語に完全対応。"]
+  },
+  "languages_big": {"en": "LANGUAGES", "tr": "DİL", "ar": "لغات", "fr": "LANGUES", "id": "BAHASA", "ur": "زبانیں", "fa": "زبان", "ja": "言語"}
+}

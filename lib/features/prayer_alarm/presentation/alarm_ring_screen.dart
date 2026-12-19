@@ -16,6 +16,7 @@ import '../domain/alarm_config.dart';
 import '../domain/dhikr_missions.dart';
 import 'dhikr_mission_view.dart';
 import 'sink_mission_view.dart';
+import '../../../core/dev/store_shot.dart';
 
 /// The full-screen ring UI (SPEC §4, §5, §6).
 ///
@@ -180,7 +181,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
       // The chosen alarm tone — not the adhan/dua. Loops until dismissed.
       await _alarmPlayer.setAsset(widget.soundAsset);
       await _alarmPlayer.setLoopMode(LoopMode.one);
-      await _alarmPlayer.setVolume(1);
+      await _alarmPlayer.setVolume(StoreShot.enabled ? 0 : 1);
       await _alarmPlayer.play();
     } catch (_) {
       // Audio is best-effort; the alarm notification still sounds.

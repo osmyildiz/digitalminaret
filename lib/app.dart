@@ -32,6 +32,7 @@ import 'presentation/providers/settings_provider.dart';
 import 'debug/dhikr_globe_test_page.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/theme/app_theme.dart';
+import 'core/dev/store_shot.dart';
 
 /// Global navigator key so the notification/alarm layer (which lives above
 /// the MaterialApp's Navigator) can push the full-screen alarm ring screen.
@@ -260,7 +261,9 @@ class _NotificationAudioGateState extends State<_NotificationAudioGate>
           requiredSteps: launch.requiredSteps,
           mission: launch.mission,
           soundAsset: sound.assetPath,
-          gaitSource: GravityDeviationGaitSource(),
+          gaitSource: StoreShot.enabled
+              ? StoreShot.gaitSource()
+              : GravityDeviationGaitSource(),
           snoozeEngine:
               SnoozeEngine(dateTimeProvider: const SystemDateTimeProvider()),
           onDismissed: (_) async {
