@@ -423,5 +423,10 @@
   "sahurNotifBody": "سحری کے لیے اٹھنے کا وقت ہے۔",
   "kadirInDays": "{days, plural, =1{شبِ قدر کل رات} other{شبِ قدر میں {days} دن}}",
   "holyDayNotifTomorrow": "کل: {name}",
-  "holyDayNotifInDays": "{days} دن بعد: {name}"
+  "holyDayNotifInDays": "{days} دن بعد: {name}",
+  "whatsNewLockStepTitle": "لاک اسکرین پر",
+  "whatsNewLockStepBody": "آپ کا نماز کا دن ایک نظر میں: موجودہ نماز، ٹائم لائن اور اگلی نماز تک لائیو الٹی گنتی۔ فون لاک ہونے پر بھی اپ ڈیٹ ہوتا ہے۔",
+  "whatsNewSettingsStepTitle": "جب چاہیں بند کریں",
+  "whatsNewSettingsStepBody": "اگر آپ لاک اسکرین پر یہ نہیں چاہتے تو سیٹنگز کھولیں اور «لاک اسکرین نماز ٹائم لائن» بند کر دیں۔",
+  "whatsNewNext": "اگلا"
 }

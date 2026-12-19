@@ -423,5 +423,10 @@
   "sahurNotifBody": "حان وقت الاستيقاظ للسحور.",
   "kadirInDays": "{days, plural, =1{ليلة القدر غدًا} other{{days} أيام على ليلة القدر}}",
   "holyDayNotifTomorrow": "غدًا: {name}",
-  "holyDayNotifInDays": "بعد {days} أيام: {name}"
+  "holyDayNotifInDays": "بعد {days} أيام: {name}",
+  "whatsNewLockStepTitle": "على شاشة القفل",
+  "whatsNewLockStepBody": "يومك مع الصلاة في لمحة: الصلاة الحالية والجدول وعدّ تنازلي حيّ للصلاة التالية، يتحدّث وهاتفك مقفل.",
+  "whatsNewSettingsStepTitle": "أوقفه متى شئت",
+  "whatsNewSettingsStepBody": "إن لم ترغب في ظهوره على شاشة القفل، افتح الإعدادات وأوقف «جدول الصلاة على شاشة القفل».",
+  "whatsNewNext": "التالي"
 }

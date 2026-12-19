@@ -316,21 +316,21 @@ class AppLocalizationsFa extends AppLocalizations {
       'جدول زمانی نماز در صفحه قفل: نمازهای روز را در یک نگاه روی صفحه قفل و Dynamic Island ببینید. هر زمان می‌توانید از تنظیمات ← جدول زمانی نماز در صفحه قفل آن را خاموش کنید.';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'در صفحه قفل';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      'روز نمازت در یک نگاه: نماز فعلی، جدول زمانی و شمارش معکوس زنده تا نماز بعدی؛ حتی وقتی گوشی قفل است به‌روز می‌شود.';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'هر وقت خواستی خاموشش کن';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'اگر نمی‌خواهی در صفحه قفل نمایش داده شود، تنظیمات را باز کن و «جدول زمانی نماز در صفحه قفل» را خاموش کن.';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => 'بعدی';
 
   @override
   String get whatsNewGotIt => 'باشه';

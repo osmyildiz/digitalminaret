@@ -423,5 +423,10 @@
   "sahurNotifBody": "Saatnya bangun untuk sahur.",
   "kadirInDays": "{days, plural, =1{Lailatul Qadar besok malam} other{{days} hari menuju Lailatul Qadar}}",
   "holyDayNotifTomorrow": "Besok: {name}",
-  "holyDayNotifInDays": "{days} hari lagi: {name}"
+  "holyDayNotifInDays": "{days} hari lagi: {name}",
+  "whatsNewLockStepTitle": "Di layar kunci",
+  "whatsNewLockStepBody": "Hari salatmu dalam sekejap: salat saat ini, linimasa, dan hitung mundur langsung ke salat berikutnya. Tetap diperbarui saat ponsel terkunci.",
+  "whatsNewSettingsStepTitle": "Matikan kapan saja",
+  "whatsNewSettingsStepBody": "Buka Pengaturan dan matikan \"Linimasa salat di layar kunci\" jika kamu tidak ingin aktivitas ini di layar kunci.",
+  "whatsNewNext": "Berikutnya"
 }

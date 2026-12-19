@@ -318,21 +318,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Linimasa salat di layar kunci: lihat salat hari ini sekilas di layar kunci dan Dynamic Island. Anda bisa menonaktifkannya kapan saja di Pengaturan → Linimasa salat di layar kunci.';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'Di layar kunci';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      'Hari salatmu dalam sekejap: salat saat ini, linimasa, dan hitung mundur langsung ke salat berikutnya. Tetap diperbarui saat ponsel terkunci.';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'Matikan kapan saja';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'Buka Pengaturan dan matikan \"Linimasa salat di layar kunci\" jika kamu tidak ingin aktivitas ini di layar kunci.';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => 'Berikutnya';
 
   @override
   String get whatsNewGotIt => 'Mengerti';

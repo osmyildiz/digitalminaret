@@ -423,5 +423,10 @@
   "sahurNotifBody": "Il est temps de se lever pour le suhour.",
   "kadirInDays": "{days, plural, =1{Laylat al-Qadr demain soir} other{Laylat al-Qadr dans {days} jours}}",
   "holyDayNotifTomorrow": "Demain : {name}",
-  "holyDayNotifInDays": "Dans {days} jours : {name}"
+  "holyDayNotifInDays": "Dans {days} jours : {name}",
+  "whatsNewLockStepTitle": "Sur l'écran verrouillé",
+  "whatsNewLockStepBody": "Votre journée de prière en un coup d'œil : la prière en cours, la chronologie et un compte à rebours en direct jusqu'à la suivante. Mis à jour même téléphone verrouillé.",
+  "whatsNewSettingsStepTitle": "Désactivable à tout moment",
+  "whatsNewSettingsStepBody": "Ouvrez les Réglages et désactivez « Chronologie des prières sur l'écran verrouillé » si vous ne voulez pas l'activité sur l'écran verrouillé.",
+  "whatsNewNext": "Suivant"
 }

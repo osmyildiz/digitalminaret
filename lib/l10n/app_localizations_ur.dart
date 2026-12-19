@@ -316,21 +316,21 @@ class AppLocalizationsUr extends AppLocalizations {
       'لاک اسکرین نماز ٹائم لائن: لاک اسکرین اور Dynamic Island پر اپنے دن کی نمازیں ایک نظر میں دیکھیں۔ آپ کسی بھی وقت ترتیبات ← لاک اسکرین نماز ٹائم لائن سے اسے بند کر سکتے ہیں۔';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'لاک اسکرین پر';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      'آپ کا نماز کا دن ایک نظر میں: موجودہ نماز، ٹائم لائن اور اگلی نماز تک لائیو الٹی گنتی۔ فون لاک ہونے پر بھی اپ ڈیٹ ہوتا ہے۔';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'جب چاہیں بند کریں';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'اگر آپ لاک اسکرین پر یہ نہیں چاہتے تو سیٹنگز کھولیں اور «لاک اسکرین نماز ٹائم لائن» بند کر دیں۔';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => 'اگلا';
 
   @override
   String get whatsNewGotIt => 'سمجھ گیا';

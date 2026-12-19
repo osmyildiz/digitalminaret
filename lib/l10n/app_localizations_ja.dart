@@ -311,21 +311,21 @@ class AppLocalizationsJa extends AppLocalizations {
       'ロック画面の礼拝タイムライン：ロック画面と Dynamic Island で一日の礼拝を一目で確認できるようになりました。設定 → ロック画面の礼拝タイムラインからいつでもオフにできます。';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'ロック画面に';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      '今日の礼拝がひと目で:現在の礼拝、タイムライン、次の礼拝までのライブカウントダウン。ロック中も更新されます。';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'いつでもオフにできます';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'ロック画面に表示したくない場合は、設定を開いて「ロック画面の礼拝タイムライン」をオフにしてください。';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => '次へ';
 
   @override
   String get whatsNewGotIt => '了解';

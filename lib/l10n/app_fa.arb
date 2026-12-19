@@ -423,5 +423,10 @@
   "sahurNotifBody": "وقت بیدار شدن برای سحری است.",
   "kadirInDays": "{days, plural, =1{شب قدر فرداشب است} other{{days} روز تا شب قدر}}",
   "holyDayNotifTomorrow": "فردا: {name}",
-  "holyDayNotifInDays": "{days} روز دیگر: {name}"
+  "holyDayNotifInDays": "{days} روز دیگر: {name}",
+  "whatsNewLockStepTitle": "در صفحه قفل",
+  "whatsNewLockStepBody": "روز نمازت در یک نگاه: نماز فعلی، جدول زمانی و شمارش معکوس زنده تا نماز بعدی؛ حتی وقتی گوشی قفل است به‌روز می‌شود.",
+  "whatsNewSettingsStepTitle": "هر وقت خواستی خاموشش کن",
+  "whatsNewSettingsStepBody": "اگر نمی‌خواهی در صفحه قفل نمایش داده شود، تنظیمات را باز کن و «جدول زمانی نماز در صفحه قفل» را خاموش کن.",
+  "whatsNewNext": "بعدی"
 }

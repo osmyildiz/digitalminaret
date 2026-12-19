@@ -16,6 +16,25 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// home_widget asks for kotlinx-coroutines-android:1.+, which in Dec 2026
+// resolves to 1.12.0-rc01: built with Kotlin 2.3, unreadable by our Kotlin
+// 2.1 compiler ("Module was compiled with an incompatible version"). Pin the
+// stable line WorkManager itself requests, in every module (a force in :app
+// doesn't reach home_widget's own compile classpath).
+allprojects {
+    configurations.all {
+        resolutionStrategy {
+            force("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+            force("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            force("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0")
+            // Glance pin from app/build.gradle.kts, applied here too so
+            // home_widget compiles against the same stable 1.1.1 it ships with.
+            force("androidx.glance:glance-appwidget:1.1.1")
+            force("androidx.glance:glance:1.1.1")
+        }
+    }
+}
+
 subprojects {
     if (name == "flutter_qiblah") {
         tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {

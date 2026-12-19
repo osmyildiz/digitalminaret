@@ -319,21 +319,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chronologie des prières sur l\'écran verrouillé : visualisez d\'un coup d\'œil vos prières de la journée sur l\'écran verrouillé et Dynamic Island. Vous pouvez la désactiver à tout moment dans Réglages → Chronologie des prières sur l\'écran verrouillé.';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'Sur l\'écran verrouillé';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      'Votre journée de prière en un coup d\'œil : la prière en cours, la chronologie et un compte à rebours en direct jusqu\'à la suivante. Mis à jour même téléphone verrouillé.';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'Désactivable à tout moment';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'Ouvrez les Réglages et désactivez « Chronologie des prières sur l\'écran verrouillé » si vous ne voulez pas l\'activité sur l\'écran verrouillé.';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => 'Suivant';
 
   @override
   String get whatsNewGotIt => 'Compris';

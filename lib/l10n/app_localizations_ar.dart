@@ -316,21 +316,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'جدول الصلاة على شاشة القفل: شاهد صلوات يومك في لمحة على شاشة القفل و Dynamic Island. يمكنك إيقافه في أي وقت من الإعدادات ← جدول الصلاة على شاشة القفل.';
 
   @override
-  String get whatsNewLockStepTitle => 'On your lock screen';
+  String get whatsNewLockStepTitle => 'على شاشة القفل';
 
   @override
   String get whatsNewLockStepBody =>
-      'Your prayer day at a glance — current prayer, timeline, and a live countdown to the next one. Updates while your phone stays locked.';
+      'يومك مع الصلاة في لمحة: الصلاة الحالية والجدول وعدّ تنازلي حيّ للصلاة التالية، يتحدّث وهاتفك مقفل.';
 
   @override
-  String get whatsNewSettingsStepTitle => 'Turn it off anytime';
+  String get whatsNewSettingsStepTitle => 'أوقفه متى شئت';
 
   @override
   String get whatsNewSettingsStepBody =>
-      'Open Settings and toggle off ‘Lock screen prayer timeline’ if you don\'t want the activity on your lock screen.';
+      'إن لم ترغب في ظهوره على شاشة القفل، افتح الإعدادات وأوقف «جدول الصلاة على شاشة القفل».';
 
   @override
-  String get whatsNewNext => 'Next';
+  String get whatsNewNext => 'التالي';
 
   @override
   String get whatsNewGotIt => 'حسناً';

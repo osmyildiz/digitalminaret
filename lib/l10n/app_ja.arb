@@ -423,5 +423,10 @@
   "sahurNotifBody": "スフールのために起きる時間です。",
   "kadirInDays": "{days, plural, =1{カドルの夜は明晩} other{カドルの夜まであと{days}日}}",
   "holyDayNotifTomorrow": "明日は{name}",
-  "holyDayNotifInDays": "{days}日後は{name}"
+  "holyDayNotifInDays": "{days}日後は{name}",
+  "whatsNewLockStepTitle": "ロック画面に",
+  "whatsNewLockStepBody": "今日の礼拝がひと目で:現在の礼拝、タイムライン、次の礼拝までのライブカウントダウン。ロック中も更新されます。",
+  "whatsNewSettingsStepTitle": "いつでもオフにできます",
+  "whatsNewSettingsStepBody": "ロック画面に表示したくない場合は、設定を開いて「ロック画面の礼拝タイムライン」をオフにしてください。",
+  "whatsNewNext": "次へ"
 }
