@@ -57,7 +57,8 @@ def page(loc, slide, raw):
     title, sub = COPY[slide][loc] if slide in COPY else ("", "")
     body = ""
     badge = ""
-    title_size = 92 if latin else (104 if loc in RTL else 84)
+    # Nastaliq stacks tall: smaller type with a looser line keeps two lines apart.
+    title_size = 92 if latin else (78 if loc == "ur" else 104 if loc in RTL else 84)
     if slide in ("alarm", "missions", "ramadan", "holy"):
         badge = f'<div class="badge">{esc(COPY["new"][loc])}</div>'
 
@@ -146,7 +147,7 @@ body{{position:relative;background:
  radial-gradient(1.1px 1.1px at 56% 64%,#fff4,transparent)}}
 .head{{position:absolute;top:150px;left:70px;right:70px;text-align:center;z-index:5}}
 h1{{font-family:{head_font};font-weight:700;font-size:{title_size}px;
- line-height:1.18;letter-spacing:{'3px' if latin else '0'};text-transform:{upper};
+ line-height:{'1.6' if loc == 'ur' else '1.18'};letter-spacing:{'3px' if latin else '0'};text-transform:{upper};
  background:linear-gradient(180deg,#fff3d6,#ffd98f 55%,#d9a54a);
  -webkit-background-clip:text;color:transparent;
  filter:drop-shadow(0 4px 18px rgba(255,200,110,.25))}}
