@@ -146,6 +146,11 @@ class LocationService {
     );
   }
 
+  /// Whether [getCurrentLocation] would open the system permission prompt.
+  /// On iOS `denied` means "not asked yet"; a refusal is `deniedForever`.
+  Future<bool> willPromptForPermission() async =>
+      await _geolocatorGateway.checkPermission() == LocationPermission.denied;
+
   Future<bool> requestPermission() async {
     final isEnabled = await _geolocatorGateway.isLocationServiceEnabled();
     if (!isEnabled) {

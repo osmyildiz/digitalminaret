@@ -93,6 +93,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get continueButton => 'Devam';
 
   @override
+  String get getStarted => 'Başla';
+
+  @override
   String get close => 'Kapat';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'Mevcut Konumu Kullan';
+
+  @override
+  String get locationPurpose =>
+      'Konumunuz namaz vakitlerini ve kıble yönünü hesaplamak için kullanılır. Dilerseniz şehri kendiniz de girebilirsiniz.';
 
   @override
   String get enterLocation => 'Konum Girin';

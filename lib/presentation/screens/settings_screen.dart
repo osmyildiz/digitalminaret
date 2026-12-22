@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -106,6 +107,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// The location button would open the system permission prompt, so it
+  /// shows a neutral label. Starts true until the status is known.
+  bool _locationWillPrompt = true;
+
   @override
   void initState() {
     super.initState();
@@ -113,6 +118,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _packDownloadService =
         widget.adhanPackDownloadService ?? AdhanPackDownloadService();
     AudioService.isPlaying.addListener(_onPlayingChanged);
+    if (widget.section == SettingsSection.location) {
+      unawaited(_updateLocationPromptState());
+    }
     if (widget.runBootTasks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _ensureSunriseNotificationsDisabled();
@@ -300,11 +308,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  Future<void> _updateLocationPromptState() async {
+    final willPrompt = await context
+        .read<LocationProvider>()
+        .willPromptForPermission();
+    if (mounted && willPrompt != _locationWillPrompt) {
+      setState(() => _locationWillPrompt = willPrompt);
+    }
+  }
+
   Future<void> _refreshLocationAndTimes() async {
     final ok = await context.read<LocationProvider>().refreshCurrentLocation();
     if (!mounted) {
       return;
     }
+    unawaited(_updateLocationPromptState());
     if (ok) {
       await _recalculateTimesIfPossible();
       if (mounted) {
@@ -1054,13 +1072,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: palette.secondaryText),
                         ),
+                      if (_locationWillPrompt) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          AppLocalizations.of(context)!.locationPurpose,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: palette.secondaryText),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           PremiumOutlinedButton(
-                            text: AppLocalizations.of(context)!.useCurrentLocation,
+                            text: _locationWillPrompt
+                                ? AppLocalizations.of(context)!.continueButton
+                                : AppLocalizations.of(context)!.useCurrentLocation,
                             icon: Icons.my_location_rounded,
                             isPrimary: true,
                             onPressed: _refreshLocationAndTimes,

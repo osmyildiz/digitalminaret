@@ -93,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueButton => 'Continue';
 
   @override
+  String get getStarted => 'Get Started';
+
+  @override
   String get close => 'Close';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'Use Current Location';
+
+  @override
+  String get locationPurpose =>
+      'Your location is used to calculate prayer times and the Qibla direction. You can also enter a city yourself.';
 
   @override
   String get enterLocation => 'Enter Location';

@@ -93,6 +93,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get continueButton => 'جاری رکھیں';
 
   @override
+  String get getStarted => 'شروع کریں';
+
+  @override
   String get close => 'بند کریں';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'موجودہ مقام استعمال کریں';
+
+  @override
+  String get locationPurpose =>
+      'آپ کا مقام نماز کے اوقات اور قبلہ کی سمت معلوم کرنے کے لیے استعمال ہوتا ہے۔ آپ شہر خود بھی درج کر سکتے ہیں۔';
 
   @override
   String get enterLocation => 'مقام درج کریں';

@@ -93,6 +93,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueButton => 'متابعة';
 
   @override
+  String get getStarted => 'ابدأ';
+
+  @override
   String get close => 'إغلاق';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'استخدام الموقع الحالي';
+
+  @override
+  String get locationPurpose =>
+      'يُستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة. يمكنك أيضًا إدخال مدينتك بنفسك.';
 
   @override
   String get enterLocation => 'إدخال الموقع';

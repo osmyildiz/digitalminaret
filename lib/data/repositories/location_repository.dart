@@ -28,6 +28,11 @@ class LocationRepository {
     return location;
   }
 
+  /// See [LocationService.willPromptForPermission].
+  Future<bool> willPromptForPermission() {
+    return _locationService.willPromptForPermission();
+  }
+
   Future<LocationModel?> getCachedLocation() {
     return _storageService.getLocation();
   }

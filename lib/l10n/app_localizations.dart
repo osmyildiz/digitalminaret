@@ -272,6 +272,12 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueButton;
 
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
@@ -331,6 +337,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use Current Location'**
   String get useCurrentLocation;
+
+  /// No description provided for @locationPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is used to calculate prayer times and the Qibla direction. You can also enter a city yourself.'**
+  String get locationPurpose;
 
   /// No description provided for @enterLocation.
   ///

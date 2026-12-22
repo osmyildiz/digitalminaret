@@ -93,6 +93,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get continueButton => 'Lanjutkan';
 
   @override
+  String get getStarted => 'Mulai';
+
+  @override
   String get close => 'Tutup';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'Gunakan Lokasi Saat Ini';
+
+  @override
+  String get locationPurpose =>
+      'Lokasi Anda digunakan untuk menghitung jadwal sholat dan arah kiblat. Anda juga bisa memasukkan kota sendiri.';
 
   @override
   String get enterLocation => 'Masukkan Lokasi';

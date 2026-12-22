@@ -85,7 +85,18 @@ class OnboardingScreen extends StatelessWidget {
                         letterSpacing: 0.8,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppLocalizations.of(context)!.locationPurpose,
+                      style: GoogleFonts.manrope(
+                        color: _secondaryText,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
+                    ),
                     const SizedBox(height: 12),
+                    // Opens the system location prompt, so the label must
+                    // stay neutral (App Store guideline 5.1.1(iv)).
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: _premiumGold,
@@ -114,7 +125,7 @@ class OnboardingScreen extends StatelessWidget {
                       icon: const Icon(Icons.location_searching),
                       label: Text(
                         locationProvider.location == null
-                            ? AppLocalizations.of(context)!.useCurrentLocation
+                            ? AppLocalizations.of(context)!.continueButton
                             : locationProvider.location!.cityName,
                       ),
                     ),
@@ -449,7 +460,7 @@ class OnboardingScreen extends StatelessWidget {
                           );
                         }
                       },
-                child: Text(AppLocalizations.of(context)!.continueButton),
+                child: Text(AppLocalizations.of(context)!.getStarted),
               ),
             ],
           ),

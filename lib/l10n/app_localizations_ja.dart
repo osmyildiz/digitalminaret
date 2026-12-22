@@ -92,6 +92,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get continueButton => '続ける';
 
   @override
+  String get getStarted => '始める';
+
+  @override
   String get close => '閉じる';
 
   @override
@@ -120,6 +123,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get useCurrentLocation => '現在地を使用';
+
+  @override
+  String get locationPurpose => '位置情報は礼拝時刻とキブラの方向の計算に使用されます。都市を自分で入力することもできます。';
 
   @override
   String get enterLocation => '場所を入力';

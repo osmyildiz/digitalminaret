@@ -42,6 +42,17 @@ class LocationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [refreshCurrentLocation] would open the system permission
+  /// prompt. Buttons that can open it need a neutral label (App Store
+  /// guideline 5.1.1(iv)), so an unreadable status counts as true.
+  Future<bool> willPromptForPermission() async {
+    try {
+      return await _locationRepository.willPromptForPermission();
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<bool> refreshCurrentLocation() async {
     _isLoading = true;
     notifyListeners();

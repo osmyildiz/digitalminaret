@@ -93,6 +93,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get continueButton => 'ادامه';
 
   @override
+  String get getStarted => 'شروع';
+
+  @override
   String get close => 'بستن';
 
   @override
@@ -121,6 +124,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get useCurrentLocation => 'استفاده از موقعیت فعلی';
+
+  @override
+  String get locationPurpose =>
+      'از موقعیت مکانی شما برای محاسبه اوقات نماز و جهت قبله استفاده می‌شود. می‌توانید شهر را خودتان نیز وارد کنید.';
 
   @override
   String get enterLocation => 'وارد کردن موقعیت';
