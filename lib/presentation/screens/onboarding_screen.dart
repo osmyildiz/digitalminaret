@@ -111,10 +111,13 @@ class OnboardingScreen extends StatelessWidget {
                             .read<LocationProvider>()
                             .refreshCurrentLocation();
                       },
-                      icon: const Icon(Icons.location_searching),
+                      // App Review 5.1.1(iv): the button that leads into the system
+                      // location prompt must read neutrally ("Continue"), not
+                      // "Use Current Location".
+                      icon: const Icon(Icons.arrow_forward_rounded),
                       label: Text(
                         locationProvider.location == null
-                            ? AppLocalizations.of(context)!.useCurrentLocation
+                            ? AppLocalizations.of(context)!.continueButton
                             : locationProvider.location!.cityName,
                       ),
                     ),
